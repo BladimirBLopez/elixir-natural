@@ -59,10 +59,29 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
   const base = useRef(JSON.stringify({ f, vs }));
   const ult = useRef({ f, vs });
   ult.current = { f, vs };
+  const [aviso, setAviso] = useState(false);
+  const destino = useRef(null);
+  const trampa = useRef(false);
   useEffect(() => {
     const sucio = () => JSON.stringify(ult.current) !== base.current;
+    function armar() {
+      if (!trampa.current) {
+        window.history.pushState({ pf: 1 }, "", window.location.href);
+        trampa.current = true;
+      }
+    }
+    const t = setInterval(() => { if (sucio()) armar(); }, 400);
     function antes(e) {
       if (sucio()) { e.preventDefault(); e.returnValue = ""; }
+    }
+    function atras() {
+      if (sucio()) {
+        window.history.pushState({ pf: 1 }, "", window.location.href);
+        destino.current = "atras";
+        setAviso(true);
+      } else {
+        trampa.current = false;
+      }
     }
     function clic(e) {
       if (!sucio()) return;
@@ -70,18 +89,29 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
       if (!a || a.target === "_blank") return;
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin || url.href === window.location.href) return;
-      if (!window.confirm("Tienes cambios sin guardar. ¿Salir sin guardar?")) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+      e.preventDefault();
+      e.stopPropagation();
+      destino.current = url.href;
+      setAviso(true);
     }
     window.addEventListener("beforeunload", antes);
+    window.addEventListener("popstate", atras);
     document.addEventListener("click", clic, true);
     return () => {
+      clearInterval(t);
       window.removeEventListener("beforeunload", antes);
+      window.removeEventListener("popstate", atras);
       document.removeEventListener("click", clic, true);
     };
   }, []);
+
+  function salirSinGuardar() {
+    base.current = JSON.stringify(ult.current);
+    setAviso(false);
+    const d = destino.current;
+    if (d === "atras") window.history.go(trampa.current ? -2 : -1);
+    else if (d) window.location.href = d;
+  }
 
   function guardar() {
     start(async () => {
@@ -180,6 +210,16 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           onCodigo={(c) => { setVs((cur) => cur.map((x, i) => (i === escN ? { ...x, barcode: c } : x))); return "cerrar"; }}
           onCerrar={() => setEscN(null)}
         />
+      )}
+      {aviso && (
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-4 sm:items-center">
+          <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-5 shadow-xl">
+            <p className="font-semibold text-forest">Tienes cambios sin guardar</p>
+            <p className="text-sm text-coffee/80">Si sales ahora, se pierde lo que cambiaste.</p>
+            <button type="button" onClick={() => setAviso(false)} className="w-full rounded-lg bg-forest px-3 py-3 text-sm font-semibold text-cream">Seguir editando</button>
+            <button type="button" onClick={salirSinGuardar} className="w-full rounded-lg border border-beige-dark px-3 py-3 text-sm text-red-700">Salir sin guardar</button>
+          </div>
+        </div>
       )}
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-beige-dark bg-cream/95 p-3 backdrop-blur md:bottom-0 md:left-60">
         <button type="button" onClick={guardar} disabled={pend} className="mx-auto block w-full max-w-2xl rounded-lg bg-forest px-3 py-3 text-sm font-semibold text-cream disabled:opacity-50">
