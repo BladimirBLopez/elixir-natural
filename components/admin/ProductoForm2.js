@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Escaner from "./Escaner";
@@ -56,6 +56,33 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
   const setV = (n, k) => (e) => setVs(vs.map((v, i) => (i === n ? { ...v, [k]: e.target.value } : v)));
   const setVa = (n, val) => setVs(vs.map((v, i) => (i === n ? { ...v, active: val } : v)));
 
+  const base = useRef(JSON.stringify({ f, vs }));
+  const ult = useRef({ f, vs });
+  ult.current = { f, vs };
+  useEffect(() => {
+    const sucio = () => JSON.stringify(ult.current) !== base.current;
+    function antes(e) {
+      if (sucio()) { e.preventDefault(); e.returnValue = ""; }
+    }
+    function clic(e) {
+      if (!sucio()) return;
+      const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a || a.target === "_blank") return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || url.href === window.location.href) return;
+      if (!window.confirm("Tienes cambios sin guardar. ¿Salir sin guardar?")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+    window.addEventListener("beforeunload", antes);
+    document.addEventListener("click", clic, true);
+    return () => {
+      window.removeEventListener("beforeunload", antes);
+      document.removeEventListener("click", clic, true);
+    };
+  }, []);
+
   function guardar() {
     start(async () => {
       const r = await guardarProductoCompletoAccion({
@@ -68,6 +95,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         variants: vs.map((v) => ({ id: v.id || undefined, label: v.label, price: num(v.price), cost: num(v.cost || 0), minStock: num(v.minStock || 0), barcode: v.barcode, active: v.active })),
       });
       if (r && r.error) { toast.error(r.error); return; }
+      base.current = JSON.stringify({ f, vs });
       if (editando) { toast.success("Producto guardado"); router.refresh(); }
       else { toast.success("Producto creado. Esta oculto hasta que lo prendas en la lista."); router.push("/admin/productos/" + r.id); }
     });
@@ -113,7 +141,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                 </label>
               </div>
               {gana !== null && !Number.isNaN(gana) && (
-                <p className={"text-xs font-semibold " + (gana < 0 ? "text-red-700" : "text-forest")}>
+                <p className={"rounded-xl p-2 text-center text-sm font-bold " + (gana < 0 ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700")}>
                   {gana < 0 ? "Pierdes" : "Ganas"} Bs {Math.abs(gana).toFixed(2).replace(/\.00$/, "")}
                   {gana >= 0 && p > 0 ? " · " + Math.round((gana / p) * 100) + " %" : ""}
                 </p>
