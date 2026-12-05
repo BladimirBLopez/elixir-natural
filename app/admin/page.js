@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { usuarioActual } from "../../lib/guard";
 import { cargarDashboard } from "../../lib/services/dashboard";
 import { cargarFinanzas } from "../../lib/services/finanzas";
 import SalesChart from "../../components/admin/SalesChart";
-import { PageHeader, Card, StatCard, Section, EmptyState } from "../../components/admin/ui";
+import { PageHeader, Card, StatCard, Section } from "../../components/admin/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Dashboard | Admin" };
@@ -17,49 +18,81 @@ export default async function AdminHome() {
     try { fin = await cargarFinanzas(); } catch (e) { fin = null; }
   }
   const sinStock = d.stock.filter((s) => s.stock === 0);
+  const bajos = d.stock.filter((s) => s.minimo > 0 && s.stock > 0 && s.stock <= s.minimo);
+
+  const avisos = [];
+  if (d.sinCobrarN > 0) {
+    avisos.push({ t: d.sinCobrarN + (d.sinCobrarN === 1 ? " pedido sin cobrar (" : " pedidos sin cobrar (") + bs(d.sinCobrarTotal) + ")", href: "/admin/pedidos", rojo: true });
+  }
+  if (d.pendientes > 0) {
+    avisos.push({ t: d.pendientes + (d.pendientes === 1 ? " pedido pendiente de confirmar" : " pedidos pendientes de confirmar"), href: "/admin/pedidos", rojo: true });
+  }
+  if (d.vencidos > 0) {
+    avisos.push({ t: d.vencidos + (d.vencidos === 1 ? " lote vencido con stock" : " lotes vencidos con stock"), href: "/admin/inventario", rojo: true });
+  }
+  if (d.porVencer > 0) {
+    avisos.push({ t: d.porVencer + (d.porVencer === 1 ? " lote vence en 7 dias" : " lotes vencen en 7 dias"), href: "/admin/inventario", rojo: false });
+  }
+  if (sinStock.length > 0) {
+    avisos.push({ t: sinStock.length + (sinStock.length === 1 ? " presentacion sin stock" : " presentaciones sin stock"), href: "/admin/inventario", rojo: true });
+  }
+  if (bajos.length > 0) {
+    avisos.push({ t: bajos.length + (bajos.length === 1 ? " presentacion bajo el minimo" : " presentaciones bajo el minimo"), href: "/admin/inventario", rojo: false });
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader title="Dashboard" subtitle={"Hola, " + u.name + ". Resumen de tu tienda."} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Ventas de hoy" value={bs(d.hoy)} hint="Pedidos no anulados" />
-        <StatCard label="Ventas del mes" value={bs(d.mes)} hint="Pedidos no anulados" />
-        <StatCard label="Pedidos pendientes" value={String(d.pendientes)} tone={d.pendientes > 0 ? "alerta" : "forest"} />
-        <StatCard label="Ganancia del mes" value={fin ? bs(fin.ganancia) : u.role === "admin" ? "FIN-ERR" : "Solo admin"} hint={fin ? "Ingresos verificados - costo - gastos" : u.role === "admin" ? "No se pudo calcular. Avisa al desarrollador" : "Solo el administrador la ve"} tone={fin && fin.ganancia < 0 ? "alerta" : "forest"} />
-      </div>
-      <Section title="Ventas de los ultimos 7 dias">
-        <Card><SalesChart data={d.semana} /></Card>
-      </Section>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Section title="Stock disponible">
-          {sinStock.length > 0 && <p className="text-xs font-semibold text-red-700">{sinStock.length} presentacion(es) sin stock</p>}
-          <Card>
-            <ul className="divide-y divide-beige-dark text-sm text-coffee">
-              {d.stock.map((s) => (
-                <li key={s.producto} className="flex justify-between gap-2 py-2">
-                  <span>{s.producto}</span>
-                  <span className={"font-semibold " + (s.stock === 0 ? "text-red-700" : "text-forest")}>{s.stock}</span>
+
+      <Section title="Requiere atencion">
+        <Card>
+          {avisos.length === 0 ? (
+            <p className="text-sm font-semibold text-forest">Todo en orden</p>
+          ) : (
+            <ul className="divide-y divide-beige-dark text-sm">
+              {avisos.map((a) => (
+                <li key={a.t}>
+                  <Link href={a.href} className="flex items-center justify-between gap-2 py-2">
+                    <span className={"font-semibold " + (a.rojo ? "text-red-700" : "text-amber-800")}>{a.t}</span>
+                    <span className="text-coffee/60">Ver</span>
+                  </Link>
                 </li>
               ))}
             </ul>
-          </Card>
-        </Section>
-        <Section title="Proximos vencimientos">
-          {d.vencen.length === 0 ? (
-            <EmptyState title="Sin lotes con vencimiento" text="Cuando cargues lotes reales apareceran aqui." />
-          ) : (
-            <Card>
-              <ul className="divide-y divide-beige-dark text-sm text-coffee">
-                {d.vencen.map((v) => (
-                  <li key={v.batch_code} className="flex justify-between gap-2 py-2">
-                    <span>{v.producto} ({v.batch_code})</span>
-                    <span className="font-semibold">{v.vence}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
           )}
-        </Section>
+        </Card>
+      </Section>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <StatCard label="Cobrado hoy" value={bs(d.hoy)} hint="Pagos verificados" />
+        <StatCard label="Cobrado del mes" value={bs(d.mes)} hint="Pagos verificados" />
+        <div className="col-span-2 lg:col-span-1">
+          <StatCard label="Ganancia del mes" value={fin ? bs(fin.ganancia) : u.role === "admin" ? "FIN-ERR" : "Solo admin"} hint={fin ? "Ingresos verificados - costo - gastos" : u.role === "admin" ? "No se pudo calcular. Avisa al desarrollador" : "Solo el administrador la ve"} tone={fin && fin.ganancia < 0 ? "alerta" : "forest"} />
+        </div>
       </div>
+
+      <Section title="Cobrado en los ultimos 7 dias">
+        <Card><SalesChart data={d.semana} /></Card>
+      </Section>
+
+      <Section title="Stock disponible">
+        <Card>
+          <ul className="divide-y divide-beige-dark text-sm text-coffee">
+            {d.stock.map((s) => {
+              const malo = s.stock === 0 || (s.minimo > 0 && s.stock <= s.minimo);
+              return (
+                <li key={s.id} className="flex justify-between gap-2 py-2">
+                  <span>{s.producto}</span>
+                  <span className={"font-semibold " + (malo ? "text-red-700" : "text-forest")}>
+                    {s.stock}
+                    {s.minimo > 0 && <span className="ml-1 text-xs font-normal text-coffee/60">(minimo {s.minimo})</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      </Section>
     </div>
   );
 }
