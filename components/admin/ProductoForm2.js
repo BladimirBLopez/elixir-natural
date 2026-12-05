@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import Escaner from "./Escaner";
 import { Package, Tag, Plus, Trash2 } from "lucide-react";
 import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar-actions";
 
@@ -38,6 +39,7 @@ function Interruptor({ on, onChange, titulo, ayuda }) {
 export default function ProductoForm2({ producto, categories, fotoSlot }) {
   const router = useRouter();
   const [pend, start] = useTransition();
+  const [escN, setEscN] = useState(null);
   const editando = !!producto;
   const [f, setF] = useState({
     name: producto ? producto.name : "",
@@ -124,6 +126,10 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                   </label>
                   <label className="block text-xs font-medium text-forest">Codigo de barras (opcional)
                     <input className={campo} value={v.barcode} onChange={setV(n, "barcode")} />
+                  <span className="mt-2 flex gap-2">
+                    <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, barcode: "EN" + String(Math.floor(Math.random() * 9000000000) + 1000000000) } : x)))} className="rounded-lg border border-beige-dark px-3 py-2 text-xs text-coffee">Generar</button>
+                    <button type="button" onClick={() => setEscN(n)} className="rounded-lg bg-forest px-3 py-2 text-xs text-cream">Escanear</button>
+                  </span>
                   </label>
                 </div>
               </details>
@@ -140,6 +146,13 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         <button type="button" onClick={() => setVs([...vs, vacio()])} className="flex items-center gap-1 rounded-lg border border-beige-dark px-3 py-2 text-sm text-coffee"><Plus size={16} /> Agregar otro formato</button>
       </Tarjeta>
 
+      {escN !== null && (
+        <Escaner
+          titulo="Escanear codigo de barras"
+          onCodigo={(c) => { setVs((cur) => cur.map((x, i) => (i === escN ? { ...x, barcode: c } : x))); return "cerrar"; }}
+          onCerrar={() => setEscN(null)}
+        />
+      )}
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-beige-dark bg-cream/95 p-3 backdrop-blur md:bottom-0 md:left-60">
         <button type="button" onClick={guardar} disabled={pend} className="mx-auto block w-full max-w-2xl rounded-lg bg-forest px-3 py-3 text-sm font-semibold text-cream disabled:opacity-50">
           {pend ? "Guardando..." : editando ? "Guardar cambios" : "Crear producto"}

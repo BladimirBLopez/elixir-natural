@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
+import Escaner from "./Escaner";
 import { ventaMostradorAccion } from "../../app/admin/venta-rapida/actions";
 
 const bs = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
@@ -11,12 +12,25 @@ export default function VentaRapida({ productos }) {
   const [pago, setPago] = useState("efectivo");
   const [nota, setNota] = useState("");
   const [pend, start] = useTransition();
+  const [esc, setEsc] = useState(false);
 
   const cambiar = (p, d) => {
     const nuevo = Math.max(0, Math.min(p.stock, (q[p.id] || 0) + d));
     setQ({ ...q, [p.id]: nuevo });
   };
   const lineas = productos.filter((p) => (q[p.id] || 0) > 0);
+
+  function alLeer(codigo) {
+    const p = productos.find((x) => x.sku === codigo);
+    if (!p) { toast.error("Codigo " + codigo + " no encontrado"); return; }
+    if (p.stock === 0) { toast.error(p.producto + " esta agotado"); return; }
+    setQ((prev) => {
+      const actual = prev[p.id] || 0;
+      if (actual >= p.stock) return prev;
+      return { ...prev, [p.id]: actual + 1 };
+    });
+    toast.success(p.producto + " (" + p.label + ") agregado");
+  }
   const total = lineas.reduce((s, p) => s + p.price * q[p.id], 0);
 
   function confirmar() {
@@ -37,6 +51,8 @@ export default function VentaRapida({ productos }) {
 
   return (
     <div className="space-y-4">
+      <button type="button" onClick={() => setEsc(true)} className="w-full rounded-lg bg-forest px-3 py-3 text-sm font-semibold text-cream">Escanear codigo de barras</button>
+      {esc && <Escaner titulo="Escanear producto" onCodigo={alLeer} onCerrar={() => setEsc(false)} />}
       <ul className="space-y-2">
         {productos.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-beige-dark bg-white p-3 shadow-sm">
