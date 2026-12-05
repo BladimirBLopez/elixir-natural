@@ -15,10 +15,14 @@ export async function cambiarEstadoAccion(datos) {
   const code = ok.data.code;
   try {
     const sql = getSql();
-    const f = await sql`select status from orders where code = ${code} limit 1`;
+    const f = await sql`select id, status from orders where code = ${code} limit 1`;
     if (!f[0]) return { error: "Pedido no encontrado" };
     const nuevo = SIGUIENTE[f[0].status];
     if (!nuevo) return { error: "Este pedido ya no puede avanzar" };
+    if (nuevo === "entregado") {
+      const pg = await sql`select 1 from payments where order_id = ${f[0].id} and status = 'verificado' limit 1`;
+      if (!pg[0]) return { error: "Para marcar entregado, primero registra el pago verificado" };
+    }
     const r = await sql`update orders set status = ${nuevo}, updated_at = now() where code = ${code} and status = ${f[0].status} returning id`;
     if (!r[0]) return { error: "El pedido cambio mientras lo mirabas. Recarga." };
     await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'estado_pedido', 'orders', ${code}, ${JSON.stringify({ de: f[0].status, a: nuevo })}::jsonb)`;

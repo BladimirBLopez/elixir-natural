@@ -5,6 +5,7 @@ import { obtenerPedido } from "../../../../lib/services/pedidos-admin";
 import { fmt } from "../../../../lib/catalog";
 import { EstadoBadge, PagoBadge, totalPedido } from "../../../../components/admin/pedido-ui";
 import PedidoAcciones from "../../../../components/admin/PedidoAcciones";
+import PedidoPago from "../../../../components/admin/PedidoPago";
 
 export const metadata = { title: "Pedido | Admin" };
 
@@ -48,13 +49,13 @@ export default async function AdminPedido({ params }) {
 
       <section className="rounded-xl bg-white p-4 text-sm text-coffee shadow-sm">
         <h2 className="mb-2 text-sm font-semibold text-forest">Pago y entrega</h2>
-        <p>El pago se confirma solo despues de verificarlo a mano (QR o transferencia). FALTA confirmar los metodos de pago.</p>
+        <p>El pago se confirma solo despues de verificarlo a mano (transferencia o efectivo). FALTA confirmar los metodos de pago.</p>
         <p className="mt-2">FALTA confirmar la politica de entrega (supuesto: local, mismo dia, para el kefir).</p>
         {p.nota && <p className="mt-2 font-semibold">{p.nota}</p>}
       </section>
 
       <div className="flex flex-wrap gap-2">
-        <button disabled className={btn}>Verificar pago (NO FUNCIONAL)</button>
+        <PedidoPago code={p.id} pago={p.pago} estado={p.estado} esAdmin={u.role === "admin"} />
         <PedidoAcciones code={p.id} estado={p.estado} esAdmin={u.role === "admin"} />
       </div>
     </div>
