@@ -46,3 +46,21 @@ export async function moverProductoAccion(datos) {
   refrescar();
   return { ok: true };
 }
+
+const esqDestacar = z.object({ id: z.number().int().positive(), destacado: z.boolean() });
+
+export async function destacarProductoAccion(datos) {
+  await exigirAdmin();
+  const ok = esqDestacar.safeParse(datos);
+  if (!ok.success) return { error: "Datos no validos" };
+  const d = ok.data;
+  try {
+    const sql = getSql();
+    const r = await sql`update products set featured = ${d.destacado} where id = ${d.id} returning id`;
+    if (!r[0]) return { error: "Producto no encontrado" };
+  } catch (e) {
+    return { error: "PRO-522: no se pudo cambiar. Avisa al administrador." };
+  }
+  refrescar();
+  return { ok: true };
+}

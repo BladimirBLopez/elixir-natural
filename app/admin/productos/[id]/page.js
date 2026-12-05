@@ -21,7 +21,7 @@ export default async function EditarProducto({ params }) {
     <div className="space-y-4">
       <Link href="/admin/productos" className="text-sm text-coffee">&larr; Productos</Link>
       <h1 className="font-serif text-2xl text-forest">{producto.name}</h1>
-      <p className="text-xs text-coffee/70">Cambiar el precio no toca pedidos ya hechos. Para mostrar u ocultar el producto y cambiar su orden, usa la lista.</p>
+      <p className="text-xs text-coffee/70">Cambiar el precio no toca pedidos ya hechos.</p>
       <ProductoForm2
         producto={producto}
         categories={categories}
