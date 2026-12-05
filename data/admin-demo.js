@@ -58,6 +58,26 @@ export const compras = [
     ] },
 ];
 
+export const finanzas = {
+  periodo: "Diciembre 2026",
+  ingresos: 6850,
+  costoVentas: 2600,
+  gastos: [
+    { concepto: "Transporte y entregas", monto: 300 },
+    { concepto: "Empaques y etiquetas", monto: 450 },
+    { concepto: "Publicidad", monto: 250 },
+    { concepto: "Servicios", monto: 350 },
+  ],
+};
+
+export const caja = [
+  { id: "CAJ-0005", fecha: "2026-12-03", tipo: "ingreso", concepto: "Pedido PED-0003 (pago verificado)", monto: 165, anulado: false, motivo: "" },
+  { id: "CAJ-0004", fecha: "2026-12-03", tipo: "gasto", concepto: "Compra COM-0003 (pagada)", monto: 370, anulado: false, motivo: "" },
+  { id: "CAJ-0003", fecha: "2026-12-02", tipo: "ingreso", concepto: "Pedido PED-0002 (pago verificado)", monto: 90, anulado: false, motivo: "" },
+  { id: "CAJ-0002", fecha: "2026-12-01", tipo: "ingreso", concepto: "Pedido PED-0001", monto: 50, anulado: true, motivo: "DEMO: pedido cancelado y pago reembolsado" },
+  { id: "CAJ-0001", fecha: "2026-11-20", tipo: "gasto", concepto: "Compra COM-0001 (pagada)", monto: 340, anulado: false, motivo: "" },
+];
+
 export const minimos = [
   { producto: "Kefir de leche", minimo: 5 },
   { producto: "Miel natural", minimo: 10 },
