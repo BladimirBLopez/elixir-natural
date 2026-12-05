@@ -6,6 +6,7 @@ import { fmt } from "../../../../lib/catalog";
 import { EstadoBadge, PagoBadge, totalPedido } from "../../../../components/admin/pedido-ui";
 import PedidoAcciones from "../../../../components/admin/PedidoAcciones";
 import PedidoPago from "../../../../components/admin/PedidoPago";
+import PedidoWhatsApp from "../../../../components/admin/PedidoWhatsApp";
 
 export const metadata = { title: "Pedido | Admin" };
 
@@ -57,6 +58,7 @@ export default async function AdminPedido({ params }) {
       <div className="flex flex-wrap gap-2">
         <PedidoPago code={p.id} pago={p.pago} estado={p.estado} esAdmin={u.role === "admin"} />
         <PedidoAcciones code={p.id} estado={p.estado} esAdmin={u.role === "admin"} />
+        <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} />
       </div>
     </div>
   );
