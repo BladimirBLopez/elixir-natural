@@ -1,10 +1,12 @@
 import AdminShell from "../../components/admin/AdminShell";
+import { obtenerSesion } from "../../lib/auth";
 
 export const metadata = {
   title: "Admin | Elixir Natural",
   robots: { index: false, follow: false },
 };
 
-export default function AdminLayout({ children }) {
-  return <AdminShell>{children}</AdminShell>;
+export default async function AdminLayout({ children }) {
+  const ses = await obtenerSesion();
+  return <AdminShell rol={ses ? ses.role : null}>{children}</AdminShell>;
 }

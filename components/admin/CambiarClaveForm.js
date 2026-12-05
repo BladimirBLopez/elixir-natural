@@ -19,7 +19,7 @@ const esquema = z
 
 const campo = "w-full rounded border border-beige bg-white px-3 py-2 text-sm";
 
-export default function CambiarClaveForm() {
+export default function CambiarClaveForm({ esTemporal }) {
   const [error, setError] = useState("");
   const [cargando, iniciar] = useTransition();
   const {
@@ -42,7 +42,7 @@ export default function CambiarClaveForm() {
   return (
     <form onSubmit={handleSubmit(alEnviar)} className="space-y-3 rounded border border-beige bg-white p-4" noValidate>
       <div>
-        <label htmlFor="actual" className="mb-1 block text-sm text-coffee">Clave actual (la temporal)</label>
+        <label htmlFor="actual" className="mb-1 block text-sm text-coffee">{esTemporal === false ? "Clave actual" : "Clave actual (la temporal)"}</label>
         <input id="actual" type="password" autoComplete="current-password" className={campo} {...register("actual")} />
         {errors.actual ? <p className="mt-1 text-xs text-red-700">{errors.actual.message}</p> : null}
       </div>

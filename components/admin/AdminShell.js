@@ -2,9 +2,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { salirAccion } from "../../app/admin/cambiar-clave/actions";
 import {
   LayoutDashboard, Package, Boxes, ClipboardList,
-  Users, ShoppingCart, Wallet, Truck, Menu, X,
+  Users, ShoppingCart, Wallet, Truck, Menu, X, UserCog, KeyRound, LogOut,
 } from "lucide-react";
 
 const ITEMS = [
@@ -18,17 +19,33 @@ const ITEMS = [
   { href: "/admin/entregas", label: "Entregas", icon: Truck },
 ];
 
+function BotonSalir() {
+  return (
+    <form action={salirAccion}>
+      <button type="submit" className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-cream hover:bg-white/10">
+        <LogOut size={18} />
+        Salir
+      </button>
+    </form>
+  );
+}
+
 function isActive(path, href) {
   return href === "/admin" ? path === "/admin" : path.startsWith(href);
 }
 
-export default function AdminShell({ children }) {
+export default function AdminShell({ children, rol }) {
   const path = usePathname() || "";
   const [open, setOpen] = useState(false);
 
   if (path.startsWith("/admin/login") || path.startsWith("/admin/cambiar-clave")) return <>{children}</>;
 
-  const links = ITEMS.map((it) => {
+  const items = [
+    ...ITEMS,
+    ...(rol === "admin" ? [{ href: "/admin/usuarios", label: "Usuarios", icon: UserCog }] : []),
+    { href: "/admin/cuenta", label: "Mi cuenta", icon: KeyRound },
+  ];
+  const links = items.map((it) => {
     const Icon = it.icon;
     const on = isActive(path, it.href);
     return (
@@ -52,7 +69,8 @@ export default function AdminShell({ children }) {
       <aside className="hidden md:flex md:w-56 md:flex-col md:gap-1 bg-forest p-3 md:fixed md:inset-y-0">
         <div className="px-3 py-4 font-serif text-lg text-cream">Elixir Admin</div>
         {links}
-        <Link href="/" className="mt-auto px-3 py-2 text-xs text-cream/70 hover:text-cream">
+        <div className="mt-auto"><BotonSalir /></div>
+        <Link href="/" className="px-3 py-2 text-xs text-cream/70 hover:text-cream">
           Ver tienda
         </Link>
       </aside>
@@ -67,6 +85,7 @@ export default function AdminShell({ children }) {
         {open && (
           <nav className="flex flex-col gap-1 px-3 pb-3">
             {links}
+            <BotonSalir />
             <Link href="/" className="px-3 py-2 text-xs text-cream/70">Ver tienda</Link>
           </nav>
         )}
