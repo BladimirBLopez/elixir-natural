@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function PageHeader({ title, subtitle, children }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -41,11 +43,52 @@ export function Section({ title, action, children }) {
   );
 }
 
-export function EmptyState({ title, text }) {
+export function EmptyState({ title, text, icono: Icono, accion }) {
   return (
     <div className="rounded-2xl border border-dashed border-beige-dark bg-white/60 p-8 text-center">
+      {Icono && (
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-beige text-forest">
+          <Icono size={24} />
+        </div>
+      )}
       <p className="font-semibold text-forest">{title}</p>
       {text && <p className="mt-1 text-sm text-coffee/70">{text}</p>}
+      {accion && <div className="mt-4 flex justify-center">{accion}</div>}
     </div>
+  );
+}
+
+const VARIANTES = {
+  principal: "bg-forest text-white hover:opacity-90",
+  secundario: "border border-beige-dark bg-white text-forest hover:bg-beige",
+  peligro: "bg-red-600 text-white hover:opacity-90",
+};
+
+export function Boton({ children, variante = "principal", href, className = "", type = "button", ...resto }) {
+  const clase =
+    "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:opacity-50 " +
+    (VARIANTES[variante] || VARIANTES.principal) +
+    " " +
+    className;
+  if (href) {
+    return (
+      <Link href={href} className={clase} {...resto}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button type={type} className={clase} {...resto}>
+      {children}
+    </button>
+  );
+}
+
+export function Etiqueta({ children, clase = "bg-beige text-coffee", punto = "bg-coffee/50" }) {
+  return (
+    <span className={"inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium " + clase}>
+      <span className={"h-1.5 w-1.5 rounded-full " + punto} />
+      {children}
+    </span>
   );
 }
