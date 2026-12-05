@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getSql } from "../../../lib/db";
 import { usuarioActual, exigirAdmin } from "../../../lib/guard";
 
-const SIGUIENTE = { pendiente: "confirmado", confirmado: "preparando", preparando: "enviado", enviado: "entregado" };
+const SIGUIENTE = { pendiente: "preparando", confirmado: "preparando", preparando: "entregado", enviado: "entregado" };
 const esqCode = z.object({ code: z.string().trim().regex(/^PED-[0-9]{4,}$/) });
 const esqCancelar = z.object({ code: z.string().trim().regex(/^PED-[0-9]{4,}$/), motivo: z.string().trim().min(3).max(200) });
 

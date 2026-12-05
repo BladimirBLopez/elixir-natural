@@ -35,7 +35,7 @@ export default function PedidoPago({ code, pago, estado, esAdmin }) {
   return (
     <div className="w-full space-y-2">
       <button onClick={() => setAbierto(!abierto)} disabled={pend} className="rounded-lg bg-forest px-3 py-2 text-sm text-cream disabled:opacity-50">
-        {verificado ? "Reembolsar pago" : "Registrar pago"}
+        {verificado ? "Reembolsar pago" : "Cobrar"}
       </button>
       {abierto && !verificado && (
         <div className="space-y-2 rounded-xl bg-white p-3 shadow-sm">

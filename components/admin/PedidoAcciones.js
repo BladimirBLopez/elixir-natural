@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { cambiarEstadoAccion, cancelarPedidoAccion } from "../../app/admin/pedidos/actions";
 
-const SIG = { pendiente: "Marcar confirmado", confirmado: "Marcar preparando", preparando: "Marcar enviado", enviado: "Marcar entregado" };
+const SIG = { preparando: "Marcar entregado", enviado: "Marcar entregado" };
 const CANCELABLES = ["pendiente", "confirmado", "preparando"];
 
 export default function PedidoAcciones({ code, estado, esAdmin }) {
