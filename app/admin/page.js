@@ -24,8 +24,11 @@ export default async function AdminHome() {
   if (d.sinCobrarN > 0) {
     avisos.push({ t: d.sinCobrarN + (d.sinCobrarN === 1 ? " pedido sin cobrar (" : " pedidos sin cobrar (") + bs(d.sinCobrarTotal) + ")", href: "/admin/pedidos", rojo: true });
   }
-  if (d.pendientes > 0) {
-    avisos.push({ t: d.pendientes + (d.pendientes === 1 ? " pedido pendiente de confirmar" : " pedidos pendientes de confirmar"), href: "/admin/pedidos", rojo: true });
+  if (d.porEntregar > 0) {
+    avisos.push({ t: d.porEntregar + (d.porEntregar === 1 ? " pedido cobrado por entregar" : " pedidos cobrados por entregar"), href: "/admin/pedidos?estado=preparando", rojo: false });
+  }
+  if (d.sinCobrarViejos > 0) {
+    avisos.push({ t: d.sinCobrarViejos + (d.sinCobrarViejos === 1 ? " pedido sin cobrar hace mas de 1 dia (retiene stock)" : " pedidos sin cobrar hace mas de 1 dia (retienen stock)"), href: "/admin/pedidos", rojo: true });
   }
   if (d.vencidos > 0) {
     avisos.push({ t: d.vencidos + (d.vencidos === 1 ? " lote vencido con stock" : " lotes vencidos con stock"), href: "/admin/inventario", rojo: true });

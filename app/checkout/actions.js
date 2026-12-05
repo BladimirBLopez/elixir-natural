@@ -19,6 +19,12 @@ export async function crearPedidoAccion(datos) {
     return { ok: false, codigo: "PED-002", mensaje: "Revisa los datos del formulario." };
   }
   const d = p.data;
+  let tel = d.phone.replace(/[^0-9]/g, "");
+  if (tel.length === 11 && tel.startsWith("591")) tel = tel.slice(3);
+  if (tel.length < 7) {
+    return { ok: false, codigo: "PED-002", mensaje: "Revisa tu teléfono." };
+  }
+  d.phone = tel;
   try {
     const sql = getSql();
     const r = await sql`select count(*)::int as n from orders o join customers c on c.id = o.customer_id where c.phone = ${d.phone} and o.created_at > now() - interval '1 hour'`;
