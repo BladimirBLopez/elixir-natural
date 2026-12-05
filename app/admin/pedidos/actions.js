@@ -41,6 +41,8 @@ export async function cancelarPedidoAccion(datos) {
   const { code, motivo } = ok.data;
   try {
     const sql = getSql();
+    const pg = await sql`select 1 from payments p join orders o on o.id = p.order_id where o.code = ${code} and p.status = 'verificado' limit 1`;
+    if (pg[0]) return { error: "Este pedido ya esta cobrado. Primero reembolsa el pago y despues anulalo." };
     await sql`select cancelar_pedido(${code}::text, ${motivo}::text, ${yo.id}::int) as r`;
   } catch (e) {
     const msg = String(e && e.message ? e.message : e);

@@ -52,7 +52,7 @@ export default async function AdminPedidos({ searchParams }) {
 
       <div className="flex flex-wrap gap-2">
         <Link href={href("")} className={chip(!estado)}>Todos ({porBusqueda.length})</Link>
-        {ESTADOS.map((e) => (
+        {ESTADOS.filter((e) => !["confirmado", "enviado"].includes(e.k) || cuenta(e.k) > 0 || estado === e.k).map((e) => (
           <Link key={e.k} href={href(e.k)} className={chip(estado === e.k)}>
             {e.t} ({cuenta(e.k)})
           </Link>
