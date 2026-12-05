@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { salirAccion } from "../../app/admin/cambiar-clave/actions";
 import {
   LayoutDashboard, Package, Boxes, ClipboardList, Users, ShoppingCart,
-  Wallet, Truck, UserCog, KeyRound, LogOut, MoreHorizontal, X, ShoppingBag,
+  Wallet, Truck, UserCog, KeyRound, LogOut, MoreHorizontal, X, ShoppingBag, Settings,
 } from "lucide-react";
 
 const GRUPOS = [
@@ -57,7 +57,7 @@ export default function AdminShell({ children, rol, nombre }) {
   }
 
   const sistema = [
-    ...(rol === "admin" ? [{ href: "/admin/usuarios", label: "Usuarios", icon: UserCog }] : []),
+    ...(rol === "admin" ? [{ href: "/admin/usuarios", label: "Usuarios", icon: UserCog }, { href: "/admin/configuracion", label: "Configuracion", icon: Settings }] : []),
     { href: "/admin/cuenta", label: "Mi cuenta", icon: KeyRound },
   ];
   const grupos = [...GRUPOS, { t: "Sistema", items: sistema }];

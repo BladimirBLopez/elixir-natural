@@ -1,0 +1,78 @@
+"use server";
+import { createHash } from "crypto";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { getSql } from "../../../lib/db";
+import { exigirAdmin } from "../../../lib/guard";
+
+const CARPETA = "elixir-natural/marca";
+
+export async function firmarMarcaAccion() {
+  await exigirAdmin();
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const secret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !secret) return { error: "CFG-500: falta configurar Cloudinary en Vercel" };
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signature = createHash("sha1").update("folder=" + CARPETA + "&timestamp=" + timestamp + secret).digest("hex");
+  return { cloudName, apiKey, timestamp, signature, folder: CARPETA };
+}
+
+const enlace = z.string().trim().max(200).refine((v) => v === "" || v.toLowerCase().startsWith("https://"), "Los enlaces deben empezar con https://");
+const esquema = z.object({
+  instagram: enlace,
+  facebook: enlace,
+  tiktok: enlace,
+  horario: z.string().trim().max(300),
+  ciudad: z.string().trim().max(80),
+  zona_entrega: z.string().trim().max(200),
+});
+
+async function poner(sql, clave, valor) {
+  if (!valor) {
+    await sql`delete from settings where key = ${clave}`;
+  } else {
+    await sql`insert into settings (key, value) values (${clave}, ${valor}) on conflict (key) do update set value = excluded.value, updated_at = now()`;
+  }
+}
+
+export async function guardarAjustesAccion(datos) {
+  const yo = await exigirAdmin();
+  const ok = esquema.safeParse(datos);
+  if (!ok.success) return { error: ok.error.issues[0] ? ok.error.issues[0].message : "Datos invalidos" };
+  try {
+    const sql = getSql();
+    for (const [k, v] of Object.entries(ok.data)) await poner(sql, k, v);
+    await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'ajustes_tienda', 'settings', 'tienda', ${JSON.stringify({ campos: Object.keys(ok.data) })}::jsonb)`;
+  } catch (e) {
+    return { error: "CFG-501: no se pudo guardar. Avisa al administrador." };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+const CLAVES_IMG = ["logo_url", "portada_url"];
+const esqImg = z.object({ clave: z.string(), url: z.string().max(500) });
+
+export async function guardarImagenAjusteAccion(datos) {
+  const yo = await exigirAdmin();
+  const ok = esqImg.safeParse(datos);
+  if (!ok.success || !CLAVES_IMG.includes(ok.data.clave)) return { error: "Datos de imagen invalidos" };
+  const d = ok.data;
+  let url = "";
+  if (d.url) {
+    const base = "https://res.cloudinary.com/" + process.env.CLOUDINARY_CLOUD_NAME + "/image/upload/";
+    if (!d.url.startsWith(base)) return { error: "La imagen no viene de tu Cloudinary" };
+    const ancho = d.clave === "portada_url" ? "w_1600" : "w_600";
+    url = d.url.includes("/upload/f_auto") ? d.url : d.url.replace("/upload/", "/upload/f_auto,q_auto," + ancho + "/");
+  }
+  try {
+    const sql = getSql();
+    await poner(sql, d.clave, url);
+    await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'imagen_tienda', 'settings', ${d.clave}, ${JSON.stringify({ quitada: !url })}::jsonb)`;
+  } catch (e) {
+    return { error: "CFG-502: no se pudo guardar la imagen. Avisa al administrador." };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, url };
+}
