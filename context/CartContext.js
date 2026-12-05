@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 const Ctx = createContext(null);
-const KEY = "elixir-cart-v1";
+const KEY = "elixir-cart-v2";
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
