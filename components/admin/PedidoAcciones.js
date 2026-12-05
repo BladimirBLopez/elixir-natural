@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { cambiarEstadoAccion, cancelarPedidoAccion } from "../../app/admin/pedidos/actions";
 
 const SIG = { pendiente: "Marcar confirmado", confirmado: "Marcar preparando", preparando: "Marcar enviado", enviado: "Marcar entregado" };
@@ -16,15 +17,16 @@ export default function PedidoAcciones({ code, estado, esAdmin }) {
     setError("");
     start(async () => {
       const r = await cambiarEstadoAccion({ code });
-      if (r && r.error) setError(r.error);
+      if (r && r.error) { setError(r.error); toast.error(r.error); }
+      else toast.success("Estado actualizado");
     });
   }
   function anular() {
     setError("");
     start(async () => {
       const r = await cancelarPedidoAccion({ code, motivo });
-      if (r && r.error) setError(r.error);
-      else setAbierto(false);
+      if (r && r.error) { setError(r.error); toast.error(r.error); }
+      else { setAbierto(false); toast.success("Pedido anulado, stock devuelto"); }
     });
   }
 

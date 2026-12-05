@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { Toaster } from "sonner";
 import { usePathname } from "next/navigation";
 import { salirAccion } from "../../app/admin/cambiar-clave/actions";
 import {
@@ -38,7 +39,7 @@ export default function AdminShell({ children, rol }) {
   const path = usePathname() || "";
   const [open, setOpen] = useState(false);
 
-  if (path.startsWith("/admin/login") || path.startsWith("/admin/cambiar-clave")) return <>{children}</>;
+  if (path.startsWith("/admin/login") || path.startsWith("/admin/cambiar-clave")) return <><Toaster position="top-center" richColors />{children}</>;
 
   const items = [
     ...ITEMS,
@@ -66,6 +67,7 @@ export default function AdminShell({ children, rol }) {
 
   return (
     <div className="min-h-screen bg-cream md:flex">
+      <Toaster position="top-center" richColors />
       <aside className="hidden md:flex md:w-56 md:flex-col md:gap-1 bg-forest p-3 md:fixed md:inset-y-0">
         <div className="px-3 py-4 font-serif text-lg text-cream">Elixir Admin</div>
         {links}
@@ -91,7 +93,7 @@ export default function AdminShell({ children, rol }) {
         )}
       </div>
 
-      <main className="flex-1 p-4 md:ml-56 md:p-8">{children}</main>
+      <div className="flex-1 p-4 md:ml-56 md:p-8">{children}</div>
     </div>
   );
 }
