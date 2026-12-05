@@ -1,6 +1,7 @@
 "use server";
 import { z } from "zod";
 import { crearPedido } from "../../lib/services/pedidos";
+import { getSql } from "../../lib/db";
 
 const esquema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -18,6 +19,15 @@ export async function crearPedidoAccion(datos) {
     return { ok: false, codigo: "PED-002", mensaje: "Revisa los datos del formulario." };
   }
   const d = p.data;
+  try {
+    const sql = getSql();
+    const r = await sql`select count(*)::int as n from orders o join customers c on c.id = o.customer_id where c.phone = ${d.phone} and o.created_at > now() - interval '1 hour'`;
+    if (r[0].n >= 3) {
+      return { ok: false, codigo: "PED-003", mensaje: "Hiciste varios pedidos seguidos. Intenta de nuevo en un rato o escríbenos por WhatsApp." };
+    }
+  } catch (e) {
+    // si falla el control, no bloqueamos la venta
+  }
   return await crearPedido({
     name: d.name,
     phone: d.phone,
