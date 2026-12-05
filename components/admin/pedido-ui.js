@@ -2,6 +2,7 @@ export const ESTADOS = [
   { k: "pendiente", t: "Pendiente", c: "bg-amber-100 text-amber-800" },
   { k: "confirmado", t: "Confirmado", c: "bg-blue-100 text-blue-800" },
   { k: "preparando", t: "Preparando", c: "bg-purple-100 text-purple-800" },
+  { k: "enviado", t: "Enviado", c: "bg-indigo-100 text-indigo-800" },
   { k: "entregado", t: "Entregado", c: "bg-green-100 text-green-800" },
   { k: "cancelado", t: "Cancelado", c: "bg-red-100 text-red-800" },
 ];

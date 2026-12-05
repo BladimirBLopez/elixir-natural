@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { pedidos } from "../../../../data/admin-demo";
+import { usuarioActual } from "../../../../lib/guard";
+import { obtenerPedido } from "../../../../lib/services/pedidos-admin";
 import { fmt } from "../../../../lib/catalog";
-import { EstadoBadge, PagoBadge, totalPedido, Demo } from "../../../../components/admin/pedido-ui";
+import { EstadoBadge, PagoBadge, totalPedido } from "../../../../components/admin/pedido-ui";
 
 export const metadata = { title: "Pedido | Admin" };
 
 export default async function AdminPedido({ params }) {
   const { id } = await params;
-  const p = pedidos.find((x) => x.id === id);
+  await usuarioActual();
+  const p = await obtenerPedido(id);
   if (!p) notFound();
 
   const btn = "rounded-lg bg-forest/40 px-3 py-2 text-sm text-cream";
@@ -16,13 +18,11 @@ export default async function AdminPedido({ params }) {
   return (
     <div className="space-y-4">
       <Link href="/admin/pedidos" className="text-sm text-coffee">&larr; Pedidos</Link>
-      <p className="inline-block rounded bg-honey/20 px-3 py-1 text-xs font-semibold text-coffee">
-        NO FUNCIONAL: pedido de ejemplo (DEMO), nada se guarda
-      </p>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl text-forest">{p.id}<Demo /></h1>
-          <p className="text-sm text-coffee">{p.cliente} · {p.fecha}</p>
+          <h1 className="font-serif text-2xl text-forest">{p.id}</h1>
+          <p className="text-sm text-coffee">{p.cliente} · {p.telefono} · {p.fecha}</p>
+          <p className="text-sm text-coffee">{p.entrega}</p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <EstadoBadge estado={p.estado} />

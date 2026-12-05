@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { pedidos } from "../../../data/admin-demo";
+import { usuarioActual } from "../../../lib/guard";
+import { listarPedidos } from "../../../lib/services/pedidos-admin";
 import { fmt } from "../../../lib/catalog";
-import { ESTADOS, EstadoBadge, PagoBadge, totalPedido, Demo } from "../../../components/admin/pedido-ui";
+import { ESTADOS, EstadoBadge, PagoBadge, totalPedido } from "../../../components/admin/pedido-ui";
 
 export const metadata = { title: "Pedidos | Admin" };
 
 export default async function AdminPedidos({ searchParams }) {
+  await usuarioActual();
+  const pedidos = await listarPedidos();
   const sp = await searchParams;
   const estado = sp && sp.estado ? String(sp.estado) : "";
   const lista = estado ? pedidos.filter((p) => p.estado === estado) : pedidos;
@@ -15,10 +18,7 @@ export default async function AdminPedidos({ searchParams }) {
 
   return (
     <div className="space-y-4">
-      <p className="inline-block rounded bg-honey/20 px-3 py-1 text-xs font-semibold text-coffee">
-        NO FUNCIONAL: pedidos de ejemplo (DEMO), nada se guarda
-      </p>
-      <h1 className="font-serif text-2xl text-forest">Pedidos<Demo /></h1>
+      <h1 className="font-serif text-2xl text-forest">Pedidos</h1>
 
       <div className="flex flex-wrap gap-2">
         <Link href="/admin/pedidos" className={chip(!estado)}>Todos</Link>
