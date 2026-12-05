@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft, Leaf, MessageCircle, Snowflake, Star } from "lucide-react";
 import ProductBuy from "../../../components/ProductBuy";
-import { getProduct } from "../../../lib/catalog";
+import ProductCard from "../../../components/ProductCard";
+import { getProduct, getProducts } from "../../../lib/catalog";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -13,26 +15,55 @@ export default async function Producto({ params }) {
   const { slug } = await params;
   const p = await getProduct(slug);
   if (!p) notFound();
+  const todos = await getProducts();
+  const relacionados = todos
+    .filter((x) => x.slug !== p.slug)
+    .sort((a, b) => (b.categorySlug === p.categorySlug ? 1 : 0) - (a.categorySlug === p.categorySlug ? 1 : 0))
+    .slice(0, 4);
   return (
-    <section className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/tienda" className="text-sm text-coffee/70 hover:text-honey-dark">← Volver a la tienda</Link>
-      <div className="mt-4 grid gap-8 md:grid-cols-2">
-        <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-beige">
-          {p.image ? (
-            <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
-          ) : (
-            <span className="font-serif text-8xl text-honey-dark/60">{p.name[0]}</span>
-          )}
+    <>
+      <section className="mx-auto max-w-5xl px-4 py-8">
+        <Link href="/tienda" className="inline-flex items-center gap-1 text-sm text-coffee/70 transition hover:text-honey-dark">
+          <ArrowLeft size={16} /> Volver a la tienda
+        </Link>
+        <div className="mt-4 grid gap-8 md:grid-cols-2">
+          <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-beige-dark bg-beige">
+            {p.image ? (
+              <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+            ) : (
+              <span className="font-serif text-8xl text-honey-dark/60">{p.name[0]}</span>
+            )}
+            <div className="absolute left-3 top-3 flex flex-col items-start gap-1">
+              {p.featured ? (
+                <span className="flex items-center gap-1 rounded-full bg-honey px-3 py-1 text-xs font-semibold text-forest-dark"><Star size={12} /> Destacado</span>
+              ) : null}
+              {p.coldChain ? (
+                <span className="flex items-center gap-1 rounded-full bg-forest px-3 py-1 text-xs text-beige"><Snowflake size={12} /> Refrigerado</span>
+              ) : null}
+            </div>
+          </div>
+          <div>
+            <h1 className="font-serif text-3xl font-bold text-forest md:text-4xl">{p.name}</h1>
+            {p.description ? <p className="mt-3 text-coffee/80">{p.description}</p> : null}
+            <ProductBuy name={p.name} variants={p.variants} />
+            <ul className="mt-5 space-y-3 text-sm text-coffee/80">
+              <li className="flex items-start gap-3"><Leaf size={18} className="mt-0.5 shrink-0 text-forest" /> Producto natural, hecho con cuidado.</li>
+              {p.coldChain ? (
+                <li className="flex items-start gap-3"><Snowflake size={18} className="mt-0.5 shrink-0 text-forest" /> Producto refrigerado: se entrega en frío y se coordina por WhatsApp.</li>
+              ) : null}
+              <li className="flex items-start gap-3"><MessageCircle size={18} className="mt-0.5 shrink-0 text-forest" /> La entrega y el pago se coordinan por WhatsApp.</li>
+            </ul>
+          </div>
         </div>
-        <div>
-          <h1 className="font-serif text-3xl font-bold text-forest">{p.name}</h1>
-          <p className="mt-3 text-coffee/80">{p.description}</p>
-          {p.coldChain ? (
-            <p className="mt-3 rounded-xl bg-forest/10 p-3 text-sm text-forest">Producto refrigerado: se entrega en frío y se coordina por WhatsApp.</p>
-          ) : null}
-          <ProductBuy name={p.name} variants={p.variants} />
-        </div>
-      </div>
-    </section>
+      </section>
+      {relacionados.length > 0 ? (
+        <section className="mx-auto max-w-5xl px-4 pb-4 pt-6">
+          <h2 className="font-serif text-2xl font-bold text-forest">También te puede gustar</h2>
+          <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {relacionados.map((r) => <ProductCard key={r.id} p={r} />)}
+          </div>
+        </section>
+      ) : null}
+    </>
   );
 }
