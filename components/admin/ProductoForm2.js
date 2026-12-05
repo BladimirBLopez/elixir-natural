@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import Escaner from "./Escaner";
 import { Package, Tag, Plus, Trash2 } from "lucide-react";
 import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar-actions";
+import { guardarFotoAccion } from "../../app/admin/productos/foto-actions";
+import FotoNueva from "./FotoNueva";
 
 const campo = "mt-1 w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
 const num = (x) => Number(String(x).replace(",", "."));
@@ -39,6 +41,7 @@ function Interruptor({ on, onChange, titulo, ayuda }) {
 export default function ProductoForm2({ producto, categories, fotoSlot }) {
   const router = useRouter();
   const [pend, start] = useTransition();
+  const [fotoNueva, setFotoNueva] = useState("");
   const [escN, setEscN] = useState(null);
   const editando = !!producto;
   const [f, setF] = useState({
@@ -127,7 +130,14 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
       if (r && r.error) { toast.error(r.error); return; }
       base.current = JSON.stringify({ f, vs });
       if (editando) { toast.success("Producto guardado"); router.refresh(); }
-      else { toast.success("Producto creado. Esta oculto hasta que lo prendas en la lista."); router.push("/admin/productos/" + r.id); }
+      else {
+        if (fotoNueva) {
+          const rf = await guardarFotoAccion({ id: r.id, url: fotoNueva });
+          if (rf && rf.error) toast.error(rf.error + " Sube la foto desde la edicion del producto.");
+        }
+        toast.success("Producto creado. Esta oculto hasta que lo prendas en la lista.");
+        router.push("/admin/productos/" + r.id);
+      }
     });
   }
 
@@ -149,7 +159,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
       </Tarjeta>
 
       {fotoSlot ? fotoSlot : (
-        <p className="rounded-2xl border border-dashed border-beige-dark bg-white/60 p-4 text-center text-xs text-coffee/70">La foto se sube despues de crear el producto.</p>
+        <FotoNueva url={fotoNueva} onUrl={setFotoNueva} />
       )}
 
       <Tarjeta icon={Tag} titulo="Formatos y precios">
