@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { MessageCircle, Minus, Plus, Trash2, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 
@@ -48,7 +49,10 @@ export default function CartDrawer() {
               <div className="flex justify-between text-lg font-bold text-forest">
                 <span>Total</span><span>{money(total)}</span>
               </div>
-              <a href={href} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition hover:opacity-90">
+              <Link href="/checkout" onClick={() => setOpen(false)} className="mt-4 flex items-center justify-center rounded-full bg-forest px-6 py-3 font-semibold text-beige transition hover:bg-forest-light">
+                Finalizar pedido
+              </Link>
+              <a href={href} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition hover:opacity-90">
                 <MessageCircle size={20} /> Pedir por WhatsApp
               </a>
               <button onClick={clear} className="mt-3 w-full text-center text-sm text-coffee/60 hover:text-coffee">Vaciar carrito</button>
