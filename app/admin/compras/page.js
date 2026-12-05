@@ -1,92 +1,68 @@
-import { compras } from "../../../data/admin-demo";
+import { exigirAdmin } from "../../../lib/guard";
+import { cargarCompras } from "../../../lib/services/compras";
+import { cargarInventario } from "../../../lib/services/inventario";
 import { fmt } from "../../../lib/catalog";
-import { Demo } from "../../../components/admin/pedido-ui";
+import CompraForm from "../../../components/admin/CompraForm";
+import CompraAnular from "../../../components/admin/CompraAnular";
+import { PageHeader, Card, Section, EmptyState } from "../../../components/admin/ui";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Compras | Admin" };
 
-const totalCompra = (c) => c.items.reduce((s, i) => s + i.cantidad * i.costo, 0);
-
-export default function AdminCompras() {
-  const total = compras.reduce((s, c) => s + totalCompra(c), 0);
-  const porPagar = compras
-    .filter((c) => c.pago === "por pagar")
-    .reduce((s, c) => s + totalCompra(c), 0);
-
-  const mapa = {};
-  for (const c of compras) {
-    mapa[c.proveedor] = mapa[c.proveedor] || { n: 0, total: 0 };
-    mapa[c.proveedor].n += 1;
-    mapa[c.proveedor].total += totalCompra(c);
-  }
-  const proveedores = Object.keys(mapa).sort();
-
-  const estadoCls = (e) =>
-    "rounded px-2 py-0.5 text-xs " + (e === "recibida" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800");
-  const pagoCls = (p) =>
-    "rounded px-2 py-0.5 text-xs " + (p === "pagada" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800");
+export default async function AdminCompras() {
+  await exigirAdmin();
+  const [{ compras, proveedores }, { variantes }] = await Promise.all([cargarCompras(), cargarInventario()]);
+  const vigentes = compras.filter((c) => !c.voided_at);
+  const total = vigentes.reduce((s, c) => s + Number(c.total), 0);
 
   return (
     <div className="space-y-6">
-      <p className="inline-block rounded bg-honey/20 px-3 py-1 text-xs font-semibold text-coffee">
-        NO FUNCIONAL: compras y proveedores de ejemplo (DEMO), nada se guarda
-      </p>
-      <div className="flex items-center justify-between">
-        <h1 className="font-serif text-2xl text-forest">Compras</h1>
-        <button disabled className="rounded-lg bg-forest/40 px-3 py-2 text-sm text-cream">
-          + Nueva compra (NO FUNCIONAL)
-        </button>
-      </div>
+      <PageHeader title="Compras" subtitle="Mercaderia para revender. Cada compra crea su lote y sube el stock." />
+      <CompraForm variantes={variantes} proveedores={proveedores} />
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl bg-white p-4 shadow-sm">
-          <p className="text-xs text-coffee">Total comprado<Demo /></p>
-          <p className="mt-1 text-xl font-semibold text-forest">{fmt(total)}</p>
-        </div>
-        <div className="rounded-xl bg-white p-4 shadow-sm">
-          <p className="text-xs text-coffee">Por pagar<Demo /></p>
-          <p className="mt-1 text-xl font-semibold text-forest">{fmt(porPagar)}</p>
-        </div>
-      </div>
+      <Card>
+        <p className="text-xs text-coffee/70">Total comprado (sin anuladas, ultimas 50)</p>
+        <p className="mt-1 text-xl font-semibold text-forest">{fmt(total)}</p>
+      </Card>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-forest">Compras<Demo /></h2>
+      <Section title="Compras">
+        {compras.length === 0 && <EmptyState title="Sin compras" text="Registra la primera con + Nueva compra." />}
         {compras.map((c) => (
-          <div key={c.id} className="rounded-xl bg-white p-4 shadow-sm">
+          <Card key={c.id}>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-semibold text-forest">{c.id}</p>
-                <p className="text-xs text-coffee">{c.proveedor} · {c.fecha}</p>
+                <p className="font-semibold text-forest">Compra {c.id}</p>
+                <p className="text-xs text-coffee/70">{c.proveedor || "Sin proveedor"} · {c.fecha}</p>
+                {c.usuario && <p className="text-xs text-coffee/70">Registro: {c.usuario}</p>}
               </div>
-              <p className="font-semibold text-forest">{fmt(totalCompra(c))}</p>
+              <p className="font-semibold text-forest">{fmt(Number(c.total))}</p>
             </div>
             <ul className="mt-2 space-y-1 text-sm text-coffee">
               {c.items.map((i, n) => (
                 <li key={n} className="flex justify-between gap-2">
-                  <span>{i.cantidad} x {i.insumo}</span>
-                  <span>{fmt(i.cantidad * i.costo)}</span>
+                  <span>{i.qty} x {i.producto} ({i.label}) · lote {i.codigo}</span>
+                  <span>{fmt(i.qty * Number(i.costo))}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <span className={estadoCls(c.estado)}>{c.estado === "recibida" ? "Recibida" : "Pendiente de recibir"}</span>
-              <span className={pagoCls(c.pago)}>{c.pago === "pagada" ? "Pagada" : "Por pagar"}</span>
+            {c.notes && <p className="mt-2 text-xs text-coffee/70">{c.notes}</p>}
+            <div className="mt-3">
+              {c.voided_at ? (
+                <p className="rounded bg-red-100 px-2 py-1 text-xs text-red-800">Anulada: {c.void_reason}</p>
+              ) : (
+                <CompraAnular id={c.id} />
+              )}
             </div>
-          </div>
+          </Card>
         ))}
-      </section>
+      </Section>
 
-      <section className="rounded-xl bg-white p-4 shadow-sm">
-        <h2 className="mb-1 text-sm font-semibold text-forest">Proveedores<Demo /></h2>
-        <p className="mb-3 text-xs text-coffee">FALTA: nombres, telefonos y datos reales de tus proveedores.</p>
-        <ul className="space-y-2 text-sm text-coffee">
-          {proveedores.map((n) => (
-            <li key={n} className="flex justify-between gap-2">
-              <span>{n} ({mapa[n].n} {mapa[n].n === 1 ? "compra" : "compras"})</span>
-              <span className="font-semibold">{fmt(mapa[n].total)}</span>
-            </li>
-          ))}
+      <Section title="Proveedores">
+        {proveedores.length === 0 && <p className="text-xs text-coffee/70">FALTA: proveedores reales. Se crean al registrar una compra.</p>}
+        <ul className="space-y-1 text-sm text-coffee">
+          {proveedores.map((p) => (<li key={p.id}>{p.name}{p.phone ? " · " + p.phone : ""}</li>))}
         </ul>
-      </section>
+      </Section>
     </div>
   );
 }
