@@ -38,7 +38,7 @@ export default async function AdminFinanzas({ searchParams }) {
       )}
       {d.sinPagoN > 0 && (
         <p className="rounded bg-amber-100 px-3 py-2 text-xs text-amber-800">
-          Hay {d.sinPagoN} pedidos no anulados (Bs {d.sinPagoTotal.toFixed(2)}) sin pago verificado. No suman a ingresos hasta tener la regla de pagos.
+          Hay {d.sinPagoN} pedidos no anulados (Bs {d.sinPagoTotal.toFixed(2)}) sin pago verificado. No suman a ingresos hasta registrar el pago.
         </p>
       )}
 
