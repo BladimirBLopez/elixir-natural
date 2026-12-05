@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X, ShoppingBag } from "lucide-react";
+import { Menu, X, ShoppingBag, Leaf, MessageCircle, Snowflake } from "lucide-react";
 import { useCart } from "../context/CartContext";
 
 const links = [
@@ -14,40 +15,61 @@ const links = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { count, setOpen: setCartOpen } = useCart();
+  const pathname = usePathname() || "/";
+  const activo = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   return (
-    <header className="sticky top-0 z-40 border-b border-beige-dark bg-cream/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="font-serif text-2xl font-bold text-forest">
-          Elixir <span className="text-honey-dark">Natural</span>
-        </Link>
-        <nav className="hidden gap-8 md:flex">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="text-sm font-medium text-coffee transition hover:text-honey-dark">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-4">
-          <button onClick={() => setCartOpen(true)} className="relative text-forest" aria-label="Carrito">
-            <ShoppingBag size={24} />
-            {count > 0 ? (
-              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-honey px-1 text-xs font-bold text-forest-dark">{count}</span>
-            ) : null}
-          </button>
-          <button onClick={() => setOpen(!open)} className="text-forest md:hidden" aria-label="Menú">
-            {open ? <X size={26} /> : <Menu size={26} />}
-          </button>
+    <>
+      <div className="bg-forest-dark text-beige">
+        <div className="mx-auto flex max-w-6xl items-center justify-center gap-6 px-4 py-2 text-xs">
+          <span className="hidden items-center gap-1.5 sm:flex"><Leaf size={14} className="text-honey" /> Productos naturales</span>
+          <span className="hidden items-center gap-1.5 sm:flex"><Snowflake size={14} className="text-honey" /> Kéfir refrigerado</span>
+          <span className="flex items-center gap-1.5"><MessageCircle size={14} className="text-honey" /> Pedidos por WhatsApp: 71312890</span>
         </div>
       </div>
-      {open ? (
-        <nav className="border-t border-beige-dark bg-cream px-4 py-3 md:hidden">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block py-3 text-base font-medium text-coffee">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
-    </header>
+      <header className="sticky top-0 z-40 border-b border-beige-dark bg-cream/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+          <Link href="/" className="flex items-center gap-2 font-serif text-2xl font-bold text-forest">
+            <Leaf size={26} className="text-honey-dark" />
+            <span>Elixir <span className="text-honey-dark">Natural</span></span>
+          </Link>
+          <nav className="hidden gap-8 md:flex">
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={"border-b-2 py-1 text-sm font-medium transition hover:text-honey-dark " + (activo(l.href) ? "border-honey text-forest" : "border-transparent text-coffee")}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-4">
+            <button onClick={() => setCartOpen(true)} className="relative rounded-full p-2 text-forest transition hover:bg-beige" aria-label="Carrito">
+              <ShoppingBag size={24} />
+              {count > 0 ? (
+                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-honey px-1 text-xs font-bold text-forest-dark">{count}</span>
+              ) : null}
+            </button>
+            <button onClick={() => setOpen(!open)} className="rounded-full p-2 text-forest transition hover:bg-beige md:hidden" aria-label="Menú">
+              {open ? <X size={26} /> : <Menu size={26} />}
+            </button>
+          </div>
+        </div>
+        {open ? (
+          <nav className="border-t border-beige-dark bg-cream px-4 py-2 md:hidden">
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className={"block border-b border-beige py-3 text-base font-medium last:border-0 " + (activo(l.href) ? "text-forest" : "text-coffee")}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+      </header>
+    </>
   );
 }
