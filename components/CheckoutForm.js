@@ -75,11 +75,8 @@ export default function CheckoutForm() {
       <label className="block text-sm font-medium text-forest">Nombre
         <input className={campo} value={f.name} onChange={set("name")} autoComplete="name" />
       </label>
-      <label className="block text-sm font-medium text-forest">Teléfono
+      <label className="block text-sm font-medium text-forest">Celular (WhatsApp)
         <input className={campo} value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" />
-      </label>
-      <label className="block text-sm font-medium text-forest">Correo (opcional)
-        <input className={campo} value={f.email} onChange={set("email")} inputMode="email" autoComplete="email" />
       </label>
       <label className="block text-sm font-medium text-forest">Cómo lo recibes
         <select className={campo} value={f.method} onChange={set("method")}>

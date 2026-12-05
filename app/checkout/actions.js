@@ -21,8 +21,8 @@ export async function crearPedidoAccion(datos) {
   const d = p.data;
   let tel = d.phone.replace(/[^0-9]/g, "");
   if (tel.length === 11 && tel.startsWith("591")) tel = tel.slice(3);
-  if (tel.length < 7) {
-    return { ok: false, codigo: "PED-002", mensaje: "Revisa tu teléfono." };
+  if (!/^[67][0-9]{7}$/.test(tel)) {
+    return { ok: false, codigo: "PED-004", mensaje: "Escribe un celular de Bolivia de 8 dígitos (empieza con 6 o 7) para avisarte por WhatsApp." };
   }
   d.phone = tel;
   try {
