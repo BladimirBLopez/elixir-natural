@@ -12,7 +12,7 @@ const links = [
   { href: "/contacto", label: "Contacto" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ logo = "" }) {
   const [open, setOpen] = useState(false);
   const { count, setOpen: setCartOpen } = useCart();
   const pathname = usePathname() || "/";
@@ -29,8 +29,8 @@ export default function Navbar() {
       <header className="sticky top-0 z-40 border-b border-beige-dark bg-cream/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2 font-serif text-2xl font-bold text-forest">
-            <Leaf size={26} className="text-honey-dark" />
-            <span>Elixir <span className="text-honey-dark">Natural</span></span>
+            {logo ? <img src={logo} alt="Elixir Natural" className="h-10 w-auto" /> : <Leaf size={26} className="text-honey-dark" />}
+            <span className={logo ? "sr-only" : ""}>Elixir <span className="text-honey-dark">Natural</span></span>
           </Link>
           <nav className="hidden gap-8 md:flex">
             {links.map((l) => (

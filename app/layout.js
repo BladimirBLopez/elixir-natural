@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import CartDrawer from "../components/CartDrawer";
 import { CartProvider } from "../context/CartContext";
 import Footer from "../components/Footer";
+import { getAjustes } from "../lib/settings";
 import ShowOnPublic from "../components/ShowOnPublic";
 import WhatsAppButton from "../components/WhatsAppButton";
 import { Inter, Playfair_Display } from "next/font/google";
@@ -15,13 +16,14 @@ export const metadata = {
   description: "Kéfir, miel, propóleo, café y crema de miel. Productos naturales de Bolivia.",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const aj = await getAjustes();
   return (
     <html lang="es" className={`${sans.variable} ${serif.variable}`}>
       <body className="font-sans antialiased"><CartProvider>
-        <ShowOnPublic><Navbar /></ShowOnPublic>
+        <ShowOnPublic><Navbar logo={aj.logo_url} /></ShowOnPublic>
         <main className="min-h-[70vh]">{children}</main>
-        <ShowOnPublic><Footer /></ShowOnPublic>
+        <ShowOnPublic><Footer a={aj} /></ShowOnPublic>
         <ShowOnPublic><WhatsAppButton /></ShowOnPublic>
         <CartDrawer />
         </CartProvider>

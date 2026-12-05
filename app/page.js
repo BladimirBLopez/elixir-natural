@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Droplets, Coffee, Leaf, MessageCircle, Milk, ShoppingBag, Snowflake, Sparkles } from "lucide-react";
 import ProductCard from "../components/ProductCard";
 import { WHATSAPP, getCategories, getFeatured } from "../lib/catalog";
+import { getAjustes } from "../lib/settings";
 
 const iconos = [Milk, Droplets, Coffee, Sparkles, Leaf];
 
@@ -18,13 +19,19 @@ const pasos = [
 ];
 
 export default async function Home() {
-  const [cats, featured] = await Promise.all([getCategories(), getFeatured()]);
+  const [cats, featured, aj] = await Promise.all([getCategories(), getFeatured(), getAjustes()]);
   const fotos = featured.filter((p) => p.image).slice(0, 3);
   const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Elixir Natural, quisiera más información.")}`;
   return (
     <>
       <section className="relative overflow-hidden bg-gradient-to-br from-forest-dark via-forest to-forest-light text-beige">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
+        {aj.portada_url ? (
+          <>
+            <img src={aj.portada_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-forest-dark/70" />
+          </>
+        ) : null}
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
           <div className="fade-up">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-honey">
               <Leaf size={16} /> Naturaleza en cada producto
