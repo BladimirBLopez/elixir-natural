@@ -4,12 +4,13 @@ import { usuarioActual } from "../../../../lib/guard";
 import { obtenerPedido } from "../../../../lib/services/pedidos-admin";
 import { fmt } from "../../../../lib/catalog";
 import { EstadoBadge, PagoBadge, totalPedido } from "../../../../components/admin/pedido-ui";
+import PedidoAcciones from "../../../../components/admin/PedidoAcciones";
 
 export const metadata = { title: "Pedido | Admin" };
 
 export default async function AdminPedido({ params }) {
   const { id } = await params;
-  await usuarioActual();
+  const u = await usuarioActual();
   const p = await obtenerPedido(id);
   if (!p) notFound();
 
@@ -54,8 +55,7 @@ export default async function AdminPedido({ params }) {
 
       <div className="flex flex-wrap gap-2">
         <button disabled className={btn}>Verificar pago (NO FUNCIONAL)</button>
-        <button disabled className={btn}>Cambiar estado (NO FUNCIONAL)</button>
-        <button disabled className={btn}>Anular con motivo (NO FUNCIONAL)</button>
+        <PedidoAcciones code={p.id} estado={p.estado} esAdmin={u.role === "admin"} />
       </div>
     </div>
   );
