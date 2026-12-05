@@ -1,48 +1,48 @@
 import Link from "next/link";
-import { getProducts, getCategories, fmt } from "../../../lib/catalog";
+import { exigirAdmin } from "../../../lib/guard";
+import { listarProductosAdmin } from "../../../lib/services/productos-admin";
+import { fmt } from "../../../lib/catalog";
+import { PageHeader, Card, EmptyState } from "../../../components/admin/ui";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Productos | Admin" };
 
-export default async function AdminProductos() {
-  const products = await getProducts();
-  const cats = await getCategories();
-  const catName = (slug) => (cats.find((c) => c.slug === slug) || {}).name || slug;
+const ESTADO = {
+  published: { t: "Publicado", c: "bg-green-100 text-green-800" },
+  draft: { t: "Borrador", c: "bg-amber-100 text-amber-800" },
+  archived: { t: "Archivado", c: "bg-beige text-coffee" },
+};
 
+export default async function AdminProductos() {
+  await exigirAdmin();
+  const productos = await listarProductosAdmin();
   return (
     <div className="space-y-4">
-      <p className="inline-block rounded bg-honey/20 px-3 py-1 text-xs font-semibold text-coffee">
-        NO FUNCIONAL: datos PROVISIONALES, el estado es DEMO
-      </p>
-      <div className="flex items-center justify-between">
-        <h1 className="font-serif text-2xl text-forest">Productos</h1>
-        <Link href="/admin/productos/nuevo" className="rounded-lg bg-forest px-3 py-2 text-sm text-cream">
-          + Nuevo
-        </Link>
-      </div>
-      <ul className="space-y-3">
-        {products.map((p) => (
-          <li key={p.id} className="rounded-xl bg-white p-4 shadow-sm">
+      <PageHeader title="Productos" subtitle="Precios, costos y estado reales. Crear productos nuevos y fotos: FALTA." />
+      {productos.length === 0 && <EmptyState title="Sin productos" />}
+      {productos.map((p) => {
+        const e = ESTADO[p.status] || ESTADO.draft;
+        return (
+          <Card key={p.id}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-forest">{p.name}</p>
-                <p className="text-xs text-coffee">{catName(p.categorySlug)}{p.coldChain ? " · Cadena de frio" : ""}</p>
+                <p className="text-xs text-coffee/70">Orden {p.sort_order}{p.requires_cold_chain ? " · Cadena de frio" : ""}{p.featured ? " · Destacado" : ""}</p>
               </div>
-              <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">Activo (DEMO)</span>
+              <span className={"rounded px-2 py-0.5 text-xs " + e.c}>{e.t}</span>
             </div>
             <ul className="mt-2 space-y-1 text-sm text-coffee">
-              {p.variants.map((v) => (
-                <li key={v.id} className="flex justify-between">
-                  <span>{v.label} <span className="text-xs opacity-60">{v.sku}</span></span>
-                  <span className="font-semibold">{fmt(v.price)}</span>
+              {p.variantes.map((v) => (
+                <li key={v.id} className={"flex justify-between gap-2" + (v.active ? "" : " opacity-50")}>
+                  <span>{v.label}{v.active ? "" : " (inactiva)"} <span className="text-xs opacity-60">costo {fmt(Number(v.cost))} · min {v.min_stock}</span></span>
+                  <span className="font-semibold">{fmt(Number(v.price))}</span>
                 </li>
               ))}
             </ul>
-            <Link href={"/admin/productos/" + p.id} className="mt-3 inline-block text-sm text-honey-dark">
-              Editar
-            </Link>
-          </li>
-        ))}
-      </ul>
+            <Link href={"/admin/productos/" + p.id} className="mt-3 inline-block text-sm text-honey-dark">Editar</Link>
+          </Card>
+        );
+      })}
     </div>
   );
 }
