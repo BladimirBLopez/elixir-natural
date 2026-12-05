@@ -1,11 +1,13 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
+import { CheckCircle2, MessageCircle } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { crearPedidoAccion } from "../app/checkout/actions";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
-const campo = "mt-1 w-full rounded-xl border border-beige-dark bg-white px-4 py-3 text-coffee";
+const campo = "mt-1 w-full rounded-xl border border-beige-dark bg-white px-4 py-3 text-coffee outline-none transition focus:border-honey";
 
 export default function CheckoutForm() {
   const { items, total, clear } = useCart();
@@ -15,7 +17,9 @@ export default function CheckoutForm() {
   const [listo, setListo] = useState(null);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  async function enviar() {
+  async function enviar(e) {
+    if (e) e.preventDefault();
+    if (enviando) return;
     setError("");
     setEnviando(true);
     const r = await crearPedidoAccion({ ...f, items: items.map((x) => ({ id: x.id, qty: x.qty })) });
@@ -31,44 +35,60 @@ export default function CheckoutForm() {
 
   if (listo) {
     return (
-      <div className="mt-8 rounded-2xl border border-beige-dark bg-white p-6">
-        <p className="font-serif text-2xl font-bold text-forest">Pedido {listo.code}</p>
-        <p className="mt-2 text-coffee/80">Total: {money(listo.total)}. Pago: FALTA definir metodo, te lo confirmamos por WhatsApp.</p>
-        <a href={listo.href} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white">Avisar por WhatsApp</a>
+      <div className="mt-8 rounded-3xl border border-beige-dark bg-white p-6 text-center">
+        <CheckCircle2 size={48} className="mx-auto text-forest" />
+        <p className="mt-3 font-serif text-2xl font-bold text-forest">¡Pedido {listo.code} recibido!</p>
+        <p className="mt-2 text-coffee/80">Total: {money(listo.total)}. El pago y la entrega los confirmamos contigo por WhatsApp.</p>
+        <a href={listo.href} target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition hover:opacity-90 active:scale-95">
+          <MessageCircle size={20} /> Avisar por WhatsApp
+        </a>
+        <Link href="/tienda" className="btn-outline mt-3 w-full">Seguir comprando</Link>
       </div>
     );
   }
 
-  if (items.length === 0) return <p className="mt-8 text-coffee/70">Tu carrito esta vacio.</p>;
+  if (items.length === 0) {
+    return (
+      <div className="mt-8 rounded-2xl border border-dashed border-beige-dark bg-white p-8 text-center">
+        <p className="font-serif text-xl font-bold text-forest">Tu carrito está vacío</p>
+        <p className="mt-2 text-sm text-coffee/70">Agrega productos para hacer tu pedido.</p>
+        <Link href="/tienda" className="btn-primary mt-5">Ver tienda</Link>
+      </div>
+    );
+  }
 
   return (
-    <div className="mt-8 space-y-4">
-      <ul className="divide-y divide-beige-dark rounded-2xl border border-beige-dark bg-white px-4">
-        {items.map((x) => (
-          <li key={x.id} className="flex justify-between py-3 text-sm">
-            <span>{x.qty} x {x.name} ({x.label})</span>
-            <span className="font-semibold">{money(x.qty * x.price)}</span>
-          </li>
-        ))}
-        <li className="flex justify-between py-3 font-bold text-forest"><span>Total</span><span>{money(total)}</span></li>
-      </ul>
+    <form onSubmit={enviar} className="mt-8 space-y-4">
+      <div>
+        <h2 className="font-serif text-xl font-bold text-forest">Tu pedido</h2>
+        <ul className="mt-2 divide-y divide-beige-dark rounded-2xl border border-beige-dark bg-white px-4">
+          {items.map((x) => (
+            <li key={x.id} className="flex justify-between gap-3 py-3 text-sm">
+              <span>{x.qty} x {x.name} ({x.label})</span>
+              <span className="font-semibold">{money(x.qty * x.price)}</span>
+            </li>
+          ))}
+          <li className="flex justify-between py-3 font-bold text-forest"><span>Total</span><span>{money(total)}</span></li>
+        </ul>
+      </div>
+      <h2 className="pt-2 font-serif text-xl font-bold text-forest">Tus datos</h2>
       <label className="block text-sm font-medium text-forest">Nombre
         <input className={campo} value={f.name} onChange={set("name")} autoComplete="name" />
       </label>
-      <label className="block text-sm font-medium text-forest">Telefono
+      <label className="block text-sm font-medium text-forest">Teléfono
         <input className={campo} value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" />
       </label>
       <label className="block text-sm font-medium text-forest">Correo (opcional)
         <input className={campo} value={f.email} onChange={set("email")} inputMode="email" autoComplete="email" />
       </label>
-      <label className="block text-sm font-medium text-forest">Como lo recibes
+      <label className="block text-sm font-medium text-forest">Cómo lo recibes
         <select className={campo} value={f.method} onChange={set("method")}>
           <option value="entrega">Entrega a domicilio</option>
           <option value="recojo">Recojo</option>
         </select>
       </label>
       {f.method === "entrega" && (
-        <label className="block text-sm font-medium text-forest">Direccion
+        <label className="block text-sm font-medium text-forest">Dirección
           <input className={campo} value={f.address} onChange={set("address")} autoComplete="street-address" />
         </label>
       )}
@@ -76,9 +96,10 @@ export default function CheckoutForm() {
         <textarea className={campo} rows={2} value={f.notes} onChange={set("notes")} />
       </label>
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      <button onClick={enviar} disabled={enviando} className="w-full rounded-full bg-forest px-6 py-3 font-semibold text-beige disabled:opacity-60">
+      <button type="submit" disabled={enviando} className="btn-primary w-full disabled:opacity-60">
         {enviando ? "Enviando..." : "Confirmar pedido"}
       </button>
-    </div>
+      <p className="text-center text-xs text-coffee/60">Te confirmamos el pago y la entrega por WhatsApp.</p>
+    </form>
   );
 }
