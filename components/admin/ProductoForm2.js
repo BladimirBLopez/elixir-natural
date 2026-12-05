@@ -79,7 +79,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         <label className="block text-sm font-medium text-forest">Nombre
           <input className={campo} value={f.name} onChange={set("name")} />
         </label>
-        <label className="block text-sm font-medium text-forest">Categoria
+        <label className="block text-sm font-medium text-forest">Seccion de la tienda
           <select className={campo} value={f.category} onChange={set("category")}>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>

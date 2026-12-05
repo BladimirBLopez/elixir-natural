@@ -13,7 +13,7 @@ export default async function AdminProductos() {
   return (
     <div className="space-y-4">
       <PageHeader title="Productos" subtitle="Prende o apaga cada producto y ordenalo con las flechas.">
-        <Link href="/admin/productos/nuevo" className="rounded-lg bg-forest px-3 py-2 text-sm text-cream">+ Nuevo producto</Link>
+        <Link href="/admin/productos/secciones" className="rounded-lg border border-beige-dark px-3 py-2 text-sm text-coffee">Secciones</Link><Link href="/admin/productos/nuevo" className="rounded-lg bg-forest px-3 py-2 text-sm text-cream">+ Nuevo producto</Link>
       </PageHeader>
       {productos.length === 0 && <EmptyState title="Sin productos" text="Crea el primero con + Nuevo producto." />}
       {productos.map((p, i) => (
