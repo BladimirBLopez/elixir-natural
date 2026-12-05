@@ -26,7 +26,7 @@ export default function AdminShell({ children }) {
   const path = usePathname() || "";
   const [open, setOpen] = useState(false);
 
-  if (path.startsWith("/admin/login")) return <>{children}</>;
+  if (path.startsWith("/admin/login") || path.startsWith("/admin/cambiar-clave")) return <>{children}</>;
 
   const links = ITEMS.map((it) => {
     const Icon = it.icon;
