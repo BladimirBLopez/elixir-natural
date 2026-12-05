@@ -22,6 +22,25 @@ export const alertasStock = [
   { producto: "Cafe 250 g", detalle: "Quedan 4" },
 ];
 
+export const pedidos = [
+  { id: "PED-0005", fecha: "2026-12-04", cliente: "Cliente Demo 1", estado: "pendiente", pago: "pendiente", nota: "",
+    items: [
+      { producto: "Kefir de leche", presentacion: "1 litro", cantidad: 2, precio: 50 },
+      { producto: "Miel natural", presentacion: "500 g", cantidad: 1, precio: 35 },
+    ] },
+  { id: "PED-0004", fecha: "2026-12-04", cliente: "Cliente Demo 2", estado: "pendiente", pago: "pendiente", nota: "",
+    items: [{ producto: "Cafe", presentacion: "Grano 250 g", cantidad: 1, precio: 50 }] },
+  { id: "PED-0003", fecha: "2026-12-03", cliente: "Cliente Demo 3", estado: "preparando", pago: "verificado", nota: "",
+    items: [
+      { producto: "Miel natural", presentacion: "1 kg", cantidad: 2, precio: 70 },
+      { producto: "Propoleo en spray", presentacion: "Unidad", cantidad: 1, precio: 25 },
+    ] },
+  { id: "PED-0002", fecha: "2026-12-02", cliente: "Cliente Demo 4", estado: "entregado", pago: "verificado", nota: "",
+    items: [{ producto: "Crema de miel", presentacion: "200 g", cantidad: 3, precio: 30 }] },
+  { id: "PED-0001", fecha: "2026-12-01", cliente: "Cliente Demo 5", estado: "cancelado", pago: "reembolsado", nota: "DEMO: el cliente cancelo el pedido",
+    items: [{ producto: "Kefir de leche", presentacion: "1 litro", cantidad: 1, precio: 50 }] },
+];
+
 export const minimos = [
   { producto: "Kefir de leche", minimo: 5 },
   { producto: "Miel natural", minimo: 10 },
