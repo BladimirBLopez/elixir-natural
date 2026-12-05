@@ -1,0 +1,73 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { getSql } from "../../../lib/db";
+import { exigirAdmin } from "../../../lib/guard";
+
+const variante = z.object({
+  id: z.number().int().positive().optional(),
+  label: z.string().trim().min(1).max(40),
+  price: z.number().gt(0).max(1000000),
+  cost: z.number().min(0).max(1000000),
+  minStock: z.number().int().min(0).max(100000),
+  barcode: z.string().trim().max(60).optional().or(z.literal("")),
+  active: z.boolean(),
+});
+const esquema = z.object({
+  id: z.number().int().positive().optional(),
+  name: z.string().trim().min(2).max(80),
+  category: z.number().int().positive(),
+  description: z.string().trim().max(1000).optional().or(z.literal("")),
+  coldChain: z.boolean(),
+  featured: z.boolean(),
+  variants: z.array(variante).min(1).max(20),
+});
+
+function traducir(e) {
+  const msg = String(e && e.message ? e.message : e);
+  if (msg.includes("CODIGO_REPETIDO")) return "Ese codigo de barras ya lo usa otro formato";
+  if (msg.includes("CATEGORIA_NO_EXISTE")) return "La categoria no existe";
+  if (msg.includes("PRODUCTO_NO_EXISTE")) return "Producto no encontrado";
+  if (msg.includes("FORMATO_AJENO")) return "Un formato no pertenece a este producto";
+  if (msg.includes("DATOS_PRODUCTO")) return "Revisa el nombre y los formatos";
+  return "PRO-530: no se pudo guardar el producto. Avisa al administrador.";
+}
+
+export async function guardarProductoCompletoAccion(datos) {
+  const yo = await exigirAdmin();
+  const ok = esquema.safeParse(datos);
+  if (!ok.success) return { error: "Revisa nombre, categoria y precio (mayor a 0) de cada formato" };
+  const d = ok.data;
+  const codigos = d.variants.map((v) => (v.barcode || "").trim()).filter((c) => c);
+  if (new Set(codigos).size !== codigos.length) return { error: "Hay un codigo de barras repetido en este producto" };
+  let id = d.id || null;
+  let slug = "";
+  try {
+    const sql = getSql();
+    if (!id) {
+      if (codigos.length > 0) {
+        const rep = await sql`select sku from variants where sku in (select jsonb_array_elements_text(${JSON.stringify(codigos)}::jsonb)) limit 1`;
+        if (rep[0]) return { error: "El codigo de barras " + rep[0].sku + " ya existe en otro formato" };
+      }
+      const nuevos = d.variants.map((v) => ({ label: v.label, price: v.price, cost: v.cost, min_stock: v.minStock }));
+      const r = await sql`select crear_producto(${d.name}::text, ${d.category}::int, ${d.description || null}::text, ${d.coldChain}::boolean, ${JSON.stringify(nuevos)}::jsonb, ${yo.id}::int) as r`;
+      id = r[0].r.id;
+      const vids = await sql`select id from variants where product_id = ${id} order by id`;
+      const lista = d.variants.map((v, i) => ({ id: vids[i].id, label: v.label, price: v.price, cost: v.cost, min_stock: v.minStock, active: v.active, barcode: v.barcode || "" }));
+      await sql`select guardar_producto(${id}::int, ${d.name}::text, ${d.category}::int, ${d.description || null}::text, ${d.coldChain}::boolean, ${d.featured}::boolean, ${JSON.stringify(lista)}::jsonb, ${yo.id}::int) as r`;
+    } else {
+      const lista = d.variants.map((v) => ({ id: v.id || null, label: v.label, price: v.price, cost: v.cost, min_stock: v.minStock, active: v.active, barcode: v.barcode || "" }));
+      await sql`select guardar_producto(${id}::int, ${d.name}::text, ${d.category}::int, ${d.description || null}::text, ${d.coldChain}::boolean, ${d.featured}::boolean, ${JSON.stringify(lista)}::jsonb, ${yo.id}::int) as r`;
+    }
+    const f = await sql`select slug from products where id = ${id} limit 1`;
+    slug = f[0] ? f[0].slug : "";
+  } catch (e) {
+    return { error: traducir(e), id };
+  }
+  revalidatePath("/admin/productos");
+  revalidatePath("/admin/productos/" + id);
+  revalidatePath("/");
+  revalidatePath("/tienda");
+  if (slug) revalidatePath("/producto/" + slug);
+  return { ok: true, id };
+}

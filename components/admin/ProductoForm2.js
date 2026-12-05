@@ -1,0 +1,151 @@
+"use client";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Package, Tag, SlidersHorizontal, Plus, Trash2 } from "lucide-react";
+import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar-actions";
+
+const campo = "mt-1 w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
+const num = (x) => Number(String(x).replace(",", "."));
+const vacio = () => ({ id: null, label: "", price: "", cost: "", minStock: "", barcode: "", active: true });
+
+function Tarjeta({ icon: Icon, titulo, children }) {
+  return (
+    <section className="space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
+      <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-forest">
+        <Icon size={16} /> {titulo}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Interruptor({ on, onChange, titulo, ayuda }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 text-left">
+      <span>
+        <span className="block text-sm font-medium text-forest">{titulo}</span>
+        <span className="block text-xs text-coffee/70">{ayuda}</span>
+      </span>
+      <span className={"flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition " + (on ? "justify-end bg-forest" : "justify-start bg-beige-dark")}>
+        <span className="h-5 w-5 rounded-full bg-white shadow" />
+      </span>
+    </button>
+  );
+}
+
+export default function ProductoForm2({ producto, categories, fotoSlot }) {
+  const router = useRouter();
+  const [pend, start] = useTransition();
+  const editando = !!producto;
+  const [f, setF] = useState({
+    name: producto ? producto.name : "",
+    category: producto && producto.category_id ? String(producto.category_id) : categories[0] ? String(categories[0].id) : "",
+    description: producto ? producto.description || "" : "",
+    cold: producto ? !!producto.requires_cold_chain : false,
+    featured: producto ? !!producto.featured : false,
+  });
+  const [vs, setVs] = useState(
+    producto
+      ? producto.variantes.map((v) => ({ id: v.id, label: v.label, price: String(v.price), cost: String(v.cost), minStock: String(v.min_stock), barcode: v.sku || "", active: !!v.active }))
+      : [vacio()]
+  );
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const setV = (n, k) => (e) => setVs(vs.map((v, i) => (i === n ? { ...v, [k]: e.target.value } : v)));
+  const setVa = (n, val) => setVs(vs.map((v, i) => (i === n ? { ...v, active: val } : v)));
+
+  function guardar() {
+    start(async () => {
+      const r = await guardarProductoCompletoAccion({
+        id: producto ? producto.id : undefined,
+        name: f.name,
+        category: Number(f.category),
+        description: f.description,
+        coldChain: f.cold,
+        featured: f.featured,
+        variants: vs.map((v) => ({ id: v.id || undefined, label: v.label, price: num(v.price), cost: num(v.cost || 0), minStock: num(v.minStock || 0), barcode: v.barcode, active: v.active })),
+      });
+      if (r && r.error) { toast.error(r.error); return; }
+      if (editando) { toast.success("Producto guardado"); router.refresh(); }
+      else { toast.success("Producto creado. Esta oculto hasta que lo prendas en la lista."); router.push("/admin/productos/" + r.id); }
+    });
+  }
+
+  return (
+    <div className="max-w-2xl space-y-4 pb-20">
+      <Tarjeta icon={Package} titulo="Datos">
+        <label className="block text-sm font-medium text-forest">Nombre
+          <input className={campo} value={f.name} onChange={set("name")} />
+        </label>
+        <label className="block text-sm font-medium text-forest">Categoria
+          <select className={campo} value={f.category} onChange={set("category")}>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm font-medium text-forest">Descripcion
+          <textarea rows={3} className={campo} value={f.description} onChange={set("description")} />
+        </label>
+      </Tarjeta>
+
+      {fotoSlot ? fotoSlot : (
+        <p className="rounded-2xl border border-dashed border-beige-dark bg-white/60 p-4 text-center text-xs text-coffee/70">La foto se sube despues de crear el producto.</p>
+      )}
+
+      <Tarjeta icon={Tag} titulo="Formatos y precios">
+        {vs.map((v, n) => {
+          const p = num(v.price);
+          const c = num(v.cost || 0);
+          const gana = p > 0 ? p - c : null;
+          return (
+            <div key={v.id || "n" + n} className={"space-y-2 rounded-xl border border-beige-dark p-3" + (v.active ? "" : " opacity-60")}>
+              <label className="block text-sm font-medium text-forest">Formato (ej: 500 g)
+                <input className={campo} value={v.label} onChange={setV(n, "label")} />
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="block text-xs font-medium text-forest">Precio de venta (Bs)
+                  <input className={campo} value={v.price} onChange={setV(n, "price")} inputMode="decimal" />
+                </label>
+                <label className="block text-xs font-medium text-forest">Lo que te cuesta (Bs)
+                  <input className={campo} value={v.cost} onChange={setV(n, "cost")} inputMode="decimal" />
+                </label>
+              </div>
+              {gana !== null && !Number.isNaN(gana) && (
+                <p className={"text-xs font-semibold " + (gana < 0 ? "text-red-700" : "text-forest")}>
+                  {gana < 0 ? "Pierdes" : "Ganas"} Bs {Math.abs(gana).toFixed(2).replace(/\.00$/, "")}
+                  {gana >= 0 && p > 0 ? " · " + Math.round((gana / p) * 100) + " %" : ""}
+                </p>
+              )}
+              <div className="grid grid-cols-2 gap-2">
+                <label className="block text-xs font-medium text-forest">Avisar cuando queden menos de
+                  <input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" />
+                </label>
+                <label className="block text-xs font-medium text-forest">Codigo de barras (opcional)
+                  <input className={campo} value={v.barcode} onChange={setV(n, "barcode")} />
+                </label>
+              </div>
+              <div className="flex items-center justify-between">
+                {v.id ? (
+                  <Interruptor on={v.active} onChange={(val) => setVa(n, val)} titulo="Se puede vender" ayuda="Apagado: no sale en la tienda ni en venta rapida" />
+                ) : vs.length > 1 ? (
+                  <button type="button" onClick={() => setVs(vs.filter((_, i) => i !== n))} className="flex items-center gap-1 text-xs text-red-700"><Trash2 size={14} /> Quitar formato</button>
+                ) : <span />}
+              </div>
+            </div>
+          );
+        })}
+        <button type="button" onClick={() => setVs([...vs, vacio()])} className="flex items-center gap-1 rounded-lg border border-beige-dark px-3 py-2 text-sm text-coffee"><Plus size={16} /> Agregar otro formato</button>
+      </Tarjeta>
+
+      <Tarjeta icon={SlidersHorizontal} titulo="Opciones">
+        <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Necesita refrigeracion" ayuda="Muestra la etiqueta Refrigerado en la tienda" />
+        <Interruptor on={f.featured} onChange={(val) => setF({ ...f, featured: val })} titulo="Destacado" ayuda="Aparece en la portada de la tienda" />
+      </Tarjeta>
+
+      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-beige-dark bg-cream/95 p-3 backdrop-blur md:bottom-0 md:left-60">
+        <button type="button" onClick={guardar} disabled={pend} className="mx-auto block w-full max-w-2xl rounded-lg bg-forest px-3 py-3 text-sm font-semibold text-cream disabled:opacity-50">
+          {pend ? "Guardando..." : editando ? "Guardar cambios" : "Crear producto"}
+        </button>
+      </div>
+    </div>
+  );
+}
