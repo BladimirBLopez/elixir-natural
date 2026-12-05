@@ -1,22 +1,53 @@
 import Link from "next/link";
+import { Snowflake, Star } from "lucide-react";
 import { fmt, minPrice } from "../lib/catalog";
+import AddToCartButton from "./AddToCartButton";
 
 export default function ProductCard({ p }) {
   const multi = p.variants.length > 1;
+  const agotado = p.variants.every((v) => !(v.stock > 0));
+  const v0 = p.variants[0];
+  const href = `/producto/${p.slug}`;
   return (
-    <Link href={`/producto/${p.slug}`} className="group block overflow-hidden rounded-2xl border border-beige-dark bg-white transition hover:shadow-lg">
-      <div className="flex aspect-square items-center justify-center bg-beige">
-        {p.image ? (
-          <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
-        ) : (
-          <span className="font-serif text-6xl text-honey-dark/60">{p.name[0]}</span>
-        )}
+    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-beige-dark bg-white transition hover:shadow-lg">
+      <Link href={href} className="relative block">
+        <div className="flex aspect-square items-center justify-center bg-beige">
+          {p.image ? (
+            <img src={p.image} alt={p.name} loading="lazy" className={"h-full w-full object-cover " + (agotado ? "opacity-60" : "")} />
+          ) : (
+            <span className="font-serif text-6xl text-honey-dark/60">{p.name[0]}</span>
+          )}
+        </div>
+        <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
+          {p.featured ? (
+            <span className="flex items-center gap-1 rounded-full bg-honey px-2 py-0.5 text-xs font-semibold text-forest-dark"><Star size={12} /> Destacado</span>
+          ) : null}
+          {p.coldChain ? (
+            <span className="flex items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-xs text-beige"><Snowflake size={12} /> Refrigerado</span>
+          ) : null}
+        </div>
+        {agotado ? (
+          <span className="absolute bottom-2 left-2 rounded-full bg-coffee px-3 py-1 text-xs font-semibold text-beige">Agotado</span>
+        ) : null}
+      </Link>
+      <div className="flex flex-1 flex-col p-4">
+        <Link href={href}>
+          <h3 className="font-serif text-lg font-bold text-forest transition group-hover:text-honey-dark">{p.name}</h3>
+        </Link>
+        <p className="mt-1 text-sm text-coffee/70">
+          {multi ? "Desde " : v0.label + " · "}
+          <span className="font-semibold text-coffee">{fmt(minPrice(p))}</span>
+        </p>
+        <div className="mt-auto pt-3">
+          {agotado ? (
+            <span className="block rounded-full bg-beige py-2.5 text-center text-sm font-semibold text-coffee/60">No disponible</span>
+          ) : multi ? (
+            <Link href={href} className="btn-outline w-full px-4 py-2.5">Ver opciones</Link>
+          ) : (
+            <AddToCartButton item={{ id: v0.id, name: p.name, label: v0.label, price: v0.price }} />
+          )}
+        </div>
       </div>
-      <div className="p-4">
-        <h3 className="font-serif text-lg font-bold text-forest group-hover:text-honey-dark">{p.name}</h3>
-        <p className="mt-1 text-sm text-coffee/70">{multi ? "Desde " : ""}<span className="font-semibold text-coffee">{fmt(minPrice(p))}</span></p>
-        {p.coldChain ? <span className="mt-2 inline-block rounded-full bg-forest/10 px-2 py-0.5 text-xs text-forest">Refrigerado</span> : null}
-      </div>
-    </Link>
+    </div>
   );
 }
