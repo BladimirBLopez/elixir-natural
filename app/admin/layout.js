@@ -8,5 +8,5 @@ export const metadata = {
 
 export default async function AdminLayout({ children }) {
   const ses = await obtenerSesion();
-  return <AdminShell rol={ses ? ses.role : null}>{children}</AdminShell>;
+  return <AdminShell rol={ses ? ses.role : null} nombre={ses ? ses.name : ""}>{children}</AdminShell>;
 }
