@@ -1,5 +1,6 @@
 import { usuarioActual } from "../../lib/guard";
 import { cargarDashboard } from "../../lib/services/dashboard";
+import { cargarFinanzas } from "../../lib/services/finanzas";
 import SalesChart from "../../components/admin/SalesChart";
 import { PageHeader, Card, StatCard, Section, EmptyState } from "../../components/admin/ui";
 
@@ -11,6 +12,10 @@ const bs = (n) => "Bs " + Number(n).toLocaleString("es-BO");
 export default async function AdminHome() {
   const u = await usuarioActual();
   const d = await cargarDashboard();
+  let fin = null;
+  if (u.role === "admin") {
+    try { fin = await cargarFinanzas(); } catch (e) { fin = null; }
+  }
   const sinStock = d.stock.filter((s) => s.stock === 0);
   return (
     <div className="space-y-6">
@@ -19,7 +24,7 @@ export default async function AdminHome() {
         <StatCard label="Ventas de hoy" value={bs(d.hoy)} hint="Pedidos no anulados" />
         <StatCard label="Ventas del mes" value={bs(d.mes)} hint="Pedidos no anulados" />
         <StatCard label="Pedidos pendientes" value={String(d.pendientes)} tone={d.pendientes > 0 ? "alerta" : "forest"} />
-        <StatCard label="Ganancia del mes" value="FALTA" hint="Falta cargar el costo real de cada producto" />
+        <StatCard label="Ganancia del mes" value={fin ? bs(fin.ganancia) : u.role === "admin" ? "FIN-ERR" : "Solo admin"} hint={fin ? "Ingresos verificados - costo - gastos" : u.role === "admin" ? "No se pudo calcular. Avisa al desarrollador" : "Solo el administrador la ve"} tone={fin && fin.ganancia < 0 ? "alerta" : "forest"} />
       </div>
       <Section title="Ventas de los ultimos 7 dias">
         <Card><SalesChart data={d.semana} /></Card>
