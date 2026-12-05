@@ -18,7 +18,7 @@ export default async function AdminProductos() {
   const productos = await listarProductosAdmin();
   return (
     <div className="space-y-4">
-      <PageHeader title="Productos" subtitle="Precios, costos y estado reales. Crear productos nuevos y fotos: FALTA." />
+      <PageHeader title="Productos" subtitle="Precios, costos, fotos y estado de cada producto."><Link href="/admin/productos/nuevo" className="rounded-lg bg-forest px-3 py-2 text-sm text-cream">+ Nuevo producto</Link></PageHeader>
       {productos.length === 0 && <EmptyState title="Sin productos" />}
       {productos.map((p) => {
         const e = ESTADO[p.status] || ESTADO.draft;
