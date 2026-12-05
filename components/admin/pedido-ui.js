@@ -27,9 +27,3 @@ export function PagoBadge({ pago }) {
   const e = PAGOS[pago] || { t: pago, c: "bg-beige text-coffee" };
   return <span className={"rounded px-2 py-0.5 text-xs " + e.c}>{e.t}</span>;
 }
-
-export function Demo() {
-  return (
-    <span className="ml-2 rounded bg-honey/20 px-2 py-0.5 text-[10px] font-bold text-coffee">DEMO</span>
-  );
-}

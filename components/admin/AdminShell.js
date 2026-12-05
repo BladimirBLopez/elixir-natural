@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { salirAccion } from "../../app/admin/cambiar-clave/actions";
 import {
   LayoutDashboard, Package, Boxes, ClipboardList, Users, ShoppingCart,
-  Wallet, Truck, UserCog, KeyRound, LogOut, MoreHorizontal, X, ShoppingBag, Settings,
+  Wallet, UserCog, KeyRound, LogOut, MoreHorizontal, X, ShoppingBag, Settings,
 } from "lucide-react";
 
 const GRUPOS = [
@@ -14,7 +14,6 @@ const GRUPOS = [
     { href: "/admin/venta-rapida", label: "Venta rapida", icon: ShoppingBag },
     { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList },
     { href: "/admin/clientes", label: "Clientes", icon: Users },
-    { href: "/admin/entregas", label: "Entregas", icon: Truck },
   ] },
   { t: "Inventario", items: [
     { href: "/admin/productos", label: "Productos", icon: Package },
