@@ -41,6 +41,23 @@ export const pedidos = [
     items: [{ producto: "Kefir de leche", presentacion: "1 litro", cantidad: 1, precio: 50 }] },
 ];
 
+export const compras = [
+  { id: "COM-0004", fecha: "2026-12-04", proveedor: "Proveedor Demo D", estado: "pendiente", pago: "por pagar",
+    items: [{ insumo: "Envases spray", cantidad: 24, costo: 4 }] },
+  { id: "COM-0003", fecha: "2026-12-03", proveedor: "Proveedor Demo A", estado: "recibida", pago: "pagada",
+    items: [
+      { insumo: "Leche fresca (litros)", cantidad: 40, costo: 7 },
+      { insumo: "Frascos 1 litro", cantidad: 30, costo: 3 },
+    ] },
+  { id: "COM-0002", fecha: "2026-11-28", proveedor: "Proveedor Demo B", estado: "recibida", pago: "por pagar",
+    items: [{ insumo: "Miel a granel (kg)", cantidad: 15, costo: 40 }] },
+  { id: "COM-0001", fecha: "2026-11-20", proveedor: "Proveedor Demo C", estado: "recibida", pago: "pagada",
+    items: [
+      { insumo: "Cafe en grano (kg)", cantidad: 5, costo: 60 },
+      { insumo: "Bolsas 250 g", cantidad: 40, costo: 1 },
+    ] },
+];
+
 export const minimos = [
   { producto: "Kefir de leche", minimo: 5 },
   { producto: "Miel natural", minimo: 10 },
