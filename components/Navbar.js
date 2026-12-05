@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ShoppingBag } from "lucide-react";
+import { useCart } from "../context/CartContext";
 
 const links = [
   { href: "/", label: "Inicio" },
@@ -12,6 +13,7 @@ const links = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const { count, setOpen: setCartOpen } = useCart();
   return (
     <header className="sticky top-0 z-40 border-b border-beige-dark bg-cream/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
@@ -25,9 +27,17 @@ export default function Navbar() {
             </Link>
           ))}
         </nav>
-        <button onClick={() => setOpen(!open)} className="text-forest md:hidden" aria-label="Menú">
-          {open ? <X size={26} /> : <Menu size={26} />}
-        </button>
+        <div className="flex items-center gap-4">
+          <button onClick={() => setCartOpen(true)} className="relative text-forest" aria-label="Carrito">
+            <ShoppingBag size={24} />
+            {count > 0 ? (
+              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-honey px-1 text-xs font-bold text-forest-dark">{count}</span>
+            ) : null}
+          </button>
+          <button onClick={() => setOpen(!open)} className="text-forest md:hidden" aria-label="Menú">
+            {open ? <X size={26} /> : <Menu size={26} />}
+          </button>
+        </div>
       </div>
       {open ? (
         <nav className="border-t border-beige-dark bg-cream px-4 py-3 md:hidden">

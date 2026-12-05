@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { MessageCircle, Minus, Plus } from "lucide-react";
+import { MessageCircle, Minus, Plus, ShoppingBag } from "lucide-react";
+import { useCart } from "../context/CartContext";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
@@ -8,6 +9,7 @@ const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 export default function ProductBuy({ name, variants }) {
   const [i, setI] = useState(0);
   const [qty, setQty] = useState(1);
+  const { add } = useCart();
   const v = variants[i];
   const total = v.price * qty;
   const msg = `Hola Elixir Natural, quiero pedir: ${qty} x ${name} (${v.label}) = ${money(total)}`;
@@ -32,10 +34,13 @@ export default function ProductBuy({ name, variants }) {
           <span className="w-8 text-center font-semibold">{qty}</span>
           <button onClick={() => setQty(Math.min(20, qty + 1))} className="p-3 text-forest" aria-label="Más"><Plus size={18} /></button>
         </div>
-        <a href={href} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition hover:opacity-90">
-          <MessageCircle size={20} /> Pedir por WhatsApp
-        </a>
+        <button onClick={() => add({ id: v.id, name, label: v.label, price: v.price }, qty)} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 font-semibold text-beige transition hover:bg-forest-light">
+          <ShoppingBag size={20} /> Agregar al carrito
+        </button>
       </div>
+      <a href={href} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-coffee/80 hover:text-honey-dark">
+        <MessageCircle size={16} /> Pedir solo este producto por WhatsApp
+      </a>
     </div>
   );
 }

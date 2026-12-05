@@ -1,0 +1,47 @@
+"use client";
+import { createContext, useContext, useEffect, useState } from "react";
+
+const Ctx = createContext(null);
+const KEY = "elixir-cart-v1";
+
+export function CartProvider({ children }) {
+  const [items, setItems] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) setItems(JSON.parse(raw));
+    } catch {}
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+  }, [items, ready]);
+
+  const add = (item, qty = 1) => {
+    setItems((prev) => {
+      const f = prev.find((x) => x.id === item.id);
+      if (f) return prev.map((x) => (x.id === item.id ? { ...x, qty: Math.min(50, x.qty + qty) } : x));
+      return [...prev, { ...item, qty }];
+    });
+    setOpen(true);
+  };
+  const setQty = (id, qty) =>
+    setItems((prev) => (qty <= 0 ? prev.filter((x) => x.id !== id) : prev.map((x) => (x.id === id ? { ...x, qty: Math.min(50, qty) } : x))));
+  const remove = (id) => setItems((prev) => prev.filter((x) => x.id !== id));
+  const clear = () => setItems([]);
+  const count = items.reduce((a, x) => a + x.qty, 0);
+  const total = items.reduce((a, x) => a + x.qty * x.price, 0);
+
+  return <Ctx.Provider value={{ items, add, setQty, remove, clear, count, total, open, setOpen }}>{children}</Ctx.Provider>;
+}
+
+export function useCart() {
+  const c = useContext(Ctx);
+  if (!c) throw new Error("useCart fuera de CartProvider");
+  return c;
+}
