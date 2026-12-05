@@ -7,23 +7,30 @@ import { ventaMostradorAccion } from "../../app/admin/venta-rapida/actions";
 
 const bs = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 
+const norm = (t) => String(t || "").normalize("NFD").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+
 export default function VentaRapida({ productos }) {
   const [q, setQ] = useState({});
   const [pago, setPago] = useState("efectivo");
   const [nota, setNota] = useState("");
   const [pend, start] = useTransition();
   const [esc, setEsc] = useState(false);
+  const [busca, setBusca] = useState("");
 
   const cambiar = (p, d) => {
     const nuevo = Math.max(0, Math.min(p.stock, (q[p.id] || 0) + d));
     setQ({ ...q, [p.id]: nuevo });
   };
   const lineas = productos.filter((p) => (q[p.id] || 0) > 0);
+  const nb = norm(busca);
+  const visibles = nb ? productos.filter((p) => norm(p.producto + " " + p.label + " " + p.sku).includes(nb)) : productos;
 
   function alLeer(codigo) {
-    const p = productos.find((x) => x.sku === codigo);
+    const cod = norm(codigo).replace(/ /g, "");
+    const p = productos.find((x) => norm(x.sku).replace(/ /g, "") === cod);
     if (!p) { toast.error("Codigo " + codigo + " no encontrado"); return; }
     if (p.stock === 0) { toast.error(p.producto + " esta agotado"); return; }
+    if ((q[p.id] || 0) >= p.stock) { toast.error("No hay mas stock de " + p.producto); return; }
     setQ((prev) => {
       const actual = prev[p.id] || 0;
       if (actual >= p.stock) return prev;
@@ -53,8 +60,10 @@ export default function VentaRapida({ productos }) {
     <div className="space-y-4">
       <button type="button" onClick={() => setEsc(true)} className="w-full rounded-lg bg-forest px-3 py-3 text-sm font-semibold text-cream">Escanear codigo de barras</button>
       {esc && <Escaner titulo="Escanear producto" onCodigo={alLeer} onCerrar={() => setEsc(false)} />}
+      <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar producto" className="w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm" />
+      {visibles.length === 0 && <p className="text-sm text-coffee/70">No hay productos con esa busqueda.</p>}
       <ul className="space-y-2">
-        {productos.map((p) => (
+        {visibles.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-beige-dark bg-white p-3 shadow-sm">
             <div>
               <p className="font-semibold text-forest">{p.producto} ({p.label})</p>
@@ -80,6 +89,7 @@ export default function VentaRapida({ productos }) {
         <label className="block text-sm font-medium text-forest">Nota (opcional)
           <input value={nota} onChange={(e) => setNota(e.target.value)} className="mt-1 w-full rounded-lg border border-beige-dark px-3 py-2 text-sm" />
         </label>
+        <p className="text-xs text-coffee/70">{lineas.length} producto(s) en la venta</p>
         <p className="flex justify-between text-lg font-bold text-forest"><span>Total</span><span>{bs(total)}</span></p>
         <button onClick={confirmar} disabled={pend || lineas.length === 0} className="w-full rounded-lg bg-forest px-3 py-3 text-sm font-semibold text-cream disabled:opacity-50">
           {pend ? "Registrando..." : "Confirmar venta"}
