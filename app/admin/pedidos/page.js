@@ -72,6 +72,7 @@ export default async function AdminPedidos({ searchParams }) {
                   <div>
                     <p className="font-semibold text-forest">{p.id}</p>
                     <p className="text-xs text-coffee/70">{p.cliente} · {p.fecha}</p>
+                    <p className="text-xs text-coffee/70">{p.entrega}</p>
                   </div>
                   <p className="font-semibold text-forest">{fmt(totalPedido(p))}</p>
                 </div>
