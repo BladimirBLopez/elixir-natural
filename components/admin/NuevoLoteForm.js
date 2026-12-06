@@ -2,8 +2,10 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { crearLoteAccion } from "../../app/admin/inventario/actions";
+import { Boton } from "./ui";
 
-const campo = "mt-1 w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm";
+const campo =
+  "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-forest/40";
 
 export default function NuevoLoteForm({ variantes }) {
   const [abierto, setAbierto] = useState(false);
@@ -32,12 +34,12 @@ export default function NuevoLoteForm({ variantes }) {
 
   return (
     <div className="space-y-3">
-      <button onClick={() => setAbierto(!abierto)} className="rounded-lg bg-forest px-3 py-2 text-sm text-cream">
+      <Boton variante={abierto ? "secundario" : "principal"} onClick={() => setAbierto(!abierto)}>
         {abierto ? "Cerrar" : "+ Nuevo lote"}
-      </button>
+      </Boton>
       {abierto && (
         <div className="space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
-          <label className="block text-sm font-medium text-forest">Presentacion
+          <label className="block text-sm font-medium text-forest">Formato
             <select className={campo} value={f.variantId} onChange={set("variantId")}>
               {variantes.map((v) => (<option key={v.id} value={v.id}>{v.producto} ({v.label})</option>))}
             </select>
@@ -57,9 +59,9 @@ export default function NuevoLoteForm({ variantes }) {
           <label className="block text-sm font-medium text-forest">Notas (opcional)
             <input className={campo} value={f.notas} onChange={set("notas")} />
           </label>
-          <button onClick={guardar} disabled={pend} className="w-full rounded-lg bg-forest px-3 py-2 text-sm text-cream disabled:opacity-50">
+          <Boton className="w-full" onClick={guardar} disabled={pend}>
             {pend ? "Guardando..." : "Guardar lote"}
-          </button>
+          </Boton>
         </div>
       )}
     </div>
