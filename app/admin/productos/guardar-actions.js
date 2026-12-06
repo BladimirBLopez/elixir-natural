@@ -20,6 +20,8 @@ const esquema = z.object({
   description: z.string().trim().max(1000).optional().or(z.literal("")),
   coldChain: z.boolean(),
   featured: z.boolean(),
+  porPedido: z.boolean().optional(),
+  leadHours: z.number().int().min(1).max(720).optional(),
   variants: z.array(variante).min(1).max(20),
 });
 
@@ -58,6 +60,9 @@ export async function guardarProductoCompletoAccion(datos) {
     } else {
       const lista = d.variants.map((v) => ({ id: v.id || null, label: v.label, price: v.price, cost: v.cost, min_stock: v.minStock, active: v.active, barcode: v.barcode || "" }));
       await sql`select guardar_producto(${id}::int, ${d.name}::text, ${d.category}::int, ${d.description || null}::text, ${d.coldChain}::boolean, ${d.featured}::boolean, ${JSON.stringify(lista)}::jsonb, ${yo.id}::int) as r`;
+    }
+    if (d.porPedido !== undefined) {
+      await sql`update products set por_pedido = ${d.porPedido}, lead_hours = coalesce(${d.leadHours ?? null}::int, lead_hours) where id = ${id}`;
     }
     const f = await sql`select slug from products where id = ${id} limit 1`;
     slug = f[0] ? f[0].slug : "";

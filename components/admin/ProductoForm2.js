@@ -49,6 +49,8 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
     category: producto && producto.category_id ? String(producto.category_id) : categories[0] ? String(categories[0].id) : "",
     description: producto ? producto.description || "" : "",
     cold: producto ? !!producto.requires_cold_chain : false,
+    porPedido: producto ? !!producto.por_pedido : false,
+    leadHours: producto && producto.lead_hours ? String(producto.lead_hours) : "24",
   });
   const [vs, setVs] = useState(
     producto
@@ -124,6 +126,8 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         category: Number(f.category),
         description: f.description,
         coldChain: f.cold,
+        porPedido: f.porPedido,
+        leadHours: Number(f.leadHours) || 24,
         featured: producto ? !!producto.featured : false,
         variants: vs.map((v) => ({ id: v.id || undefined, label: v.label, price: num(v.price), cost: num(v.cost || 0), minStock: num(v.minStock || 0), barcode: v.barcode, active: v.active })),
       });
@@ -156,6 +160,16 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           <textarea rows={3} className={campo} value={f.description} onChange={set("description")} />
         </label>
         <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Necesita refrigeracion" ayuda="Muestra la etiqueta Refrigerado en la tienda" />
+        <Interruptor on={f.porPedido} onChange={(val) => setF({ ...f, porPedido: val })} titulo="Se hace por pedido" ayuda="Sin stock, el cliente lo encarga y elige la fecha de entrega" />
+        {f.porPedido && (
+          <label className="block text-sm font-medium text-forest">Tiempo de preparacion
+            <select className={campo} value={f.leadHours} onChange={set("leadHours")}>
+              {Array.from(new Set([24, 48, 72, Number(f.leadHours) || 24])).sort((x, y) => x - y).map((o) => (
+                <option key={o} value={String(o)}>{o} horas</option>
+              ))}
+            </select>
+          </label>
+        )}
       </Tarjeta>
 
       {fotoSlot ? fotoSlot : (
