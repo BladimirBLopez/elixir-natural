@@ -12,6 +12,8 @@ const campo = "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-w
 const num = (x) => Number(String(x).replace(",", "."));
 const vacio = () => ({ id: null, label: "", price: "", cost: "", minStock: "", barcode: "", active: true });
 const esInterno = (s) => /^(P\d+-\d+|V\d+)$/.test(s || "");
+const UNIDADES = ["Unidad", "Docena", "Media docena", "Paquete", "Bolsa", "Frasco", "Caja", "250 ml", "500 ml", "1 litro", "250 g", "500 g", "1 kilo"];
+const chip = (on) => "min-h-[44px] rounded-xl border px-2 text-sm font-medium transition " + (on ? "border-forest bg-forest text-white" : "border-beige-dark bg-white text-coffee hover:border-forest");
 
 function Tarjeta({ icon: Icon, titulo, children }) {
   return (
@@ -183,9 +185,17 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           const gana = p > 0 ? p - c : null;
           return (
             <div key={v.id || "n" + n} className={"space-y-2 rounded-xl border border-beige-dark p-3" + (v.active ? "" : " opacity-60")}>
-              <label className="block text-sm font-medium text-forest">¿Cómo se vende? (ej: unidad, 500 ml, 1 litro)
-                <input className={campo} value={v.label} onChange={setV(n, "label")} />
-              </label>
+              <div className="block text-sm font-medium text-forest">¿Cómo se vende?
+                <span className="mt-1 grid grid-cols-3 gap-2">
+                  {UNIDADES.map((o) => (
+                    <button key={o} type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: o } : x)))} className={chip(v.label === o)}>{o}</button>
+                  ))}
+                  <button type="button" onClick={() => { if (UNIDADES.includes(v.label)) setVs(vs.map((x, i) => (i === n ? { ...x, label: "" } : x))); }} className={chip(!UNIDADES.includes(v.label))}>Otra</button>
+                </span>
+                {!UNIDADES.includes(v.label) && (
+                  <input className={campo} placeholder="Escribe cómo se vende (ej: caja de 6)" value={v.label} onChange={setV(n, "label")} />
+                )}
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 <label className="block text-xs font-medium text-forest">¿A cuánto lo vendes? (Bs)
                   <input className={campo} value={v.price} onChange={setV(n, "price")} inputMode="decimal" />
