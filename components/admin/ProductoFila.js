@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { Star } from "lucide-react";
+import { Star, ArrowUp, ArrowDown } from "lucide-react";
 import { visibleProductoAccion, moverProductoAccion, destacarProductoAccion } from "../../app/admin/productos/lista-actions";
+import { Etiqueta, claseBoton } from "./ui";
 
 const bs = (n) => "Bs " + Number(n).toLocaleString("es-BO");
 
@@ -34,10 +35,10 @@ export default function ProductoFila({ p, primero, ultimo }) {
     });
   }
 
-  const flecha = "rounded-lg border border-beige-dark px-3 py-1 text-sm text-coffee disabled:opacity-30";
+  const flecha = "flex h-11 w-11 items-center justify-center rounded-xl border border-beige-dark bg-white text-coffee transition-colors hover:bg-beige disabled:opacity-30";
   return (
     <div className={"rounded-2xl border border-beige-dark bg-white p-3 shadow-sm" + (visible ? "" : " opacity-80")}>
-      <div className="flex gap-3">
+      <div className="flex items-start gap-3">
         {p.image_url ? (
           <img src={p.image_url} alt={p.name} className="h-16 w-16 shrink-0 rounded-xl object-cover" />
         ) : (
@@ -46,33 +47,39 @@ export default function ProductoFila({ p, primero, ultimo }) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-forest">{p.name}</p>
           <p className="text-xs text-coffee/70">{p.categoria || "Sin categoria"}</p>
-          <p className={"text-xs font-semibold " + (stock === 0 ? "text-red-700" : "text-forest")}>{stock === 0 ? "Agotado" : "Stock " + stock}</p>
+          <div className="mt-1.5">
+            {stock === 0 ? (
+              <Etiqueta clase="bg-red-100 text-red-800" punto="bg-red-500">Agotado</Etiqueta>
+            ) : (
+              <Etiqueta clase="bg-green-100 text-green-800" punto="bg-green-500">Stock {stock}</Etiqueta>
+            )}
+          </div>
         </div>
-        <div className="flex shrink-0 items-start gap-3">
-          <button type="button" onClick={estrella} disabled={pend} aria-pressed={destacado} aria-label="Destacado" className="p-1 disabled:opacity-50">
-            <Star size={22} className={destacado ? "fill-honey text-honey" : "text-coffee/40"} />
-          </button>
-          <button type="button" role="switch" aria-checked={visible} aria-label="Mostrar en la tienda" onClick={alternar} disabled={pend} className="flex flex-col items-center gap-1 disabled:opacity-50">
-            <span className={"flex h-6 w-11 items-center rounded-full p-0.5 transition " + (visible ? "bg-forest justify-end" : "bg-beige-dark justify-start")}>
-              <span className="h-5 w-5 rounded-full bg-white shadow" />
-            </span>
-            <span className="text-[10px] text-coffee/70">{visible ? "En la tienda" : "Oculto"}</span>
-          </button>
-        </div>
+        <button type="button" onClick={estrella} disabled={pend} aria-pressed={destacado} aria-label="Destacado" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-beige disabled:opacity-50">
+          <Star size={22} className={destacado ? "fill-honey text-honey" : "text-coffee/40"} />
+        </button>
       </div>
-      <ul className="mt-2 space-y-1 text-sm text-coffee">
+
+      <ul className="mt-3 divide-y divide-beige-dark border-t border-beige-dark text-sm text-coffee">
         {p.variantes.map((v) => (
-          <li key={v.id} className={"flex justify-between gap-2" + (v.active ? "" : " opacity-50")}>
+          <li key={v.id} className={"flex justify-between gap-2 py-2" + (v.active ? "" : " opacity-50")}>
             <span>{v.label}{v.active ? "" : " (inactivo)"}</span>
             <span className="font-semibold">{bs(v.price)}</span>
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex items-center justify-between">
-        <Link href={"/admin/productos/" + p.id} className="text-sm font-semibold text-honey-dark">Editar</Link>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => mover("arriba")} disabled={pend || primero} className={flecha} aria-label="Subir">↑</button>
-          <button type="button" onClick={() => mover("abajo")} disabled={pend || ultimo} className={flecha} aria-label="Bajar">↓</button>
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-beige-dark pt-3">
+        <button type="button" role="switch" aria-checked={visible} aria-label="Mostrar en la tienda" onClick={alternar} disabled={pend} className="flex min-h-[44px] items-center gap-2 disabled:opacity-50">
+          <span className={"flex h-6 w-11 items-center rounded-full p-0.5 transition " + (visible ? "bg-forest justify-end" : "bg-beige-dark justify-start")}>
+            <span className="h-5 w-5 rounded-full bg-white shadow" />
+          </span>
+          <span className="text-sm text-coffee">{visible ? "En la tienda" : "Oculto"}</span>
+        </button>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => mover("arriba")} disabled={pend || primero} className={flecha} aria-label="Subir"><ArrowUp size={18} /></button>
+          <button type="button" onClick={() => mover("abajo")} disabled={pend || ultimo} className={flecha} aria-label="Bajar"><ArrowDown size={18} /></button>
+          <Link href={"/admin/productos/" + p.id} className={claseBoton("secundario")}>Editar</Link>
         </div>
       </div>
     </div>
