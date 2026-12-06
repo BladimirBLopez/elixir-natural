@@ -2,9 +2,11 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { firmarMarcaAccion, guardarAjustesAccion, guardarImagenAjusteAccion } from "../../app/admin/configuracion/actions";
+import { Boton, claseBoton } from "./ui";
 
 const caja = "max-w-2xl space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm";
-const campo = "mt-1 w-full rounded-xl border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
+const campo =
+  "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base md:text-sm text-coffee focus:outline-none focus:ring-2 focus:ring-forest/40";
 
 function ImagenAjuste({ clave, titulo, ayuda, url }) {
   const [actual, setActual] = useState(url);
@@ -53,19 +55,23 @@ function ImagenAjuste({ clave, titulo, ayuda, url }) {
   return (
     <div className={caja}>
       <p className="text-sm font-semibold text-forest">{titulo}</p>
-      <p className="text-xs text-coffee/70">{ayuda}</p>
+      <p className="text-sm text-coffee/70">{ayuda}</p>
       {actual ? (
         <img src={actual} alt={titulo} className="h-40 max-w-full rounded-xl border border-beige-dark bg-beige object-contain" />
       ) : (
-        <p className="text-xs text-coffee/70">Sin imagen todavia.</p>
+        <p className="text-sm text-coffee/70">Sin imagen todavia.</p>
       )}
-      <label className="block text-sm text-coffee">
-        <span className="inline-block rounded-lg bg-forest px-3 py-2 text-cream">{pend ? "Subiendo..." : actual ? "Cambiar imagen" : "Subir imagen"}</span>
-        <input type="file" accept="image/*" onChange={subir} disabled={pend} className="hidden" />
-      </label>
-      {actual && (
-        <button type="button" onClick={quitar} disabled={pend} className="text-xs text-red-700 disabled:opacity-50">Quitar imagen</button>
-      )}
+      <div className="flex flex-wrap gap-2">
+        <label className={claseBoton("principal", "cursor-pointer" + (pend ? " pointer-events-none opacity-50" : ""))}>
+          {pend ? "Subiendo..." : actual ? "Cambiar imagen" : "Subir imagen"}
+          <input type="file" accept="image/*" onChange={subir} disabled={pend} className="hidden" />
+        </label>
+        {actual && (
+          <Boton variante="peligroSuave" onClick={quitar} disabled={pend}>
+            Quitar imagen
+          </Boton>
+        )}
+      </div>
     </div>
   );
 }
@@ -104,7 +110,7 @@ export default function ConfigForm({ inicial }) {
           <input className={campo} value={f.zona_entrega} onChange={set("zona_entrega")} />
         </label>
         <label className="block text-sm text-coffee">Horario de atencion
-          <textarea className={campo} rows={2} value={f.horario} onChange={set("horario")} />
+          <textarea className={campo + " py-2"} rows={2} value={f.horario} onChange={set("horario")} />
         </label>
         <label className="block text-sm text-coffee">Instagram (enlace completo)
           <input className={campo} value={f.instagram} onChange={set("instagram")} inputMode="url" placeholder="https://" />
@@ -115,9 +121,9 @@ export default function ConfigForm({ inicial }) {
         <label className="block text-sm text-coffee">TikTok (enlace completo)
           <input className={campo} value={f.tiktok} onChange={set("tiktok")} inputMode="url" placeholder="https://" />
         </label>
-        <button type="submit" disabled={pend} className="rounded-lg bg-forest px-4 py-2 text-sm font-semibold text-cream disabled:opacity-60">
-          {pend ? "Guardando..." : "Guardar"}
-        </button>
+        <Boton type="submit" className="w-full sm:w-auto" disabled={pend}>
+          {pend ? "Guardando..." : "Guardar datos"}
+        </Boton>
       </form>
     </div>
   );
