@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import Link from "next/link";
 import { Toaster } from "sonner";
@@ -39,7 +40,10 @@ function isActive(path, href) {
 function BotonSalir() {
   return (
     <form action={salirAccion}>
-      <button type="submit" className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-cream hover:bg-white/10">
+      <button
+        type="submit"
+        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm text-cream/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey"
+      >
         <LogOut size={18} />
         Salir
       </button>
@@ -68,10 +72,15 @@ export default function AdminShell({ children, rol, nombre }) {
       <Link
         key={it.href}
         href={it.href}
+        aria-current={on ? "page" : undefined}
         onClick={cerrar ? () => setMas(false) : undefined}
-        className={"flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm " + (on ? "bg-honey text-white" : "text-cream hover:bg-white/10")}
+        className={
+          "relative flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey " +
+          (on ? "bg-white/10 font-semibold text-white" : "text-cream/75 hover:bg-white/10 hover:text-white")
+        }
       >
-        <Icon size={18} />
+        {on && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r bg-honey" />}
+        <Icon size={18} className={on ? "text-honey" : ""} />
         {it.label}
       </Link>
     );
@@ -81,63 +90,86 @@ export default function AdminShell({ children, rol, nombre }) {
     <>
       {link({ href: "/admin", label: "Dashboard", icon: LayoutDashboard }, cerrar)}
       {grupos.map((g) => (
-        <div key={g.t} className="mt-3">
-          <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-cream/50">{g.t}</p>
-          {g.items.map((it) => link(it, cerrar))}
+        <div key={g.t} className="mt-4">
+          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-cream/50">{g.t}</p>
+          <div className="space-y-0.5">{g.items.map((it) => link(it, cerrar))}</div>
         </div>
       ))}
     </>
   );
 
+  const inicial = (nombre || "U").trim().charAt(0).toUpperCase();
+
   const cabecera = (
-    <div className="px-3 py-4">
-      <p className="font-serif text-lg text-cream">Elixir Admin</p>
-      <p className="mt-1 text-xs text-cream/70">{nombre || "Usuario"} · {rol === "admin" ? "Administrador" : "Personal"}</p>
+    <div className="flex min-w-0 flex-1 items-center gap-3 px-3 py-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-honey text-base font-bold text-white">
+        {inicial}
+      </div>
+      <div className="min-w-0">
+        <p className="font-serif text-lg leading-tight text-cream">Elixir Admin</p>
+        <p className="mt-0.5 truncate text-xs text-cream/70">{nombre || "Usuario"} · {rol === "admin" ? "Administrador" : "Personal"}</p>
+      </div>
     </div>
   );
 
   const masActivo = !INFERIOR.some((i) => isActive(path, i.href));
 
+  const itemInferior = (on, Icon, label) => (
+    <>
+      <span className={"flex h-7 w-12 items-center justify-center rounded-full transition-colors " + (on ? "bg-white/15" : "")}>
+        <Icon size={20} className={on ? "text-honey" : ""} />
+      </span>
+      {label}
+    </>
+  );
+
   return (
     <div className="min-h-screen bg-cream md:flex">
       <Toaster position="top-center" richColors />
       <aside className="hidden overflow-y-auto bg-forest p-3 md:fixed md:inset-y-0 md:flex md:w-60 md:flex-col">
-        {cabecera}
-        {menu(false)}
-        <div className="mt-auto pt-4">
+        <div className="flex border-b border-white/10">{cabecera}</div>
+        <div className="mt-2">{menu(false)}</div>
+        <div className="mt-auto border-t border-white/10 pt-3">
           <BotonSalir />
           <Link href="/" className="block px-3 py-2 text-xs text-cream/70 hover:text-cream">Ver tienda</Link>
         </div>
       </aside>
 
-      <div className="flex-1 p-4 pb-24 md:ml-60 md:p-8 md:pb-8">{children}</div>
+      <div className="min-w-0 flex-1 p-4 pb-24 md:ml-60 md:p-8 md:pb-8">{children}</div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-white/10 bg-forest md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex min-h-[56px] border-t border-white/10 bg-forest md:hidden">
         {INFERIOR.map((it) => {
-          const Icon = it.icon;
           const on = isActive(path, it.href);
           return (
-            <Link key={it.href} href={it.href} className={"flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] " + (on ? "text-honey" : "text-cream/80")}>
-              <Icon size={20} />
-              {it.label}
+            <Link
+              key={it.href}
+              href={it.href}
+              aria-current={on ? "page" : undefined}
+              className={"flex flex-1 flex-col items-center justify-center gap-0.5 pb-1 pt-1.5 text-[11px] font-medium " + (on ? "text-white" : "text-cream/70")}
+            >
+              {itemInferior(on, it.icon, it.label)}
             </Link>
           );
         })}
-        <button onClick={() => setMas(true)} className={"flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] " + (masActivo ? "text-honey" : "text-cream/80")}>
-          <MoreHorizontal size={20} />
-          Mas
+        <button
+          onClick={() => setMas(true)}
+          aria-expanded={mas}
+          className={"flex flex-1 flex-col items-center justify-center gap-0.5 pb-1 pt-1.5 text-[11px] font-medium " + (masActivo ? "text-white" : "text-cream/70")}
+        >
+          {itemInferior(masActivo, MoreHorizontal, "Mas")}
         </button>
       </nav>
 
       {mas && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMas(false)} />
-          <div className="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-2xl bg-forest p-3 pb-6">
-            <div className="flex items-center justify-between">
+          <div className="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-forest p-3 pb-6">
+            <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-white/20" />
+            <div className="flex items-center justify-between border-b border-white/10">
               {cabecera}
-              <button onClick={() => setMas(false)} aria-label="Cerrar" className="p-2 text-cream"><X size={22} /></button>
+              <button onClick={() => setMas(false)} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full text-cream hover:bg-white/10"><X size={22} /></button>
             </div>
-            {menu(true)}
+            <div className="mt-2">{menu(true)}</div>
             <div className="mt-4 border-t border-white/10 pt-3">
               <BotonSalir />
               <Link href="/" className="block px-3 py-2 text-xs text-cream/70">Ver tienda</Link>
