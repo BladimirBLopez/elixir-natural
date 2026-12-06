@@ -8,7 +8,7 @@ import { salirAccion } from "../../app/admin/cambiar-clave/actions";
 import Campana from "./Campana";
 import {
   LayoutDashboard, Package, Boxes, ClipboardList, Users, ShoppingCart,
-  Wallet, UserCog, KeyRound, LogOut, MoreHorizontal, X, ShoppingBag, Settings, ExternalLink,
+  Wallet, UserCog, KeyRound, LogOut, Menu as IconoMenu, X, ShoppingBag, Settings, ExternalLink,
 } from "lucide-react";
 
 const GRUPOS = [
@@ -188,6 +188,7 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
 
       <div className="min-w-0 flex-1 md:ml-60">
         <header className="sticky top-0 z-30 flex min-h-[56px] items-center gap-3 bg-slate-900 px-3 md:hidden" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+          <button type="button" onClick={() => setMas(true)} aria-label="Abrir menu" aria-expanded={mas} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey"><IconoMenu size={24} /></button>
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-honey text-sm font-bold text-white">{inicial}</div>
           <div className="min-w-0 flex-1">
             <p className="font-serif text-base leading-tight text-cream">Elixir Admin</p>
@@ -216,19 +217,15 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
           {VENDER.label}
         </Link>
         {BARRA_DER.map(tabLink)}
-        <button onClick={() => setMas(true)} aria-expanded={mas} className={tab(menuActivo)}>
-          {icono(menuActivo, MoreHorizontal, "Menu")}
-        </button>
       </nav>
 
       {mas && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMas(false)} />
           <div
-            className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-4"
+            className="absolute inset-y-0 left-0 w-[88%] max-w-sm overflow-y-auto bg-white p-4 shadow-2xl"
             style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))" }}
           >
-            <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-beige-dark" />
             <div className="flex items-center justify-between border-b border-beige-dark">
               <Cabecera claro={true} inicial={inicial} nombre={nombre} rol={rol} />
               <button onClick={() => setMas(false)} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full text-coffee hover:bg-beige"><X size={22} /></button>
