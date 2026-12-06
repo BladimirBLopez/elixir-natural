@@ -12,8 +12,8 @@ const campo = "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-w
 const num = (x) => Number(String(x).replace(",", "."));
 const vacio = () => ({ id: null, label: "", price: "", cost: "", minStock: "", barcode: "", active: true });
 const esInterno = (s) => /^(P\d+-\d+|V\d+)$/.test(s || "");
-const UNIDADES = ["Unidad", "Paquete", "Frasco"];
-const SUGERENCIAS = ["Docena", "Media docena", "Bolsa", "Caja", "250 ml", "500 ml", "1 litro", "250 g", "500 g", "1 kilo"];
+const UNIDADES = ["Unidad", "Litro", "Kilo", "Paquete"];
+const SUGERENCIAS = ["Docena", "Media docena", "Bolsa", "Caja", "Frasco", "250 ml", "500 ml", "250 g", "500 g"];
 const chip = (on) => "min-h-[44px] rounded-xl border px-2 text-sm font-medium transition " + (on ? "border-forest bg-forest text-white" : "border-beige-dark bg-white text-coffee hover:border-forest");
 
 function Tarjeta({ icon: Icon, titulo, children }) {
@@ -150,6 +150,10 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
 
   return (
     <div className="max-w-2xl space-y-4 pb-20">
+      {fotoSlot ? fotoSlot : (
+        <FotoNueva url={fotoNueva} onUrl={setFotoNueva} />
+      )}
+
       <Tarjeta icon={Package} titulo="Datos">
         <label className="block text-sm font-medium text-forest">Nombre
           <input className={campo} value={f.name} onChange={set("name")} />
@@ -175,10 +179,6 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         )}
       </Tarjeta>
 
-      {fotoSlot ? fotoSlot : (
-        <FotoNueva url={fotoNueva} onUrl={setFotoNueva} />
-      )}
-
       <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Presentaciones y precios" : "Precio"}>
         {vs.map((v, n) => {
           const p = num(v.price);
@@ -191,8 +191,11 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                   {UNIDADES.map((o) => (
                     <button key={o} type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: o } : x)))} className={chip(v.label === o)}>{o}</button>
                   ))}
-                  <button type="button" onClick={() => { if (UNIDADES.includes(v.label)) setVs(vs.map((x, i) => (i === n ? { ...x, label: "" } : x))); }} className={chip(!UNIDADES.includes(v.label))}>Otra</button>
+                  
                 </span>
+                {UNIDADES.includes(v.label) && (
+                  <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: "" } : x)))} className="mt-1 min-h-[44px] text-sm font-medium text-forest underline">Otra unidad...</button>
+                )}
                 {!UNIDADES.includes(v.label) && (
                   <>
                     <input className={campo} list={"unidades-" + n} placeholder="Escribe o elige (ej: Docena, 1 litro)" value={v.label} onChange={setV(n, "label")} />
