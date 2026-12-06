@@ -4,17 +4,19 @@ import { ArrowLeft, Leaf, MessageCircle, Snowflake, Star } from "lucide-react";
 import ProductBuy from "../../../components/ProductBuy";
 import ProductCard from "../../../components/ProductCard";
 import { getProduct, getProducts } from "../../../lib/catalog";
+import { ogImagen } from "../../../lib/og";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await getProduct(slug);
   const base = process.env.NEXT_PUBLIC_SITE_URL || "https://elixirnatural.shop";
   const img = p && p.image ? (String(p.image).startsWith("http") ? p.image : base + p.image) : null;
+  const portada = img ? null : await ogImagen();
   return {
     title: p ? `${p.name} | Elixir Natural` : "Producto | Elixir Natural",
     description: p?.description,
     alternates: p ? { canonical: "/producto/" + p.slug } : undefined,
-    openGraph: p ? { title: p.name, description: p.description || undefined, url: "/producto/" + p.slug, images: img ? [img] : undefined } : undefined,
+    openGraph: p ? { title: p.name, description: p.description || undefined, url: "/producto/" + p.slug, images: img ? [img] : portada ? [portada] : undefined } : undefined,
   };
 }
 

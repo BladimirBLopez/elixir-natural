@@ -1,14 +1,16 @@
 import Link from "next/link";
+import { ogImagen } from "../../lib/og";
 
-export const metadata = {
-  title: "Nosotros | Elixir Natural",
-  description: "Elixir Natural ofrece kéfir de leche, miel, propóleo, café y crema de miel: productos naturales y artesanales en Bolivia.",
-  alternates: { canonical: "/nosotros" },
-  openGraph: {
+export async function generateMetadata() {
+  const img = await ogImagen();
+  const d = "Elixir Natural ofrece kéfir de leche, miel, propóleo, café y crema de miel: productos naturales y artesanales en Bolivia.";
+  return {
     title: "Nosotros | Elixir Natural",
-    description: "Elixir Natural ofrece kéfir de leche, miel, propóleo, café y crema de miel: productos naturales y artesanales en Bolivia.",
-  },
-};
+    description: d,
+    alternates: { canonical: "/nosotros" },
+    openGraph: { title: "Nosotros | Elixir Natural", description: d, ...(img ? { images: [img] } : {}) },
+  };
+}
 
 const valores = [
   { t: "Natural", d: "Productos sin aditivos innecesarios, elaborados con ingredientes simples." },

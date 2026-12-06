@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search, X } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
 import { getCategories, getProducts, minPrice } from "../../lib/catalog";
+import { ogImagen } from "../../lib/og";
 
 export async function generateMetadata({ searchParams }) {
   const sp = await searchParams;
@@ -13,11 +14,12 @@ export async function generateMetadata({ searchParams }) {
   const description = c
     ? `${c.name} de Elixir Natural: productos naturales hechos con cuidado, en Bolivia. Mira los productos y haz tu pedido en línea.`
     : "Tienda de Elixir Natural: pan, kéfir y propóleo hechos con cuidado, en Bolivia. Mira el catálogo y haz tu pedido en línea.";
+  const img = await ogImagen();
   return {
     title,
     description,
     alternates: { canonical: c ? `/tienda?categoria=${c.slug}` : "/tienda" },
-    openGraph: { title, description },
+    openGraph: { title, description, ...(img ? { images: [img] } : {}) },
     ...(filtrado ? { robots: { index: false, follow: true } } : {}),
   };
 }
