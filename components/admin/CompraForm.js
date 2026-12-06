@@ -2,8 +2,10 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { registrarCompraAccion } from "../../app/admin/compras/actions";
+import { Boton } from "./ui";
 
-const campo = "mt-1 w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm";
+const campo =
+  "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-forest/40";
 
 export default function CompraForm({ variantes, proveedores }) {
   const nuevoItem = () => ({ variantId: variantes[0] ? String(variantes[0].id) : "", codigo: "", cantidad: "", costo: "", vence: "" });
@@ -48,18 +50,18 @@ export default function CompraForm({ variantes, proveedores }) {
 
   return (
     <div className="space-y-3">
-      <button onClick={() => setAbierto(!abierto)} className="rounded-lg bg-forest px-3 py-2 text-sm text-cream">
+      <Boton variante={abierto ? "secundario" : "principal"} onClick={() => setAbierto(!abierto)}>
         {abierto ? "Cerrar" : "+ Nueva compra"}
-      </button>
+      </Boton>
       {abierto && (
         <div className="space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
-          <label className="block text-sm font-medium text-forest">Proveedor (opcional)
+          <label className="block text-sm font-medium text-forest">Proveedor
             <select className={campo} value={prov} onChange={(e) => setProv(e.target.value)}>
               <option value="">Sin proveedor</option>
               {proveedores.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
             </select>
           </label>
-          <label className="block text-sm font-medium text-forest">O proveedor nuevo (opcional)
+          <label className="block text-sm font-medium text-forest">O escribe uno nuevo
             <input className={campo} value={provNuevo} onChange={(e) => setProvNuevo(e.target.value)} placeholder="Nombre" />
           </label>
           {provNuevo && (
@@ -68,9 +70,9 @@ export default function CompraForm({ variantes, proveedores }) {
             </label>
           )}
           {items.map((it, n) => (
-            <div key={n} className="space-y-2 rounded-xl border border-beige-dark p-3">
-              <p className="text-xs font-semibold text-coffee">Producto {n + 1}</p>
-              <label className="block text-sm font-medium text-forest">Presentacion
+            <div key={n} className="space-y-3 rounded-xl border border-beige-dark bg-cream p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-coffee">Producto {n + 1}</p>
+              <label className="block text-sm font-medium text-forest">Formato
                 <select className={campo} value={it.variantId} onChange={setItem(n, "variantId")}>
                   {variantes.map((v) => (<option key={v.id} value={v.id}>{v.producto} ({v.label})</option>))}
                 </select>
@@ -82,7 +84,7 @@ export default function CompraForm({ variantes, proveedores }) {
                 <label className="block text-sm font-medium text-forest">Cantidad
                   <input className={campo} value={it.cantidad} onChange={setItem(n, "cantidad")} inputMode="numeric" />
                 </label>
-                <label className="block text-sm font-medium text-forest">Costo unidad (Bs)
+                <label className="block text-sm font-medium text-forest">Lo que te cuesta cada uno (Bs)
                   <input className={campo} value={it.costo} onChange={setItem(n, "costo")} inputMode="decimal" />
                 </label>
               </div>
@@ -90,18 +92,25 @@ export default function CompraForm({ variantes, proveedores }) {
                 <input type="date" className={campo} value={it.vence} onChange={setItem(n, "vence")} />
               </label>
               {items.length > 1 && (
-                <button onClick={() => setItems(items.filter((_, i) => i !== n))} className="text-xs text-red-700">Quitar este producto</button>
+                <Boton variante="peligroSuave" className="w-full" onClick={() => setItems(items.filter((_, i) => i !== n))}>
+                  Quitar este producto
+                </Boton>
               )}
             </div>
           ))}
-          <button onClick={() => setItems([...items, nuevoItem()])} className="rounded-lg border border-beige-dark px-3 py-1 text-xs text-coffee">+ Otro producto</button>
+          <Boton variante="secundario" className="w-full" onClick={() => setItems([...items, nuevoItem()])}>
+            + Otro producto
+          </Boton>
           <label className="block text-sm font-medium text-forest">Notas (opcional)
             <input className={campo} value={notas} onChange={(e) => setNotas(e.target.value)} />
           </label>
-          <p className="text-sm font-semibold text-forest">Total: Bs {total.toFixed(2)}</p>
-          <button onClick={guardar} disabled={pend} className="w-full rounded-lg bg-forest px-3 py-2 text-sm text-cream disabled:opacity-50">
+          <div className="flex items-center justify-between rounded-xl bg-beige px-4 py-3">
+            <span className="text-sm font-medium text-coffee">Total de la compra</span>
+            <span className="text-lg font-bold text-forest">Bs {total.toFixed(2)}</span>
+          </div>
+          <Boton className="w-full" onClick={guardar} disabled={pend}>
             {pend ? "Guardando..." : "Guardar compra"}
-          </button>
+          </Boton>
         </div>
       )}
     </div>

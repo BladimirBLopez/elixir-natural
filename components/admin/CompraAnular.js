@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { anularCompraAccion } from "../../app/admin/compras/actions";
+import { Boton } from "./ui";
 
 export default function CompraAnular({ id }) {
   const [abierto, setAbierto] = useState(false);
@@ -21,19 +22,26 @@ export default function CompraAnular({ id }) {
 
   if (!abierto) {
     return (
-      <button onClick={() => setAbierto(true)} className="rounded-lg border border-red-300 px-3 py-1 text-xs text-red-700">
+      <Boton variante="peligroSuave" onClick={() => setAbierto(true)}>
         Anular con motivo
-      </button>
+      </Boton>
     );
   }
   return (
     <div className="space-y-2">
-      <input value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Motivo (obligatorio)" className="w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm" />
+      <input
+        value={motivo}
+        onChange={(e) => setMotivo(e.target.value)}
+        placeholder="Motivo (obligatorio)"
+        className="min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-forest/40"
+      />
       <div className="flex gap-2">
-        <button onClick={anular} disabled={pend} className="rounded-lg bg-red-700 px-3 py-1 text-xs text-white disabled:opacity-50">
+        <Boton variante="peligro" onClick={anular} disabled={pend}>
           {pend ? "Anulando..." : "Confirmar anulacion"}
-        </button>
-        <button onClick={() => setAbierto(false)} className="rounded-lg border border-beige-dark px-3 py-1 text-xs text-coffee">Cancelar</button>
+        </Boton>
+        <Boton variante="secundario" onClick={() => setAbierto(false)}>
+          Cancelar
+        </Boton>
       </div>
     </div>
   );
