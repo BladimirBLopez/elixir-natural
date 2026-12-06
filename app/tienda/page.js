@@ -3,7 +3,24 @@ import { Search, X } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
 import { getCategories, getProducts, minPrice } from "../../lib/catalog";
 
-export const metadata = { title: "Tienda | Elixir Natural" };
+export async function generateMetadata({ searchParams }) {
+  const sp = await searchParams;
+  const slug = String(Array.isArray(sp?.categoria) ? sp.categoria[0] : sp?.categoria || "");
+  const filtrado = Boolean(sp?.q || sp?.orden);
+  const cats = slug ? await getCategories() : [];
+  const c = cats.find((x) => x.slug === slug);
+  const title = c ? `${c.name} | Elixir Natural` : "Tienda | Elixir Natural";
+  const description = c
+    ? `${c.name} de Elixir Natural: productos naturales hechos con cuidado, en Bolivia. Mira los productos y haz tu pedido en línea.`
+    : "Tienda de Elixir Natural: pan, kéfir y propóleo hechos con cuidado, en Bolivia. Mira el catálogo y haz tu pedido en línea.";
+  return {
+    title,
+    description,
+    alternates: { canonical: c ? `/tienda?categoria=${c.slug}` : "/tienda" },
+    openGraph: { title, description },
+    ...(filtrado ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 const ORDENES = [
   { v: "", t: "Destacados" },

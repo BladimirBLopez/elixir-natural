@@ -1,6 +1,14 @@
 import { Mail, MessageCircle, Phone } from "lucide-react";
 
-export const metadata = { title: "Contacto | Elixir Natural" };
+export const metadata = {
+  title: "Contacto | Elixir Natural",
+  description: "Escríbenos por WhatsApp, llamada o correo para pedidos, consultas o coordinar tu entrega de Elixir Natural.",
+  alternates: { canonical: "/contacto" },
+  openGraph: {
+    title: "Contacto | Elixir Natural",
+    description: "Escríbenos por WhatsApp, llamada o correo para pedidos, consultas o coordinar tu entrega de Elixir Natural.",
+  },
+};
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 

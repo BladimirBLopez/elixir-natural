@@ -1,6 +1,14 @@
 import Link from "next/link";
 
-export const metadata = { title: "Nosotros | Elixir Natural" };
+export const metadata = {
+  title: "Nosotros | Elixir Natural",
+  description: "Elixir Natural ofrece kéfir de leche, miel, propóleo, café y crema de miel: productos naturales y artesanales en Bolivia.",
+  alternates: { canonical: "/nosotros" },
+  openGraph: {
+    title: "Nosotros | Elixir Natural",
+    description: "Elixir Natural ofrece kéfir de leche, miel, propóleo, café y crema de miel: productos naturales y artesanales en Bolivia.",
+  },
+};
 
 const valores = [
   { t: "Natural", d: "Productos sin aditivos innecesarios, elaborados con ingredientes simples." },
