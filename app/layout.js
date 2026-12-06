@@ -11,7 +11,11 @@ import { Inter, Playfair_Display } from "next/font/google";
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif" });
 
-export const metadata = {
+export async function generateMetadata() {
+  const aj = await getAjustes();
+  const p = aj.portada_url;
+  const img = p ? (p.includes("/upload/") ? p.replace("/upload/", "/upload/c_fill,w_1200,h_630,q_auto,f_jpg/") : p) : null;
+  return {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://elixirnatural.shop"),
   title: "Elixir Natural | Pan, kéfir y propóleo en Bolivia",
   description: "Pan, kéfir y propóleo naturales hechos con cuidado. Pide por la web o por WhatsApp.",
@@ -21,8 +25,10 @@ export const metadata = {
     siteName: "Elixir Natural",
     title: "Elixir Natural | Pan, kéfir y propóleo en Bolivia",
     description: "Pan, kéfir y propóleo naturales hechos con cuidado. Pide por la web o por WhatsApp.",
+    ...(img ? { images: [{ url: img, width: 1200, height: 630 }] } : {}),
   },
-};
+  };
+}
 
 export default async function RootLayout({ children }) {
   const aj = await getAjustes();
