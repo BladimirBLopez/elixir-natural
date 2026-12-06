@@ -3,6 +3,7 @@ import { ArrowRight, Droplets, Coffee, Leaf, MessageCircle, Milk, ShoppingBag, S
 import ProductCard from "../components/ProductCard";
 import { WHATSAPP, getCategories, getFeatured } from "../lib/catalog";
 import { getAjustes } from "../lib/settings";
+import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../lib/textos-inicio";
 
 const iconos = [Milk, Droplets, Coffee, Sparkles, Leaf];
 
@@ -39,14 +40,14 @@ export default async function Home() {
               <Leaf size={16} /> Naturaleza en cada producto
             </p>
             <h1 className="mt-4 font-serif text-4xl font-bold leading-tight md:text-5xl">
-              {aj.hero_titulo || "Productos naturales para tu mesa"}
+              {aj.hero_titulo || HERO_TITULO}
             </h1>
             <p className="mt-4 max-w-md text-beige-dark">
-              {aj.hero_texto || "Pan, kéfir y propóleo hechos con cuidado, frescos y entregados con confianza."}
+              {aj.hero_texto || HERO_TEXTO}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/tienda" className="inline-flex items-center gap-2 rounded-full bg-honey px-6 py-3 text-sm font-semibold text-forest-dark transition hover:bg-honey-light active:scale-95">
-                <ShoppingBag size={18} /> {aj.hero_boton || "Comprar ahora"} <ArrowRight size={16} />
+                <ShoppingBag size={18} /> {aj.hero_boton || HERO_BOTON} <ArrowRight size={16} />
               </Link>
               <Link href="/nosotros" className="inline-flex items-center gap-2 rounded-full border border-beige-dark/50 px-6 py-3 text-sm font-semibold transition hover:bg-forest-light active:scale-95">
                 Conoce Elixir Natural

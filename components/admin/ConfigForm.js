@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { firmarMarcaAccion, guardarAjustesAccion, guardarImagenAjusteAccion } from "../../app/admin/configuracion/actions";
 import { Boton, claseBoton } from "./ui";
+import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../../lib/textos-inicio";
 
 const caja = "max-w-2xl space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm";
 const campo =
@@ -107,13 +108,13 @@ export default function ConfigForm({ inicial }) {
       <form onSubmit={guardar} className={caja}>
         <p className="text-sm font-semibold text-forest">Textos del inicio</p>
         <label className="block text-sm text-coffee">Titulo (vacio = el de siempre)
-          <input className={campo} value={f.hero_titulo} onChange={set("hero_titulo")} maxLength={80} />
+          <input className={campo} value={f.hero_titulo} onChange={set("hero_titulo")} maxLength={80} placeholder={HERO_TITULO} />
         </label>
         <label className="block text-sm text-coffee">Subtitulo
-          <textarea className={campo + " py-2"} rows={2} value={f.hero_texto} onChange={set("hero_texto")} maxLength={200} />
+          <textarea className={campo + " py-2"} rows={2} value={f.hero_texto} onChange={set("hero_texto")} maxLength={200} placeholder={HERO_TEXTO} />
         </label>
         <label className="block text-sm text-coffee">Texto del boton principal
-          <input className={campo} value={f.hero_boton} onChange={set("hero_boton")} maxLength={30} />
+          <input className={campo} value={f.hero_boton} onChange={set("hero_boton")} maxLength={30} placeholder={HERO_BOTON} />
         </label>
         <p className="pt-2 text-sm font-semibold text-forest">Datos de la tienda</p>
         <label className="block text-sm text-coffee">Ciudad
