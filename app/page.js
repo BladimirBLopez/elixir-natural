@@ -40,7 +40,7 @@ export default async function Home() {
               Productos naturales para tu mesa
             </h1>
             <p className="mt-4 max-w-md text-beige-dark">
-              Kéfir de leche, miel, propóleo, café y crema de miel. Hechos con cuidado y entregados con confianza.
+              Pan, kéfir y propóleo hechos con cuidado, frescos y entregados con confianza.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/tienda" className="inline-flex items-center gap-2 rounded-full bg-honey px-6 py-3 text-sm font-semibold text-forest-dark transition hover:bg-honey-light active:scale-95">
@@ -115,6 +115,24 @@ export default async function Home() {
       ) : null}
 
       <section className="mx-auto max-w-6xl px-4 pt-14">
+        <h2 className="text-center font-serif text-2xl font-bold text-forest">Hecho con tiempo</h2>
+        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-coffee/80">Lo bueno no se apura. Así trabajamos cada producto.</p>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {[
+            { Icon: Leaf, t: "Pan fresco", d: "Lo preparamos con ingredientes simples y se vende por unidad." },
+            { Icon: Droplets, t: "Kéfir por encargo", d: "Si no hay en stock, lo preparamos: hasta 48 horas." },
+            { Icon: Snowflake, t: "Entrega refrigerada", d: "El kéfir llega en frío para que conserve todo." },
+          ].map(({ Icon, t, d }) => (
+            <div key={t} className="rounded-2xl border border-beige-dark bg-beige p-6 text-center">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-forest text-honey"><Icon size={22} /></span>
+              <h3 className="mt-3 font-serif text-lg font-bold text-forest">{t}</h3>
+              <p className="mt-1 text-sm text-coffee/80">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pt-14">
         <h2 className="text-center font-serif text-2xl font-bold text-forest">Cómo comprar</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {pasos.map((s) => (
@@ -123,6 +141,22 @@ export default async function Home() {
               <h3 className="mt-3 font-serif text-lg font-bold text-forest">{s.t}</h3>
               <p className="mt-1 text-sm text-coffee/80">{s.d}</p>
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 pt-14">
+        <h2 className="text-center font-serif text-2xl font-bold text-forest">Preguntas frecuentes</h2>
+        <div className="mt-6 space-y-3">
+          {[
+            { q: "¿Cómo hago un pedido?", a: "Agrega lo que quieras al carrito y finaliza tu pedido, o escríbenos por WhatsApp." },
+            { q: "¿Cuánto tarda el kéfir?", a: "Si hay en stock, se entrega normal. Si no, se prepara por encargo en hasta 48 horas." },
+            { q: "¿Cómo se coordina la entrega?", a: "Después de tu pedido te escribimos por WhatsApp para acordar los detalles." },
+          ].map((f) => (
+            <details key={f.q} className="group rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
+              <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 font-semibold text-forest">{f.q}<span className="text-honey-dark transition group-open:rotate-45">+</span></summary>
+              <p className="mt-2 text-sm text-coffee/80">{f.a}</p>
+            </details>
           ))}
         </div>
       </section>

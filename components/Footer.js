@@ -13,7 +13,7 @@ export default function Footer({ a = {} }) {
             {a.logo_url ? <img src={a.logo_url} alt="Elixir Natural" className="h-12 w-auto rounded-lg bg-cream p-1" /> : <><Leaf size={24} className="text-honey" /> Elixir <span className="text-honey">Natural</span></>}
           </p>
           <p className="mt-3 max-w-xs text-sm text-beige-dark">
-            Productos naturales hechos con cuidado: kéfir, miel, propóleo, café y crema de miel.
+            Productos naturales hechos con cuidado: pan, kéfir y propóleo.
           </p>
         </div>
         <div>
