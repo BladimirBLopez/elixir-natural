@@ -20,9 +20,9 @@
   --c-forest: 4 120 87;
   --c-forest-dark: 6 95 70;
   --c-forest-light: 5 150 105;
-  --c-beige: 241 245 249;
-  --c-beige-dark: 226 232 240;
-  --c-cream: 248 250 252;
+  --c-beige: 226 232 240;
+  --c-beige-dark: 203 213 225;
+  --c-cream: 238 242 247;
   --c-coffee: 71 85 105;
   --c-coffee-dark: 15 23 42;
   font-family: var(--font-sans), system-ui, sans-serif;
