@@ -55,7 +55,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
   const [vs, setVs] = useState(
     producto
       ? producto.variantes.map((v) => ({ id: v.id, label: v.label, price: String(v.price), cost: String(v.cost), minStock: String(v.min_stock), barcode: esInterno(v.sku) ? "" : v.sku || "", active: !!v.active }))
-      : [vacio()]
+      : [{ ...vacio(), label: "Unidad" }]
   );
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const setV = (n, k) => (e) => setVs(vs.map((v, i) => (i === n ? { ...v, [k]: e.target.value } : v)));
@@ -139,7 +139,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           const rf = await guardarFotoAccion({ id: r.id, url: fotoNueva });
           if (rf && rf.error) toast.error(rf.error + " Sube la foto desde la edicion del producto.");
         }
-        toast.success("Producto creado. Esta oculto hasta que lo prendas en la lista.");
+        toast.success("Producto creado. Aún no se ve en la tienda: actívalo en la lista cuando esté listo.");
         router.push("/admin/productos/" + r.id);
       }
     });
@@ -151,18 +151,18 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         <label className="block text-sm font-medium text-forest">Nombre
           <input className={campo} value={f.name} onChange={set("name")} />
         </label>
-        <label className="block text-sm font-medium text-forest">Seccion de la tienda
+        <label className="block text-sm font-medium text-forest">Sección de la tienda
           <select className={campo} value={f.category} onChange={set("category")}>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>
-        <label className="block text-sm font-medium text-forest">Descripcion
+        <label className="block text-sm font-medium text-forest">Descripción
           <textarea rows={3} className={campo} value={f.description} onChange={set("description")} />
         </label>
         <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Se entrega refrigerado" ayuda="Muestra la etiqueta Refrigerado" />
-        <Interruptor on={f.porPedido} onChange={(val) => setF({ ...f, porPedido: val })} titulo="Se hace por pedido" ayuda="Sin stock, el cliente lo encarga y elige la fecha de entrega" />
+        <Interruptor on={f.porPedido} onChange={(val) => setF({ ...f, porPedido: val })} titulo="Se hace por pedido" ayuda="Si no hay en stock, el cliente lo encarga y tú lo preparas" />
         {f.porPedido && (
-          <label className="block text-sm font-medium text-forest">Tiempo de preparacion
+          <label className="block text-sm font-medium text-forest">Tiempo de preparación
             <select className={campo} value={f.leadHours} onChange={set("leadHours")}>
               {Array.from(new Set([24, 48, 72, Number(f.leadHours) || 24])).sort((x, y) => x - y).map((o) => (
                 <option key={o} value={String(o)}>{o} horas</option>
@@ -176,21 +176,21 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         <FotoNueva url={fotoNueva} onUrl={setFotoNueva} />
       )}
 
-      <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Tamaños y precios" : "Precio"}>
+      <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Presentaciones y precios" : "Precio"}>
         {vs.map((v, n) => {
           const p = num(v.price);
           const c = num(v.cost || 0);
           const gana = p > 0 ? p - c : null;
           return (
             <div key={v.id || "n" + n} className={"space-y-2 rounded-xl border border-beige-dark p-3" + (v.active ? "" : " opacity-60")}>
-              <label className="block text-sm font-medium text-forest">Tamaño o contenido (ej: 500 ml)
+              <label className="block text-sm font-medium text-forest">¿Cómo se vende? (ej: unidad, 500 ml, 1 litro)
                 <input className={campo} value={v.label} onChange={setV(n, "label")} />
               </label>
               <div className="grid grid-cols-2 gap-2">
-                <label className="block text-xs font-medium text-forest">Precio de venta (Bs)
+                <label className="block text-xs font-medium text-forest">¿A cuánto lo vendes? (Bs)
                   <input className={campo} value={v.price} onChange={setV(n, "price")} inputMode="decimal" />
                 </label>
-                <label className="block text-xs font-medium text-forest">Lo que te cuesta (Bs)
+                <label className="block text-xs font-medium text-forest">¿Cuánto te cuesta? (Bs)
                   <input className={campo} value={v.cost} onChange={setV(n, "cost")} inputMode="decimal" />
                 </label>
               </div>
@@ -201,12 +201,12 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                 </p>
               )}
               <details className="text-sm">
-                <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">Avanzado (alerta de stock y código de barras)</summary>
+                <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">Más opciones: poco stock y código de barras</summary>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <label className="block text-xs font-medium text-forest">Avisar cuando queden menos de
+                  <label className="block text-xs font-medium text-forest">Avísame cuando queden menos de
                     <input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" />
                   </label>
-                  <label className="block text-xs font-medium text-forest">Codigo de barras (opcional)
+                  <label className="block text-xs font-medium text-forest">Código de barras (opcional)
                     <input className={campo} value={v.barcode} onChange={setV(n, "barcode")} />
                   <span className="mt-2 flex gap-2">
                     <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, barcode: "EN" + String(Math.floor(Math.random() * 9000000000) + 1000000000) } : x)))} className="min-h-[44px] flex-1 rounded-xl border border-beige-dark bg-white px-3 text-sm font-medium text-coffee hover:bg-beige">Generar</button>
@@ -217,20 +217,20 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
               </details>
               <div className="flex items-center justify-between">
                 {v.id ? (
-                  <Interruptor on={v.active} onChange={(val) => setVa(n, val)} titulo="Se puede vender" ayuda="Apagado: no sale en la tienda ni en venta rapida" />
+                  <Interruptor on={v.active} onChange={(val) => setVa(n, val)} titulo="Disponible para la venta" ayuda="Apagado: no sale en la tienda ni en venta rápida" />
                 ) : vs.length > 1 ? (
-                  <button type="button" onClick={() => setVs(vs.filter((_, i) => i !== n))} className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-red-700"><Trash2 size={16} /> Quitar formato</button>
+                  <button type="button" onClick={() => setVs(vs.filter((_, i) => i !== n))} className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-red-700"><Trash2 size={16} /> Quitar presentación</button>
                 ) : <span />}
               </div>
             </div>
           );
         })}
-        <button type="button" onClick={() => setVs([...vs, vacio()])} className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-beige-dark bg-white text-sm font-semibold text-forest hover:bg-beige"><Plus size={16} /> Agregar otro formato</button>
+        <button type="button" onClick={() => setVs([...vs, vacio()])} className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-beige-dark bg-white text-sm font-semibold text-forest hover:bg-beige"><Plus size={16} /> Agregar otra presentación</button>
       </Tarjeta>
 
       {escN !== null && (
         <Escaner
-          titulo="Escanear codigo de barras"
+          titulo="Escanear código de barras"
           onCodigo={(c) => { setVs((cur) => cur.map((x, i) => (i === escN ? { ...x, barcode: c } : x))); return "cerrar"; }}
           onCerrar={() => setEscN(null)}
         />

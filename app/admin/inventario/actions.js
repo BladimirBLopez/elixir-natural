@@ -24,7 +24,7 @@ export async function crearLoteAccion(datos) {
     const v = await sql`select id from variants where id = ${d.variantId} and active limit 1`;
     if (!v[0]) return { error: "Presentacion no encontrada" };
     const dup = await sql`select id from batches where variant_id = ${d.variantId} and batch_code = ${d.codigo} limit 1`;
-    if (dup[0]) return { error: "Ese codigo de lote ya existe para esta presentacion" };
+    if (dup[0]) return { error: "Ese código de lote ya existe para esta presentación" };
     const f = await sql`insert into batches (variant_id, batch_code, produced_on, expires_on, qty_initial, qty_available, storage_notes) values (${d.variantId}, ${d.codigo}, ${d.elaboracion || null}, ${d.vence || null}, ${d.cantidad}, ${d.cantidad}, ${d.notas || null}) returning id`;
     const id = f[0].id;
     await sql`insert into stock_movements (variant_id, batch_id, type, qty, reason, ref_type, ref_id, user_id) values (${d.variantId}, ${id}, 'entrada', ${d.cantidad}, ${"Lote nuevo " + d.codigo}, 'batch', ${id}, ${yo.id})`;

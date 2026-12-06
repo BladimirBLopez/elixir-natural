@@ -18,7 +18,7 @@ export default async function AdminCompras() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Compras" subtitle="Mercaderia para revender. Cada compra crea su lote y sube el stock." />
+      <PageHeader title="Compras" subtitle="Mercadería para revender. Cada compra crea su lote y sube el stock." />
 
       <CompraForm variantes={variantes} proveedores={proveedores} />
 

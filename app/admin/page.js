@@ -32,13 +32,13 @@ export default async function AdminHome() {
     avisos.push({ t: d.sinCobrarViejos + (d.sinCobrarViejos === 1 ? " pedido sin cobrar hace mas de 1 dia (retiene stock)" : " pedidos sin cobrar hace mas de 1 dia (retienen stock)"), href: "/admin/pedidos", rojo: true });
   }
   if (d.sinCosto > 0) {
-    avisos.push({ t: d.sinCosto + (d.sinCosto === 1 ? " formato sin 'Lo que te cuesta' (la ganancia sale inflada)" : " formatos sin 'Lo que te cuesta' (la ganancia sale inflada)"), href: "/admin/productos", rojo: false });
+    avisos.push({ t: d.sinCosto + (d.sinCosto === 1 ? " presentación sin costo (la ganancia sale inflada)" : " presentaciones sin costo (la ganancia sale inflada)"), href: "/admin/productos", rojo: false });
   }
   if (d.vencidos > 0) {
     avisos.push({ t: d.vencidos + (d.vencidos === 1 ? " lote vencido con stock" : " lotes vencidos con stock"), href: "/admin/inventario", rojo: true });
   }
   if (d.porVencer > 0) {
-    avisos.push({ t: d.porVencer + (d.porVencer === 1 ? " lote vence en 7 dias" : " lotes vencen en 7 dias"), href: "/admin/inventario", rojo: false });
+    avisos.push({ t: d.porVencer + (d.porVencer === 1 ? " lote vence en 7 días" : " lotes vencen en 7 días"), href: "/admin/inventario", rojo: false });
   }
   if (sinStock.length > 0) {
     avisos.push({ t: sinStock.length + (sinStock.length === 1 ? " presentacion sin stock" : " presentaciones sin stock"), href: "/admin/inventario", rojo: true });

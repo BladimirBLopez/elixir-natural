@@ -35,7 +35,7 @@ export default async function AdminInventario() {
       )}
 
       <Section title="Stock disponible">
-        <p className="text-xs text-coffee/70">Solo cuenta lotes activos y no vencidos. Puedes poner "Avisar cuando queden menos de" en cada producto.</p>
+        <p className="text-xs text-coffee/70">Solo cuenta lotes activos y no vencidos. Puedes poner "Avísame cuando queden menos de" en cada producto.</p>
         <Card>
           <ul className="divide-y divide-beige-dark text-sm text-coffee">
             {variantes.map((v) => (

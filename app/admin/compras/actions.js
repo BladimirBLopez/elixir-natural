@@ -31,7 +31,7 @@ function traducir(e, base) {
   if (m.includes("MOTIVO_OBLIGATORIO")) return "Falta el motivo";
   if (m.includes("VARIANTE_INVALIDA")) return "Una presentacion no existe o esta inactiva";
   if (m.includes("ITEM_INVALIDO")) return "Revisa cantidad, costo y codigo de cada item";
-  if (m.includes("duplicate key")) return "Ese codigo de lote ya existe para esa presentacion";
+  if (m.includes("duplicate key")) return "Ese código de lote ya existe para esa presentación";
   return base;
 }
 
