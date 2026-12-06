@@ -8,7 +8,7 @@ import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar
 import { guardarFotoAccion } from "../../app/admin/productos/foto-actions";
 import FotoNueva from "./FotoNueva";
 
-const campo = "mt-1 w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
+const campo = "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 py-2 text-base text-coffee focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm";
 const num = (x) => Number(String(x).replace(",", "."));
 const vacio = () => ({ id: null, label: "", price: "", cost: "", minStock: "", barcode: "", active: true });
 const esInterno = (s) => /^(P\d+-\d+|V\d+)$/.test(s || "");
@@ -16,7 +16,7 @@ const esInterno = (s) => /^(P\d+-\d+|V\d+)$/.test(s || "");
 function Tarjeta({ icon: Icon, titulo, children }) {
   return (
     <section className="space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
-      <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-forest">
+      <h2 className="flex items-center gap-2 border-b border-beige-dark pb-2 text-sm font-semibold uppercase tracking-wide text-forest">
         <Icon size={16} /> {titulo}
       </h2>
       {children}
@@ -26,7 +26,7 @@ function Tarjeta({ icon: Icon, titulo, children }) {
 
 function Interruptor({ on, onChange, titulo, ayuda }) {
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 text-left">
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/30">
       <span>
         <span className="block text-sm font-medium text-forest">{titulo}</span>
         <span className="block text-xs text-coffee/70">{ayuda}</span>
@@ -187,7 +187,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                 </p>
               )}
               <details className="text-sm">
-                <summary className="cursor-pointer text-xs font-medium text-coffee/80">Mas opciones</summary>
+                <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">Mas opciones</summary>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <label className="block text-xs font-medium text-forest">Avisar cuando queden menos de
                     <input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" />
@@ -195,8 +195,8 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                   <label className="block text-xs font-medium text-forest">Codigo de barras (opcional)
                     <input className={campo} value={v.barcode} onChange={setV(n, "barcode")} />
                   <span className="mt-2 flex gap-2">
-                    <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, barcode: "EN" + String(Math.floor(Math.random() * 9000000000) + 1000000000) } : x)))} className="rounded-lg border border-beige-dark px-3 py-2 text-xs text-coffee">Generar</button>
-                    <button type="button" onClick={() => setEscN(n)} className="rounded-lg bg-forest px-3 py-2 text-xs text-cream">Escanear</button>
+                    <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, barcode: "EN" + String(Math.floor(Math.random() * 9000000000) + 1000000000) } : x)))} className="min-h-[44px] flex-1 rounded-xl border border-beige-dark bg-white px-3 text-sm font-medium text-coffee hover:bg-beige">Generar</button>
+                    <button type="button" onClick={() => setEscN(n)} className="min-h-[44px] flex-1 rounded-xl bg-forest px-3 text-sm font-medium text-white hover:opacity-90">Escanear</button>
                   </span>
                   </label>
                 </div>
@@ -205,13 +205,13 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                 {v.id ? (
                   <Interruptor on={v.active} onChange={(val) => setVa(n, val)} titulo="Se puede vender" ayuda="Apagado: no sale en la tienda ni en venta rapida" />
                 ) : vs.length > 1 ? (
-                  <button type="button" onClick={() => setVs(vs.filter((_, i) => i !== n))} className="flex items-center gap-1 text-xs text-red-700"><Trash2 size={14} /> Quitar formato</button>
+                  <button type="button" onClick={() => setVs(vs.filter((_, i) => i !== n))} className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-red-700"><Trash2 size={16} /> Quitar formato</button>
                 ) : <span />}
               </div>
             </div>
           );
         })}
-        <button type="button" onClick={() => setVs([...vs, vacio()])} className="flex items-center gap-1 rounded-lg border border-beige-dark px-3 py-2 text-sm text-coffee"><Plus size={16} /> Agregar otro formato</button>
+        <button type="button" onClick={() => setVs([...vs, vacio()])} className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-beige-dark bg-white text-sm font-semibold text-forest hover:bg-beige"><Plus size={16} /> Agregar otro formato</button>
       </Tarjeta>
 
       {escN !== null && (
@@ -226,13 +226,13 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-5 shadow-xl">
             <p className="font-semibold text-forest">Tienes cambios sin guardar</p>
             <p className="text-sm text-coffee/80">Si sales ahora, se pierde lo que cambiaste.</p>
-            <button type="button" onClick={() => setAviso(false)} className="w-full rounded-lg bg-forest px-3 py-3 text-sm font-semibold text-cream">Seguir editando</button>
-            <button type="button" onClick={salirSinGuardar} className="w-full rounded-lg border border-beige-dark px-3 py-3 text-sm text-red-700">Salir sin guardar</button>
+            <button type="button" onClick={() => setAviso(false)} className="min-h-[44px] w-full rounded-xl bg-forest px-3 py-3 text-sm font-semibold text-white">Seguir editando</button>
+            <button type="button" onClick={salirSinGuardar} className="min-h-[44px] w-full rounded-xl border border-beige-dark px-3 py-3 text-sm font-medium text-red-700">Salir sin guardar</button>
           </div>
         </div>
       )}
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-beige-dark bg-cream/95 p-3 backdrop-blur md:bottom-0 md:left-60">
-        <button type="button" onClick={guardar} disabled={pend} className="mx-auto block w-full max-w-2xl rounded-lg bg-forest px-3 py-3 text-sm font-semibold text-cream disabled:opacity-50">
+        <button type="button" onClick={guardar} disabled={pend} className="mx-auto block min-h-[48px] w-full max-w-2xl rounded-xl bg-forest px-3 py-3 text-base font-semibold text-white hover:opacity-90 disabled:opacity-50">
           {pend ? "Guardando..." : editando ? "Guardar cambios" : "Crear producto"}
         </button>
       </div>
