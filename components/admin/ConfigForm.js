@@ -84,6 +84,9 @@ export default function ConfigForm({ inicial }) {
     horario: inicial.horario,
     ciudad: inicial.ciudad,
     zona_entrega: inicial.zona_entrega,
+    hero_titulo: inicial.hero_titulo || "",
+    hero_texto: inicial.hero_texto || "",
+    hero_boton: inicial.hero_boton || "",
   });
   const [pend, start] = useTransition();
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -102,7 +105,17 @@ export default function ConfigForm({ inicial }) {
       <ImagenAjuste clave="logo_url" titulo="Logo" ayuda="Mejor con fondo transparente o claro." url={inicial.logo_url} />
       <ImagenAjuste clave="portada_url" titulo="Imagen de portada" ayuda="Foto grande para la portada de la tienda. Mejor horizontal." url={inicial.portada_url} />
       <form onSubmit={guardar} className={caja}>
-        <p className="text-sm font-semibold text-forest">Datos de la tienda</p>
+        <p className="text-sm font-semibold text-forest">Textos del inicio</p>
+        <label className="block text-sm text-coffee">Titulo (vacio = el de siempre)
+          <input className={campo} value={f.hero_titulo} onChange={set("hero_titulo")} maxLength={80} />
+        </label>
+        <label className="block text-sm text-coffee">Subtitulo
+          <textarea className={campo + " py-2"} rows={2} value={f.hero_texto} onChange={set("hero_texto")} maxLength={200} />
+        </label>
+        <label className="block text-sm text-coffee">Texto del boton principal
+          <input className={campo} value={f.hero_boton} onChange={set("hero_boton")} maxLength={30} />
+        </label>
+        <p className="pt-2 text-sm font-semibold text-forest">Datos de la tienda</p>
         <label className="block text-sm text-coffee">Ciudad
           <input className={campo} value={f.ciudad} onChange={set("ciudad")} />
         </label>

@@ -39,14 +39,14 @@ export default async function Home() {
               <Leaf size={16} /> Naturaleza en cada producto
             </p>
             <h1 className="mt-4 font-serif text-4xl font-bold leading-tight md:text-5xl">
-              Productos naturales para tu mesa
+              {aj.hero_titulo || "Productos naturales para tu mesa"}
             </h1>
             <p className="mt-4 max-w-md text-beige-dark">
-              Pan, kéfir y propóleo hechos con cuidado, frescos y entregados con confianza.
+              {aj.hero_texto || "Pan, kéfir y propóleo hechos con cuidado, frescos y entregados con confianza."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/tienda" className="inline-flex items-center gap-2 rounded-full bg-honey px-6 py-3 text-sm font-semibold text-forest-dark transition hover:bg-honey-light active:scale-95">
-                <ShoppingBag size={18} /> Comprar ahora <ArrowRight size={16} />
+                <ShoppingBag size={18} /> {aj.hero_boton || "Comprar ahora"} <ArrowRight size={16} />
               </Link>
               <Link href="/nosotros" className="inline-flex items-center gap-2 rounded-full border border-beige-dark/50 px-6 py-3 text-sm font-semibold transition hover:bg-forest-light active:scale-95">
                 Conoce Elixir Natural
@@ -61,7 +61,7 @@ export default async function Home() {
                 </Link>
               ))}
             </div>
-          ) : (
+          ) : aj.portada_url ? null : (
             <div className="fade-up relative hidden h-72 items-center justify-center md:flex">
               <div className="absolute h-64 w-64 rounded-full bg-honey/20" />
               <div className="absolute right-6 top-2 h-24 w-24 rounded-full bg-honey/30" />

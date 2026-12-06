@@ -26,6 +26,9 @@ const esquema = z.object({
   horario: z.string().trim().max(300),
   ciudad: z.string().trim().max(80),
   zona_entrega: z.string().trim().max(200),
+  hero_titulo: z.string().trim().max(80),
+  hero_texto: z.string().trim().max(200),
+  hero_boton: z.string().trim().max(30),
 });
 
 async function poner(sql, clave, valor) {
