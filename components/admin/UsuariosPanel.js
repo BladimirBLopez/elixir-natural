@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { crearUsuarioAccion, cambiarActivoAccion, claveTemporalAccion } from "../../app/admin/usuarios/actions";
+import { Boton, Etiqueta } from "./ui";
 
-const campo = "w-full rounded border border-beige bg-white px-3 py-2 text-sm";
-const boton = "rounded border border-beige px-3 py-1.5 text-xs text-coffee disabled:opacity-60";
+const campo =
+  "min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-forest/40";
 
 export default function UsuariosPanel({ usuarios, yoId }) {
   const [nombre, setNombre] = useState("");
@@ -56,60 +57,68 @@ export default function UsuariosPanel({ usuarios, yoId }) {
   return (
     <div className="space-y-4">
       {error ? (
-        <p className="rounded bg-red-50 p-2 text-sm text-red-700" role="alert">{error}</p>
+        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{error}</p>
       ) : null}
 
       {aviso ? (
-        <div className="rounded border border-honey bg-honey/20 p-3 text-sm text-coffee">
+        <div className="rounded-2xl border border-honey bg-honey/20 p-4 text-sm text-coffee">
           <p className="font-bold">{aviso.texto}</p>
           <p className="mt-1">Clave temporal (se muestra solo una vez):</p>
-          <p className="mt-1 select-all rounded bg-white p-2 font-mono text-base">{aviso.clave}</p>
-          <p className="mt-1 text-xs">Pasasela por un medio privado. En su primer ingreso tendra que cambiarla.</p>
+          <p className="mt-2 select-all rounded-xl bg-white p-3 font-mono text-base">{aviso.clave}</p>
+          <p className="mt-2 text-sm">Pasala por un medio privado. En su primer ingreso tendra que cambiarla.</p>
         </div>
       ) : null}
 
-      <form onSubmit={crear} className="space-y-3 rounded border border-beige bg-white p-4">
-        <h2 className="font-serif text-lg text-forest">Agregar persona</h2>
+      <form onSubmit={crear} className="space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
+        <h2 className="text-base font-semibold text-forest">Agregar persona</h2>
         <div>
-          <label htmlFor="u-nombre" className="mb-1 block text-sm text-coffee">Nombre</label>
+          <label htmlFor="u-nombre" className="mb-1 block text-sm font-medium text-forest">Nombre</label>
           <input id="u-nombre" className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} />
         </div>
         <div>
-          <label htmlFor="u-correo" className="mb-1 block text-sm text-coffee">Correo</label>
+          <label htmlFor="u-correo" className="mb-1 block text-sm font-medium text-forest">Correo</label>
           <input id="u-correo" type="email" className={campo} value={correo} onChange={(e) => setCorreo(e.target.value)} />
         </div>
         <div>
-          <label htmlFor="u-rol" className="mb-1 block text-sm text-coffee">Rol</label>
+          <label htmlFor="u-rol" className="mb-1 block text-sm font-medium text-forest">Rol</label>
           <select id="u-rol" className={campo} value={rol} onChange={(e) => setRol(e.target.value)}>
             <option value="staff">Personal</option>
             <option value="admin">Administrador</option>
           </select>
         </div>
-        <button type="submit" disabled={cargando} className="w-full rounded bg-forest px-4 py-2 text-sm font-bold text-cream disabled:opacity-60">
+        <Boton type="submit" className="w-full" disabled={cargando}>
           {cargando ? "Guardando..." : "Crear y generar clave temporal"}
-        </button>
+        </Boton>
       </form>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {usuarios.map((u) => (
-          <div key={u.id} className="rounded border border-beige bg-white p-3 text-sm text-coffee">
-            <p className="font-bold">
+          <div key={u.id} className="rounded-2xl border border-beige-dark bg-white p-4 text-sm text-coffee shadow-sm">
+            <p className="font-semibold text-forest">
               {u.name}
-              {u.id === yoId ? " (tu)" : ""}
+              {u.id === yoId ? " (tu cuenta)" : ""}
             </p>
-            <p>{u.email}</p>
-            <p className="text-xs">
-              {u.role === "admin" ? "Administrador" : "Personal"} | {u.active ? "Activo" : "DESACTIVADO"}
-              {u.must_change_password ? " | debe cambiar su clave" : ""} | creado {u.creado}
-            </p>
+            <p className="break-all">{u.email}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <Etiqueta>{u.role === "admin" ? "Administrador" : "Personal"}</Etiqueta>
+              {u.active ? (
+                <Etiqueta clase="bg-emerald-50 text-emerald-800" punto="bg-emerald-600">Activo</Etiqueta>
+              ) : (
+                <Etiqueta clase="bg-red-50 text-red-800" punto="bg-red-600">Desactivado</Etiqueta>
+              )}
+              {u.must_change_password ? (
+                <Etiqueta clase="bg-amber-50 text-amber-900" punto="bg-amber-500">Debe cambiar su clave</Etiqueta>
+              ) : null}
+            </div>
+            <p className="mt-2 text-sm text-coffee/70">Creado {u.creado}</p>
             {u.id !== yoId ? (
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" disabled={cargando} className={boton} onClick={() => cambiarActivo(u, !u.active)}>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Boton variante={u.active ? "peligroSuave" : "secundario"} disabled={cargando} onClick={() => cambiarActivo(u, !u.active)}>
                   {u.active ? "Desactivar" : "Activar"}
-                </button>
-                <button type="button" disabled={cargando} className={boton} onClick={() => nuevaClave(u)}>
+                </Boton>
+                <Boton variante="secundario" disabled={cargando} onClick={() => nuevaClave(u)}>
                   Clave temporal nueva
-                </button>
+                </Boton>
               </div>
             ) : null}
           </div>
