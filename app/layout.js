@@ -12,8 +12,16 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif" });
 
 export const metadata = {
-  title: "Elixir Natural",
-  description: "Kéfir, miel, propóleo, café y crema de miel. Productos naturales de Bolivia.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://elixirnatural.shop"),
+  title: "Elixir Natural | Pan, kéfir y propóleo en Bolivia",
+  description: "Pan, kéfir y propóleo naturales hechos con cuidado. Pide por la web o por WhatsApp.",
+  openGraph: {
+    type: "website",
+    locale: "es_BO",
+    siteName: "Elixir Natural",
+    title: "Elixir Natural | Pan, kéfir y propóleo en Bolivia",
+    description: "Pan, kéfir y propóleo naturales hechos con cuidado. Pide por la web o por WhatsApp.",
+  },
 };
 
 export default async function RootLayout({ children }) {
