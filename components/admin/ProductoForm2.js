@@ -61,7 +61,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
   );
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const setV = (n, k) => (e) => setVs(vs.map((v, i) => (i === n ? { ...v, [k]: e.target.value } : v)));
-  const setVa = (n, val) => setVs(vs.map((v, i) => (i === n ? { ...v, active: val } : v)));
+  
 
   const base = useRef(JSON.stringify({ f, vs }));
   const ult = useRef({ f, vs });
@@ -227,7 +227,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
               </details>
               <div className="flex items-center justify-between">
                 {v.id ? (
-                  <Interruptor on={v.active} onChange={(val) => setVa(n, val)} titulo="Disponible para la venta" ayuda="Apagado: no sale en la tienda ni en venta rápida" />
+                  <span />
                 ) : vs.length > 1 ? (
                   <button type="button" onClick={() => setVs(vs.filter((_, i) => i !== n))} className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-red-700"><Trash2 size={16} /> Quitar presentación</button>
                 ) : <span />}
