@@ -47,7 +47,7 @@ export default async function AdminPedido({ params }) {
 
       <div className="flex flex-wrap gap-2">
         <PedidoPago code={p.id} pago={p.pago} estado={p.estado} esAdmin={u.role === "admin"} />
-        <PedidoAcciones code={p.id} estado={p.estado} esAdmin={u.role === "admin"} />
+        <PedidoAcciones code={p.id} estado={p.estado} pago={p.pago} esAdmin={u.role === "admin"} />
         <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} />
       </div>
 

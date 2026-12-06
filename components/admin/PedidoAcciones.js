@@ -7,7 +7,7 @@ import { claseBoton } from "./ui";
 const SIG = { preparando: "Marcar entregado", enviado: "Marcar entregado" };
 const CANCELABLES = ["pendiente", "confirmado", "preparando"];
 
-export default function PedidoAcciones({ code, estado, esAdmin }) {
+export default function PedidoAcciones({ code, estado, pago, esAdmin }) {
   const [pend, start] = useTransition();
   const [error, setError] = useState("");
   const [abierto, setAbierto] = useState(false);
@@ -39,7 +39,8 @@ export default function PedidoAcciones({ code, estado, esAdmin }) {
             {SIG[estado]}
           </button>
         )}
-        {esAdmin && CANCELABLES.includes(estado) && (
+        {esAdmin && pago === "verificado" && CANCELABLES.includes(estado) && (<p className="w-full text-xs text-coffee/60">Para anular, primero reembolsa el pago.</p>)}
+        {esAdmin && pago !== "verificado" && CANCELABLES.includes(estado) && (
           <button onClick={() => setAbierto(!abierto)} disabled={pend} className={claseBoton("peligroSuave", "w-full sm:w-auto")}>
             Anular con motivo
           </button>
