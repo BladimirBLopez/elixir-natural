@@ -159,7 +159,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         <label className="block text-sm font-medium text-forest">Descripcion
           <textarea rows={3} className={campo} value={f.description} onChange={set("description")} />
         </label>
-        <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Necesita refrigeracion" ayuda="Muestra la etiqueta Refrigerado en la tienda" />
+        <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Se entrega refrigerado" ayuda="Muestra la etiqueta Refrigerado" />
         <Interruptor on={f.porPedido} onChange={(val) => setF({ ...f, porPedido: val })} titulo="Se hace por pedido" ayuda="Sin stock, el cliente lo encarga y elige la fecha de entrega" />
         {f.porPedido && (
           <label className="block text-sm font-medium text-forest">Tiempo de preparacion
@@ -176,14 +176,14 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         <FotoNueva url={fotoNueva} onUrl={setFotoNueva} />
       )}
 
-      <Tarjeta icon={Tag} titulo="Formatos y precios">
+      <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Tamaños y precios" : "Precio"}>
         {vs.map((v, n) => {
           const p = num(v.price);
           const c = num(v.cost || 0);
           const gana = p > 0 ? p - c : null;
           return (
             <div key={v.id || "n" + n} className={"space-y-2 rounded-xl border border-beige-dark p-3" + (v.active ? "" : " opacity-60")}>
-              <label className="block text-sm font-medium text-forest">Formato (ej: 500 g)
+              <label className="block text-sm font-medium text-forest">Tamaño o contenido (ej: 500 ml)
                 <input className={campo} value={v.label} onChange={setV(n, "label")} />
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -201,7 +201,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                 </p>
               )}
               <details className="text-sm">
-                <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">Mas opciones</summary>
+                <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">Avanzado (alerta de stock y código de barras)</summary>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <label className="block text-xs font-medium text-forest">Avisar cuando queden menos de
                     <input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" />
