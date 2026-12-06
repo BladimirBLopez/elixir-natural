@@ -18,6 +18,8 @@ const pasos = [
   { n: "3", t: "Coordinamos la entrega", d: "Escríbenos por WhatsApp para acordar los detalles." },
 ];
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function Home() {
   const [cats, featured, aj] = await Promise.all([getCategories(), getFeatured(), getAjustes()]);
   const fotos = featured.filter((p) => p.image).slice(0, 3);
