@@ -8,7 +8,14 @@ import { getProduct, getProducts } from "../../../lib/catalog";
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await getProduct(slug);
-  return { title: p ? `${p.name} | Elixir Natural` : "Producto | Elixir Natural", description: p?.description };
+  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://elixirnatural.shop";
+  const img = p && p.image ? (String(p.image).startsWith("http") ? p.image : base + p.image) : null;
+  return {
+    title: p ? `${p.name} | Elixir Natural` : "Producto | Elixir Natural",
+    description: p?.description,
+    alternates: p ? { canonical: "/producto/" + p.slug } : undefined,
+    openGraph: p ? { title: p.name, description: p.description || undefined, url: "/producto/" + p.slug, images: img ? [img] : undefined } : undefined,
+  };
 }
 
 export default async function Producto({ params }) {
@@ -16,12 +23,31 @@ export default async function Producto({ params }) {
   const p = await getProduct(slug);
   if (!p) notFound();
   const todos = await getProducts();
+  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://elixirnatural.shop";
+  const img = p.image ? (String(p.image).startsWith("http") ? p.image : base + p.image) : undefined;
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    description: p.description || undefined,
+    image: img ? [img] : undefined,
+    brand: { "@type": "Brand", name: "Elixir Natural" },
+    offers: p.variants.map((v) => ({
+      "@type": "Offer",
+      name: v.label,
+      price: Number(v.price),
+      priceCurrency: "BOB",
+      url: base + "/producto/" + p.slug,
+      availability: v.stock > 0 ? "https://schema.org/InStock" : v.porPedido ? "https://schema.org/BackOrder" : "https://schema.org/OutOfStock",
+    })),
+  };
   const relacionados = todos
     .filter((x) => x.slug !== p.slug)
     .sort((a, b) => (b.categorySlug === p.categorySlug ? 1 : 0) - (a.categorySlug === p.categorySlug ? 1 : 0))
     .slice(0, 4);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <section className="mx-auto max-w-5xl px-4 py-8">
         <nav className="flex flex-wrap items-center gap-1 text-sm text-coffee/70">
           <Link href="/tienda" className="inline-flex items-center gap-1 transition hover:text-honey-dark"><ArrowLeft size={16} /> Tienda</Link>
