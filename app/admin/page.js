@@ -18,7 +18,7 @@ export default async function AdminHome() {
   if (u.role === "admin") {
     try { fin = await cargarFinanzas(); } catch (e) { fin = null; }
   }
-  const sinStock = d.stock.filter((s) => s.stock === 0);
+  const sinStock = d.stock.filter((s) => s.stock === 0 && !s.porPedido);
   const bajos = d.stock.filter((s) => s.minimo > 0 && s.stock > 0 && s.stock <= s.minimo);
 
   const avisos = [];

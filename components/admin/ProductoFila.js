@@ -48,7 +48,9 @@ export default function ProductoFila({ p, primero, ultimo }) {
           <p className="truncate font-semibold text-forest">{p.name}</p>
           <p className="text-xs text-coffee/70">{p.categoria || "Sin categoria"}</p>
           <div className="mt-1.5">
-            {stock === 0 ? (
+            {stock === 0 && p.por_pedido ? (
+              <Etiqueta clase="bg-amber-100 text-amber-800" punto="bg-amber-500">Por encargo</Etiqueta>
+            ) : stock === 0 ? (
               <Etiqueta clase="bg-red-100 text-red-800" punto="bg-red-500">Agotado</Etiqueta>
             ) : (
               <Etiqueta clase="bg-green-100 text-green-800" punto="bg-green-500">Stock {stock}</Etiqueta>
