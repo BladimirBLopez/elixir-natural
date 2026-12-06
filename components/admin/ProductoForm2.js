@@ -148,6 +148,35 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
     });
   }
 
+  const unidadBloque = (v, n) => (
+              <div className="block text-sm font-medium text-forest">¿Cómo se vende?
+                <span className="mt-1 grid grid-cols-4 gap-2">
+                  {UNIDADES.map((o) => (
+                    <button key={o} type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: o } : x)))} className={chip(v.label === o)}>{o}</button>
+                  ))}
+                  
+                </span>
+                {UNIDADES.includes(v.label) && (
+                  <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: "" } : x)))} className="mt-1 min-h-[44px] text-sm font-medium text-forest underline">Otra unidad...</button>
+                )}
+                {!UNIDADES.includes(v.label) && (
+                  <>
+                    <input className={campo} list={"unidades-" + n} placeholder="Escribe o elige (ej: Docena, 1 litro)" value={v.label} onChange={setV(n, "label")} />
+                    <datalist id={"unidades-" + n}>{SUGERENCIAS.map((o) => <option key={o} value={o} />)}</datalist>
+                  </>
+                )}
+              </div>
+  );
+  const barrasBloque = (v, n) => (
+                  <label className="block text-xs font-medium text-forest">Código de barras (opcional)
+                    <input className={campo} value={v.barcode} onChange={setV(n, "barcode")} />
+                  <span className="mt-2 flex gap-2">
+                    <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, barcode: "EN" + String(Math.floor(Math.random() * 9000000000) + 1000000000) } : x)))} className="min-h-[44px] flex-1 rounded-xl border border-beige-dark bg-white px-3 text-sm font-medium text-coffee hover:bg-beige">Generar</button>
+                    <button type="button" onClick={() => setEscN(n)} className="min-h-[44px] flex-1 rounded-xl bg-forest px-3 text-sm font-medium text-white hover:opacity-90">Escanear</button>
+                  </span>
+                  </label>
+  );
+
   return (
     <div className="max-w-2xl space-y-4 pb-20">
       {fotoSlot ? fotoSlot : (
@@ -158,6 +187,8 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         <label className="block text-sm font-medium text-forest">Nombre
           <input className={campo} value={f.name} onChange={set("name")} />
         </label>
+        {vs.length === 1 && unidadBloque(vs[0], 0)}
+        {vs.length === 1 && barrasBloque(vs[0], 0)}
         <label className="block text-sm font-medium text-forest">Sección de la tienda
           <select className={campo} value={f.category} onChange={set("category")}>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -186,23 +217,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           const gana = p > 0 ? p - c : null;
           return (
             <div key={v.id || "n" + n} className={"space-y-2 rounded-xl border border-beige-dark p-3" + (v.active ? "" : " opacity-60")}>
-              <div className="block text-sm font-medium text-forest">¿Cómo se vende?
-                <span className="mt-1 grid grid-cols-4 gap-2">
-                  {UNIDADES.map((o) => (
-                    <button key={o} type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: o } : x)))} className={chip(v.label === o)}>{o}</button>
-                  ))}
-                  
-                </span>
-                {UNIDADES.includes(v.label) && (
-                  <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: "" } : x)))} className="mt-1 min-h-[44px] text-sm font-medium text-forest underline">Otra unidad...</button>
-                )}
-                {!UNIDADES.includes(v.label) && (
-                  <>
-                    <input className={campo} list={"unidades-" + n} placeholder="Escribe o elige (ej: Docena, 1 litro)" value={v.label} onChange={setV(n, "label")} />
-                    <datalist id={"unidades-" + n}>{SUGERENCIAS.map((o) => <option key={o} value={o} />)}</datalist>
-                  </>
-                )}
-              </div>
+              {vs.length > 1 && unidadBloque(v, n)}
               <div className="grid grid-cols-2 gap-2">
                 <label className="block text-xs font-medium text-forest">¿A cuánto lo vendes? (Bs)
                   <input className={campo} value={v.price} onChange={setV(n, "price")} inputMode="decimal" />
@@ -218,18 +233,12 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                 </p>
               )}
               <details className="text-sm">
-                <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">Más opciones: poco stock y código de barras</summary>
+                <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">{vs.length > 1 ? "Más opciones: poco stock y código de barras" : "Más opciones: poco stock"}</summary>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <label className="block text-xs font-medium text-forest">Avísame cuando queden menos de
                     <input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" />
                   </label>
-                  <label className="block text-xs font-medium text-forest">Código de barras (opcional)
-                    <input className={campo} value={v.barcode} onChange={setV(n, "barcode")} />
-                  <span className="mt-2 flex gap-2">
-                    <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, barcode: "EN" + String(Math.floor(Math.random() * 9000000000) + 1000000000) } : x)))} className="min-h-[44px] flex-1 rounded-xl border border-beige-dark bg-white px-3 text-sm font-medium text-coffee hover:bg-beige">Generar</button>
-                    <button type="button" onClick={() => setEscN(n)} className="min-h-[44px] flex-1 rounded-xl bg-forest px-3 text-sm font-medium text-white hover:opacity-90">Escanear</button>
-                  </span>
-                  </label>
+                  {vs.length > 1 && barrasBloque(v, n)}
                 </div>
               </details>
               <div className="flex items-center justify-between">
