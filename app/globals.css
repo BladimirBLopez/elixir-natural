@@ -2,6 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --c-forest: 31 61 43;
+  --c-forest-dark: 20 42 29;
+  --c-forest-light: 47 90 65;
+  --c-beige: 243 236 224;
+  --c-beige-dark: 230 220 201;
+  --c-cream: 251 248 242;
+  --c-coffee: 90 62 43;
+  --c-coffee-dark: 59 40 25;
+  --c-honey: 217 164 65;
+  --c-honey-dark: 184 134 43;
+  --c-honey-light: 240 210 140;
+}
+
+.tema-admin {
+  --c-forest: 4 120 87;
+  --c-forest-dark: 6 95 70;
+  --c-forest-light: 5 150 105;
+  --c-beige: 241 245 249;
+  --c-beige-dark: 226 232 240;
+  --c-cream: 248 250 252;
+  --c-coffee: 71 85 105;
+  --c-coffee-dark: 15 23 42;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.tema-admin .font-serif {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
 html { scroll-behavior: smooth; }
 body { background: #fbf8f2; color: #3b2819; }
 ::selection { background: #d9a441; color: #142a1d; }

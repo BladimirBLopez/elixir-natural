@@ -126,7 +126,7 @@ export default function AdminShell({ children, rol, nombre }) {
   return (
     <div className="min-h-screen bg-cream md:flex">
       <Toaster position="top-center" richColors />
-      <aside className="hidden overflow-y-auto bg-forest p-3 md:fixed md:inset-y-0 md:flex md:w-60 md:flex-col">
+      <aside className="hidden overflow-y-auto bg-slate-900 p-3 md:fixed md:inset-y-0 md:flex md:w-60 md:flex-col">
         <div className="flex border-b border-white/10">{cabecera}</div>
         <div className="mt-2">{menu(false)}</div>
         <div className="mt-auto border-t border-white/10 pt-3">
@@ -137,7 +137,7 @@ export default function AdminShell({ children, rol, nombre }) {
 
       <div className="min-w-0 flex-1 p-4 pb-24 md:ml-60 md:p-8 md:pb-8">{children}</div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex min-h-[56px] border-t border-white/10 bg-forest md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex min-h-[56px] border-t border-white/10 bg-slate-900 md:hidden">
         {INFERIOR.map((it) => {
           const on = isActive(path, it.href);
           return (
@@ -163,7 +163,7 @@ export default function AdminShell({ children, rol, nombre }) {
       {mas && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMas(false)} />
-          <div className="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-forest p-3 pb-6">
+          <div className="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-slate-900 p-3 pb-6">
             <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-white/20" />
             <div className="flex items-center justify-between border-b border-white/10">
               {cabecera}

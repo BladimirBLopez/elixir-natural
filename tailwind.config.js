@@ -1,14 +1,16 @@
 /** @type {import('tailwindcss').Config} */
+const c = (n) => "rgb(var(--c-" + n + ") / <alpha-value>)";
+
 module.exports = {
   content: ["./app/**/*.{js,jsx}", "./components/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
-        forest: { DEFAULT: "#1f3d2b", dark: "#142a1d", light: "#2f5a41" },
-        beige: { DEFAULT: "#f3ece0", dark: "#e6dcc9" },
-        cream: "#fbf8f2",
-        coffee: { DEFAULT: "#5a3e2b", dark: "#3b2819" },
-        honey: { DEFAULT: "#d9a441", dark: "#b8862b", light: "#f0d28c" },
+        forest: { DEFAULT: c("forest"), dark: c("forest-dark"), light: c("forest-light") },
+        beige: { DEFAULT: c("beige"), dark: c("beige-dark") },
+        cream: c("cream"),
+        coffee: { DEFAULT: c("coffee"), dark: c("coffee-dark") },
+        honey: { DEFAULT: c("honey"), dark: c("honey-dark"), light: c("honey-light") },
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
