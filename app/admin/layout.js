@@ -1,5 +1,6 @@
 import AdminShell from "../../components/admin/AdminShell";
 import { obtenerSesion } from "../../lib/auth";
+import { cargarAvisos } from "../../lib/services/avisos";
 
 export const metadata = {
   title: "Admin | Elixir Natural",
@@ -8,5 +9,9 @@ export const metadata = {
 
 export default async function AdminLayout({ children }) {
   const ses = await obtenerSesion();
-  return <div className="tema-admin"><AdminShell rol={ses ? ses.role : null} nombre={ses ? ses.name : ""}>{children}</AdminShell></div>;
+  let avisos = [];
+  if (ses) {
+    try { avisos = await cargarAvisos(); } catch (e) { avisos = []; }
+  }
+  return <div className="tema-admin"><AdminShell rol={ses ? ses.role : null} nombre={ses ? ses.name : ""} avisos={avisos}>{children}</AdminShell></div>;
 }

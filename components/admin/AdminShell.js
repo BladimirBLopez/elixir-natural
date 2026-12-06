@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Toaster } from "sonner";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { salirAccion } from "../../app/admin/cambiar-clave/actions";
+import Campana from "./Campana";
 import {
   LayoutDashboard, Package, Boxes, ClipboardList, Users, ShoppingCart,
-  Wallet, UserCog, KeyRound, LogOut, MoreHorizontal, X, ShoppingBag, Settings,
+  Wallet, UserCog, KeyRound, LogOut, MoreHorizontal, X, ShoppingBag, Settings, ExternalLink,
 } from "lucide-react";
 
 const GRUPOS = [
@@ -70,9 +71,18 @@ function Cabecera({ claro, inicial, nombre, rol }) {
   );
 }
 
-export default function AdminShell({ children, rol, nombre }) {
+export default function AdminShell({ children, rol, nombre, avisos = [] }) {
   const path = usePathname() || "";
   const [mas, setMas] = useState(false);
+  const router = useRouter();
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (document.hidden) return;
+      if (path.startsWith("/admin/login") || path.startsWith("/admin/cambiar-clave")) return;
+      router.refresh();
+    }, 60000);
+    return () => clearInterval(t);
+  }, [router, path]);
 
   if (path.startsWith("/admin/login") || path.startsWith("/admin/cambiar-clave")) {
     return <><Toaster position="top-center" richColors />{children}</>;
@@ -176,7 +186,19 @@ export default function AdminShell({ children, rol, nombre }) {
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1 p-4 pb-24 md:ml-60 md:p-8 md:pb-8">{children}</div>
+      <div className="min-w-0 flex-1 md:ml-60">
+        <header className="sticky top-0 z-30 flex min-h-[56px] items-center gap-3 bg-slate-900 px-3 md:hidden" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-honey text-sm font-bold text-white">{inicial}</div>
+          <div className="min-w-0 flex-1">
+            <p className="font-serif text-base leading-tight text-cream">Elixir Admin</p>
+            <p className="truncate text-xs text-cream/70">{nombre || "Usuario"} · {rol === "admin" ? "Administrador" : "Personal"}</p>
+          </div>
+          <Campana avisos={avisos} oscuro />
+          <Link href="/" aria-label="Ver tienda" className="flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey"><ExternalLink size={22} /></Link>
+        </header>
+        <div className="hidden justify-end px-8 pt-4 md:flex"><Campana avisos={avisos} /></div>
+        <div className="p-4 pb-24 md:p-8 md:pb-8 md:pt-2">{children}</div>
+      </div>
 
       <nav
         className="fixed inset-x-0 bottom-0 z-40 flex min-h-[56px] border-t border-beige-dark bg-white md:hidden"
