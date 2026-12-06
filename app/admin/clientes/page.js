@@ -1,5 +1,6 @@
+import { Users, AlertTriangle, MessageCircle, Phone } from "lucide-react";
 import { listarClientes } from "../../../lib/services/clientes";
-import { PageHeader, Card, EmptyState } from "../../../components/admin/ui";
+import { PageHeader, Card, EmptyState, claseBoton } from "../../../components/admin/ui";
 
 export const metadata = { title: "Clientes | Admin" };
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function AdminClientes() {
     return (
       <div className="space-y-4">
         <PageHeader title="Clientes" />
-        <EmptyState title="No se pudo cargar" text="CLI-500: avisa al administrador." />
+        <EmptyState icono={AlertTriangle} title="No se pudo cargar" text="CLI-500: avisa al administrador." />
       </div>
     );
   }
@@ -30,32 +31,42 @@ export default async function AdminClientes() {
     <div className="space-y-4">
       <PageHeader title="Clientes" subtitle="Salen solos de los pedidos. Nada que cargar a mano." />
       {clientes.length === 0 ? (
-        <EmptyState title="Todavia no hay clientes" text="Aparecen cuando entra el primer pedido de la tienda." />
+        <EmptyState icono={Users} title="Todavia no hay clientes" text="Aparecen cuando entra el primer pedido de la tienda." />
       ) : (
         <ul className="space-y-3">
           {clientes.map((c) => {
             const wa = whatsapp(c.telefono);
+            const inicial = String(c.nombre || "?").trim().charAt(0).toUpperCase() || "?";
             return (
               <li key={c.clave}>
                 <Card>
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-forest">{c.nombre}</p>
-                      <p className="text-xs text-coffee">{c.telefono}</p>
-                      <p className="text-xs text-coffee">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-beige text-base font-bold text-forest">
+                      {inicial}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-forest">{c.nombre}</p>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-coffee/70">
+                        <Phone size={12} className="shrink-0" />
+                        {c.telefono}
+                      </p>
+                      <p className="mt-0.5 text-xs text-coffee/70">
                         {c.pedidos} {c.pedidos === 1 ? "pedido" : "pedidos"} · ultimo: {c.ultimo}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <p className="font-semibold text-forest">{bs(c.cobrado)}</p>
-                      <p className="text-[10px] text-coffee">cobrado</p>
+                    <div className="shrink-0 text-right">
+                      <p className="text-lg font-bold text-forest">{bs(c.cobrado)}</p>
+                      <p className="text-xs text-coffee/60">cobrado</p>
                     </div>
                   </div>
-                  <div className="mt-2">
+                  <div className="mt-3 border-t border-beige-dark pt-3">
                     {wa ? (
-                      <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-block rounded-lg border border-beige-dark px-3 py-2 text-xs font-semibold text-forest">WhatsApp</a>
+                      <a href={wa} target="_blank" rel="noopener noreferrer" className={claseBoton("secundario", "w-full sm:w-auto")}>
+                        <MessageCircle size={18} />
+                        WhatsApp
+                      </a>
                     ) : (
-                      <span className="text-xs text-coffee">Telefono no valido</span>
+                      <span className="text-xs text-coffee/70">Telefono no valido</span>
                     )}
                   </div>
                 </Card>
