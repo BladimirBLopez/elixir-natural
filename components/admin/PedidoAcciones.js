@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { cambiarEstadoAccion, cancelarPedidoAccion } from "../../app/admin/pedidos/actions";
+import { claseBoton } from "./ui";
 
 const SIG = { preparando: "Marcar entregado", enviado: "Marcar entregado" };
 const CANCELABLES = ["pendiente", "confirmado", "preparando"];
@@ -11,7 +12,7 @@ export default function PedidoAcciones({ code, estado, esAdmin }) {
   const [error, setError] = useState("");
   const [abierto, setAbierto] = useState(false);
   const [motivo, setMotivo] = useState("");
-  const btn = "rounded-lg bg-forest px-3 py-2 text-sm text-cream disabled:opacity-50";
+  const campo = "min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm";
 
   function avanzar() {
     setError("");
@@ -33,18 +34,26 @@ export default function PedidoAcciones({ code, estado, esAdmin }) {
   return (
     <div className="w-full space-y-2">
       <div className="flex flex-wrap gap-2">
-        {SIG[estado] && <button onClick={avanzar} disabled={pend} className={btn}>{SIG[estado]}</button>}
+        {SIG[estado] && (
+          <button onClick={avanzar} disabled={pend} className={claseBoton("principal", "w-full sm:w-auto")}>
+            {SIG[estado]}
+          </button>
+        )}
         {esAdmin && CANCELABLES.includes(estado) && (
-          <button onClick={() => setAbierto(!abierto)} disabled={pend} className="rounded-lg bg-red-700 px-3 py-2 text-sm text-cream disabled:opacity-50">Anular con motivo</button>
+          <button onClick={() => setAbierto(!abierto)} disabled={pend} className={claseBoton("peligroSuave", "w-full sm:w-auto")}>
+            Anular con motivo
+          </button>
         )}
       </div>
       {abierto && (
-        <div className="space-y-2 rounded-xl bg-white p-3 shadow-sm">
-          <input value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Motivo de la anulacion" className="w-full rounded-lg border border-beige-dark px-3 py-2 text-sm" />
-          <button onClick={anular} disabled={pend} className="rounded-lg bg-red-700 px-3 py-2 text-sm text-cream disabled:opacity-50">Confirmar anulacion (devuelve el stock)</button>
+        <div className="space-y-2 rounded-xl border border-beige-dark bg-white p-3 shadow-sm">
+          <input value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Motivo de la anulacion" className={campo} />
+          <button onClick={anular} disabled={pend} className={claseBoton("peligro", "w-full")}>
+            Confirmar anulacion (devuelve el stock)
+          </button>
         </div>
       )}
-      {error && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     </div>
   );
 }

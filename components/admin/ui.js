@@ -62,14 +62,20 @@ const VARIANTES = {
   principal: "bg-forest text-white hover:opacity-90",
   secundario: "border border-beige-dark bg-white text-forest hover:bg-beige",
   peligro: "bg-red-600 text-white hover:opacity-90",
+  peligroSuave: "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100",
 };
 
-export function Boton({ children, variante = "principal", href, className = "", type = "button", ...resto }) {
-  const clase =
+export function claseBoton(variante = "principal", extra = "") {
+  return (
     "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:opacity-50 " +
     (VARIANTES[variante] || VARIANTES.principal) +
     " " +
-    className;
+    extra
+  );
+}
+
+export function Boton({ children, variante = "principal", href, className = "", type = "button", ...resto }) {
+  const clase = claseBoton(variante, className);
   if (href) {
     return (
       <Link href={href} className={clase} {...resto}>

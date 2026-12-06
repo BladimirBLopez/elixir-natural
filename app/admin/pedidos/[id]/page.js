@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft, Phone, Calendar, MapPin } from "lucide-react";
 import { usuarioActual } from "../../../../lib/guard";
 import { obtenerPedido } from "../../../../lib/services/pedidos-admin";
 import { fmt } from "../../../../lib/catalog";
 import { EstadoBadge, PagoBadge, totalPedido } from "../../../../components/admin/pedido-ui";
+import { Card } from "../../../../components/admin/ui";
 import PedidoAcciones from "../../../../components/admin/PedidoAcciones";
 import PedidoPago from "../../../../components/admin/PedidoPago";
 import PedidoWhatsApp from "../../../../components/admin/PedidoWhatsApp";
@@ -16,50 +18,65 @@ export default async function AdminPedido({ params }) {
   const p = await obtenerPedido(id);
   if (!p) notFound();
 
-  const btn = "rounded-lg bg-forest/40 px-3 py-2 text-sm text-cream";
+  const fila = "flex items-center gap-2";
 
   return (
     <div className="space-y-4">
-      <Link href="/admin/pedidos" className="text-sm text-coffee">&larr; Pedidos</Link>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-serif text-2xl text-forest">{p.id}</h1>
-          <p className="text-sm text-coffee">{p.cliente} · {p.telefono} · {p.fecha}</p>
-          <p className="text-sm text-coffee">{p.entrega}</p>
-        </div>
-        <div className="flex flex-col items-end gap-2">
-          <EstadoBadge estado={p.estado} />
-          <PagoBadge pago={p.pago} />
-        </div>
-      </div>
+      <Link href="/admin/pedidos" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-coffee">
+        <ArrowLeft size={18} />
+        Pedidos
+      </Link>
 
-      <section className="rounded-xl bg-white p-4 shadow-sm">
-        <h2 className="mb-2 text-sm font-semibold text-forest">Productos</h2>
-        <ul className="space-y-2 text-sm text-coffee">
-          {p.items.map((i, n) => (
-            <li key={n} className="flex justify-between gap-2">
-              <span>{i.cantidad} x {i.producto} · {i.presentacion}</span>
-              <span className="font-semibold">{fmt(i.cantidad * i.precio)}</span>
-            </li>
-          ))}
+      <Card>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-serif text-3xl font-bold text-forest">{p.id}</h1>
+            <p className="mt-1 truncate text-base font-semibold text-coffee">{p.cliente}</p>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            <EstadoBadge estado={p.estado} />
+            <PagoBadge pago={p.pago} />
+          </div>
+        </div>
+        <ul className="mt-3 space-y-1.5 border-t border-beige-dark pt-3 text-sm text-coffee/80">
+          {p.telefono && <li className={fila}><Phone size={16} className="shrink-0 text-coffee/50" />{p.telefono}</li>}
+          <li className={fila}><Calendar size={16} className="shrink-0 text-coffee/50" />{p.fecha}</li>
+          {p.entrega && <li className={fila}><MapPin size={16} className="shrink-0 text-coffee/50" />{p.entrega}</li>}
         </ul>
-        <p className="mt-3 flex justify-between border-t border-beige-dark pt-2 text-sm font-semibold text-forest">
-          <span>Total</span><span>{fmt(totalPedido(p))}</span>
-        </p>
-      </section>
-
-      <section className="rounded-xl bg-white p-4 text-sm text-coffee shadow-sm">
-        <h2 className="mb-2 text-sm font-semibold text-forest">Pago y entrega</h2>
-        <p>El pago se confirma solo despues de verificarlo a mano (transferencia o efectivo). FALTA confirmar los metodos de pago.</p>
-        <p className="mt-2">FALTA confirmar la politica de entrega (supuesto: local, mismo dia, para el kefir).</p>
-        {p.nota && <p className="mt-2 font-semibold">{p.nota}</p>}
-      </section>
+      </Card>
 
       <div className="flex flex-wrap gap-2">
         <PedidoPago code={p.id} pago={p.pago} estado={p.estado} esAdmin={u.role === "admin"} />
         <PedidoAcciones code={p.id} estado={p.estado} esAdmin={u.role === "admin"} />
         <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} />
       </div>
+
+      <Card>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-coffee/70">Productos</h2>
+        <ul className="divide-y divide-beige-dark text-sm text-coffee">
+          {p.items.map((i, n) => (
+            <li key={n} className="flex items-center gap-3 py-2.5">
+              <span className="flex h-8 min-w-[2rem] shrink-0 items-center justify-center rounded-lg bg-beige px-1.5 text-xs font-bold text-forest">{i.cantidad}x</span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-forest">{i.producto}</span>
+                <span className="block text-xs text-coffee/60">{i.presentacion}</span>
+              </span>
+              <span className="shrink-0 font-semibold">{fmt(i.cantidad * i.precio)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 flex items-center justify-between border-t border-beige-dark pt-3">
+          <span className="text-sm font-semibold text-coffee">Total</span>
+          <span className="text-2xl font-bold text-forest">{fmt(totalPedido(p))}</span>
+        </p>
+      </Card>
+
+      {p.nota && (
+        <Card>
+          <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-coffee/70">Nota del pedido</h2>
+          <p className="text-sm text-coffee">{p.nota}</p>
+        </Card>
+      )}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { claseBoton } from "./ui";
+
 function numeroWa(tel) {
   const d = String(tel || "").replace(/\D/g, "");
   if (d.length === 8 && /^[67]/.test(d)) return "591" + d;
@@ -27,7 +29,7 @@ export default function PedidoWhatsApp({ code, cliente, telefono, estado, pago }
   }
   const href = "https://wa.me/" + num + "?text=" + encodeURIComponent(texto);
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-forest px-3 py-2 text-sm text-cream">
+    <a href={href} target="_blank" rel="noopener noreferrer" className={claseBoton("secundario", "w-full sm:w-auto")}>
       {titulo}
     </a>
   );
