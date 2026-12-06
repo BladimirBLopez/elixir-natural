@@ -20,6 +20,8 @@ const esquema = z.object({
   sortOrder: z.number().int().min(0).max(100000),
   featured: z.boolean(),
   coldChain: z.boolean(),
+  porPedido: z.boolean().optional(),
+  leadHours: z.number().int().min(1).max(720).optional(),
   variants: z.array(variante).min(1).max(20),
 });
 
@@ -38,7 +40,7 @@ export async function guardarProductoAccion(datos) {
     const ids = new Set(propias.map((x) => x.id));
     if (d.variants.some((v) => !ids.has(v.id))) return { error: "Una presentacion no pertenece a este producto" };
     const lista = JSON.stringify(d.variants.map((v) => ({ id: v.id, label: v.label, price: v.price, cost: v.cost, min_stock: v.minStock, active: v.active })));
-    await sql`with p as (update products set name = ${d.name}, description = ${d.description || null}, status = ${d.status}, sort_order = ${d.sortOrder}, featured = ${d.featured}, requires_cold_chain = ${d.coldChain} where id = ${d.id} returning id) update variants v set label = x.label, price = x.price, cost = x.cost, min_stock = x.min_stock, active = x.active from jsonb_to_recordset(${lista}::jsonb) as x(id int, label text, price numeric, cost numeric, min_stock int, active boolean) where v.id = x.id and v.product_id = (select id from p)`;
+    await sql`with p as (update products set name = ${d.name}, description = ${d.description || null}, status = ${d.status}, sort_order = ${d.sortOrder}, featured = ${d.featured}, requires_cold_chain = ${d.coldChain}, por_pedido = coalesce(${d.porPedido ?? null}::boolean, por_pedido), lead_hours = coalesce(${d.leadHours ?? null}::int, lead_hours) where id = ${d.id} returning id) update variants v set label = x.label, price = x.price, cost = x.cost, min_stock = x.min_stock, active = x.active from jsonb_to_recordset(${lista}::jsonb) as x(id int, label text, price numeric, cost numeric, min_stock int, active boolean) where v.id = x.id and v.product_id = (select id from p)`;
     await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'editar_producto', 'products', ${String(d.id)}, ${JSON.stringify({ nombre: d.name, estado: d.status, presentaciones: d.variants.length })}::jsonb)`;
   } catch (e) {
     return { error: "PRO-500: no se pudo guardar el producto. Avisa al administrador." };
