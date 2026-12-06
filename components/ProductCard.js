@@ -5,7 +5,9 @@ import AddToCartButton from "./AddToCartButton";
 
 export default function ProductCard({ p }) {
   const multi = p.variants.length > 1;
-  const agotado = p.variants.every((v) => !(v.stock > 0));
+  const sinStock = p.variants.every((v) => !(v.stock > 0));
+  const encargo = !!p.porPedido && sinStock;
+  const agotado = sinStock && !p.porPedido;
   const v0 = p.variants[0];
   const href = `/producto/${p.slug}`;
   return (
@@ -28,6 +30,8 @@ export default function ProductCard({ p }) {
         </div>
         {agotado ? (
           <span className="absolute bottom-2 left-2 rounded-full bg-coffee px-3 py-1 text-xs font-semibold text-beige">Agotado</span>
+        ) : encargo ? (
+          <span className="absolute bottom-2 left-2 rounded-full bg-honey px-3 py-1 text-xs font-semibold text-forest-dark">Por encargo</span>
         ) : null}
       </Link>
       <div className="flex flex-1 flex-col p-4">
@@ -41,6 +45,8 @@ export default function ProductCard({ p }) {
         <div className="mt-auto pt-3">
           {agotado ? (
             <span className="block rounded-full bg-beige py-2.5 text-center text-sm font-semibold text-coffee/60">No disponible</span>
+          ) : encargo ? (
+            <Link href={href} className="btn-outline w-full px-4 py-2.5">Encargar</Link>
           ) : multi ? (
             <Link href={href} className="btn-outline w-full px-4 py-2.5">Ver opciones</Link>
           ) : (

@@ -7,15 +7,16 @@ const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 
 export default function ProductBuy({ name, variants }) {
-  const primero = Math.max(0, variants.findIndex((x) => x.stock > 0));
+  const primero = Math.max(0, variants.findIndex((x) => x.stock > 0 || x.porPedido));
   const [i, setI] = useState(primero);
   const [qty, setQty] = useState(1);
   const { add } = useCart();
   const v = variants[i];
   const stock = v.stock || 0;
-  const max = Math.min(20, stock);
-  const todoAgotado = variants.every((x) => !(x.stock > 0));
-  const agotado = stock <= 0;
+  const encargo = !!v.porPedido && stock <= 0;
+  const max = encargo ? 20 : Math.min(20, stock);
+  const todoAgotado = variants.every((x) => !(x.stock > 0) && !x.porPedido);
+  const agotado = stock <= 0 && !encargo;
   const total = v.price * qty;
   const msg = todoAgotado
     ? `Hola Elixir Natural, quisiera saber cuándo habrá disponible: ${name}`
@@ -32,7 +33,7 @@ export default function ProductBuy({ name, variants }) {
           <p className="text-sm font-semibold text-forest">Presentación</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {variants.map((x, k) => {
-              const sin = !(x.stock > 0);
+              const sin = !(x.stock > 0) && !x.porPedido;
               return (
                 <button
                   key={x.id}
@@ -53,6 +54,8 @@ export default function ProductBuy({ name, variants }) {
       <p className="mt-5 font-serif text-3xl font-bold text-forest">{money(total)}</p>
       {agotado ? (
         <p className="mt-1 text-sm font-semibold text-coffee/70">Agotado por ahora</p>
+      ) : encargo ? (
+        <p className="mt-1 text-sm font-semibold text-honey-dark">Por encargo · tiempo de preparación: hasta {v.leadHours} horas</p>
       ) : stock <= 5 ? (
         <p className="mt-1 text-sm font-semibold text-honey-dark">Quedan pocas unidades ({stock})</p>
       ) : (
@@ -70,7 +73,7 @@ export default function ProductBuy({ name, variants }) {
           onClick={() => add({ id: v.id, name, label: v.label, price: v.price }, qty)}
           className="btn-primary flex-1 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <ShoppingBag size={20} /> {agotado ? "No disponible" : "Agregar al carrito"}
+          <ShoppingBag size={20} /> {agotado ? "No disponible" : encargo ? "Encargar" : "Agregar al carrito"}
         </button>
       </div>
       <a href={href} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-coffee/80 transition hover:text-honey-dark">
