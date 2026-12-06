@@ -12,7 +12,8 @@ const campo = "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-w
 const num = (x) => Number(String(x).replace(",", "."));
 const vacio = () => ({ id: null, label: "", price: "", cost: "", minStock: "", barcode: "", active: true });
 const esInterno = (s) => /^(P\d+-\d+|V\d+)$/.test(s || "");
-const UNIDADES = ["Unidad", "Docena", "Media docena", "Paquete", "Bolsa", "Frasco", "Caja", "250 ml", "500 ml", "1 litro", "250 g", "500 g", "1 kilo"];
+const UNIDADES = ["Unidad", "Paquete", "Frasco"];
+const SUGERENCIAS = ["Docena", "Media docena", "Bolsa", "Caja", "250 ml", "500 ml", "1 litro", "250 g", "500 g", "1 kilo"];
 const chip = (on) => "min-h-[44px] rounded-xl border px-2 text-sm font-medium transition " + (on ? "border-forest bg-forest text-white" : "border-beige-dark bg-white text-coffee hover:border-forest");
 
 function Tarjeta({ icon: Icon, titulo, children }) {
@@ -186,14 +187,17 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           return (
             <div key={v.id || "n" + n} className={"space-y-2 rounded-xl border border-beige-dark p-3" + (v.active ? "" : " opacity-60")}>
               <div className="block text-sm font-medium text-forest">¿Cómo se vende?
-                <span className="mt-1 grid grid-cols-3 gap-2">
+                <span className="mt-1 grid grid-cols-4 gap-2">
                   {UNIDADES.map((o) => (
                     <button key={o} type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: o } : x)))} className={chip(v.label === o)}>{o}</button>
                   ))}
                   <button type="button" onClick={() => { if (UNIDADES.includes(v.label)) setVs(vs.map((x, i) => (i === n ? { ...x, label: "" } : x))); }} className={chip(!UNIDADES.includes(v.label))}>Otra</button>
                 </span>
                 {!UNIDADES.includes(v.label) && (
-                  <input className={campo} placeholder="Escribe cómo se vende (ej: caja de 6)" value={v.label} onChange={setV(n, "label")} />
+                  <>
+                    <input className={campo} list={"unidades-" + n} placeholder="Escribe o elige (ej: Docena, 1 litro)" value={v.label} onChange={setV(n, "label")} />
+                    <datalist id={"unidades-" + n}>{SUGERENCIAS.map((o) => <option key={o} value={o} />)}</datalist>
+                  </>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-2">
