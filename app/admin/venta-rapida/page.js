@@ -11,7 +11,7 @@ export default async function PaginaVentaRapida() {
   const productos = await listarParaVenta();
   return (
     <div className="space-y-4">
-      <PageHeader title="Venta rapida" subtitle="Venta en mostrador. Baja el stock del lote que vence primero." />
+      <PageHeader title="Venta rapida" subtitle="Venta en mostrador. El stock baja solo." />
       <VentaRapida productos={productos} />
     </div>
   );
