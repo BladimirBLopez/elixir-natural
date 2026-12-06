@@ -49,14 +49,15 @@ export default async function Tienda({ searchParams }) {
 
   return (
     <>
-      <section className="bg-beige">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-honey-dark">Elixir Natural</p>
-          <h1 className="mt-1 font-serif text-3xl font-bold text-forest md:text-4xl">Tienda</h1>
-          <p className="mt-2 text-sm text-coffee/80">Productos naturales, hechos con cuidado.</p>
+      <section className="bg-gradient-to-br from-forest-dark via-forest to-forest-light text-beige">
+        <div className="mx-auto max-w-6xl px-4 pb-16 pt-10">
+          <p className="text-xs font-semibold uppercase tracking-widest text-honey">Elixir Natural</p>
+          <h1 className="mt-1 font-serif text-3xl font-bold text-white md:text-4xl">Tienda</h1>
+          <p className="mt-2 text-sm text-beige-dark">Pan, kéfir y propóleo, hechos con cuidado.</p>
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-4 py-8">
+      <section className="mx-auto max-w-6xl px-4 pb-8">
+        <div className="-mt-8 rounded-2xl border border-beige-dark bg-white p-4 shadow-lg">
         <form action="/tienda" method="get" className="flex flex-col gap-3 sm:flex-row">
           {cat ? <input type="hidden" name="categoria" value={cat} /> : null}
           <div className="relative flex-1">
@@ -80,7 +81,7 @@ export default async function Tienda({ searchParams }) {
           <button type="submit" className="btn-primary">Buscar</button>
         </form>
 
-        <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-2">
+        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1">
           <Link href={href("")} className={pill + (!cat ? on : off)}>Todos</Link>
           {cats.map((c) => (
             <Link key={c.id} href={href(c.slug)} className={pill + (cat === c.slug ? on : off)}>
@@ -89,7 +90,9 @@ export default async function Tienda({ searchParams }) {
           ))}
         </div>
 
-        <p className="mt-3 text-sm text-coffee/70">
+        </div>
+
+        <p className="mt-5 text-sm font-medium text-coffee">
           {products.length} {products.length === 1 ? "producto" : "productos"}
           {q ? <> para “{q}”</> : null}
         </p>
