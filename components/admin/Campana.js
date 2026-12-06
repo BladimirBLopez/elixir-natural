@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, AlertTriangle, CheckCircle2, ChevronRight, X } from "lucide-react";
@@ -32,14 +33,13 @@ export default function Campana({ avisos = [], oscuro = false }) {
         )}
       </button>
 
-      {abierto && (
+      {abierto && createPortal(
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Avisos">
           <div className="absolute inset-0 bg-black/40" onClick={() => setAbierto(false)} />
           <div
-            className="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white p-4 shadow-xl md:inset-x-auto md:bottom-auto md:right-6 md:top-16 md:w-96 md:rounded-2xl md:border md:border-beige-dark"
-            style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}
+            className="absolute inset-x-0 top-0 max-h-[75vh] overflow-y-auto rounded-b-3xl bg-white p-4 shadow-xl md:inset-x-auto md:right-6 md:top-16 md:w-96 md:rounded-2xl md:border md:border-beige-dark"
+            style={{ paddingTop: "calc(1rem + env(safe-area-inset-top, 0px))" }}
           >
-            <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-beige-dark md:hidden" />
             <div className="mb-2 flex items-center justify-between">
               <p className="font-serif text-lg font-bold text-forest">Avisos</p>
               <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full text-coffee hover:bg-beige"><X size={22} /></button>
@@ -65,7 +65,8 @@ export default function Campana({ avisos = [], oscuro = false }) {
               </ul>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
