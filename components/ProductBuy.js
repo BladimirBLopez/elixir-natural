@@ -27,7 +27,7 @@ export default function ProductBuy({ name, variants }) {
     setQty(1);
   }
   return (
-    <div className="mt-6 rounded-2xl border border-beige-dark bg-white p-5">
+    <div className="mt-6 rounded-2xl border border-beige-dark bg-white p-5 shadow-lg">
       {variants.length > 1 ? (
         <div>
           <p className="text-sm font-semibold text-forest">Presentación</p>
@@ -51,7 +51,7 @@ export default function ProductBuy({ name, variants }) {
       ) : (
         <p className="text-sm text-coffee/70">Presentación: <span className="font-semibold text-coffee">{v.label}</span></p>
       )}
-      <p className="mt-5 font-serif text-3xl font-bold text-forest">{money(total)}</p>
+      <p className="mt-5 font-serif text-4xl font-bold text-forest">{money(total)}</p>
       {agotado ? (
         <p className="mt-1 text-sm font-semibold text-coffee/70">Agotado por ahora</p>
       ) : encargo ? (
@@ -71,7 +71,7 @@ export default function ProductBuy({ name, variants }) {
           type="button"
           disabled={agotado}
           onClick={() => add({ id: v.id, name, label: v.label, price: v.price }, qty)}
-          className="btn-primary flex-1 disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-primary flex-1 py-4 text-base disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ShoppingBag size={20} /> {agotado ? "No disponible" : encargo ? "Encargar" : "Agregar al carrito"}
         </button>

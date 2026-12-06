@@ -23,11 +23,13 @@ export default async function Producto({ params }) {
   return (
     <>
       <section className="mx-auto max-w-5xl px-4 py-8">
-        <Link href="/tienda" className="inline-flex items-center gap-1 text-sm text-coffee/70 transition hover:text-honey-dark">
-          <ArrowLeft size={16} /> Volver a la tienda
-        </Link>
+        <nav className="flex flex-wrap items-center gap-1 text-sm text-coffee/70">
+          <Link href="/tienda" className="inline-flex items-center gap-1 transition hover:text-honey-dark"><ArrowLeft size={16} /> Tienda</Link>
+          <span>›</span>
+          <span className="font-medium text-forest">{p.name}</span>
+        </nav>
         <div className="mt-4 grid gap-8 md:grid-cols-2">
-          <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-beige-dark bg-beige">
+          <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-beige-dark bg-beige shadow-lg">
             {p.image ? (
               <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
             ) : (
@@ -43,15 +45,15 @@ export default async function Producto({ params }) {
             </div>
           </div>
           <div>
-            <h1 className="font-serif text-3xl font-bold text-forest md:text-4xl">{p.name}</h1>
+            <h1 className="font-serif text-3xl font-bold leading-tight text-forest md:text-4xl">{p.name}</h1>
             {p.description ? <p className="mt-3 text-coffee/80">{p.description}</p> : null}
             <ProductBuy name={p.name} variants={p.variants} />
-            <ul className="mt-5 space-y-3 text-sm text-coffee/80">
-              <li className="flex items-start gap-3"><Leaf size={18} className="mt-0.5 shrink-0 text-forest" /> Producto natural, hecho con cuidado.</li>
+            <ul className="mt-5 grid gap-3 text-sm text-coffee/80">
+              <li className="flex items-start gap-3 rounded-xl bg-beige p-3"><Leaf size={18} className="mt-0.5 shrink-0 text-forest" /> Producto natural, hecho con cuidado.</li>
               {p.coldChain ? (
-                <li className="flex items-start gap-3"><Snowflake size={18} className="mt-0.5 shrink-0 text-forest" /> Producto refrigerado: se entrega en frío y se coordina por WhatsApp.</li>
+                <li className="flex items-start gap-3 rounded-xl bg-beige p-3"><Snowflake size={18} className="mt-0.5 shrink-0 text-forest" /> Producto refrigerado: se entrega en frío y se coordina por WhatsApp.</li>
               ) : null}
-              <li className="flex items-start gap-3"><MessageCircle size={18} className="mt-0.5 shrink-0 text-forest" /> La entrega y el pago se coordinan por WhatsApp.</li>
+              <li className="flex items-start gap-3 rounded-xl bg-beige p-3"><MessageCircle size={18} className="mt-0.5 shrink-0 text-forest" /> La entrega y el pago se coordinan por WhatsApp.</li>
             </ul>
           </div>
         </div>
