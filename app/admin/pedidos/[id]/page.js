@@ -11,6 +11,7 @@ import PedidoPago from "../../../../components/admin/PedidoPago";
 import PedidoWhatsApp from "../../../../components/admin/PedidoWhatsApp";
 import BotonImprimir from "../../../../components/admin/BotonImprimir";
 import { pasoPedido, metodoDe } from "../../../../lib/pedido-flujo.mjs";
+import { getAjustes } from "../../../../lib/settings";
 
 export const metadata = { title: "Pedido | Admin" };
 
@@ -18,6 +19,8 @@ export default async function AdminPedido({ params }) {
   const { id } = await params;
   const u = await usuarioActual();
   const p = await obtenerPedido(id);
+  let logo = "";
+  try { const aj = await getAjustes(); logo = aj.logo_url || ""; } catch {}
   if (!p) notFound();
 
   const fila = "flex items-center gap-2";
@@ -28,7 +31,7 @@ export default async function AdminPedido({ params }) {
   return (
     <div className="area-imprimir space-y-4">
       <div className="solo-imprimir border-b-2 border-forest pb-3">
-        <p className="font-serif text-2xl font-bold">Elixir Natural</p>
+        {logo ? <img src={logo} alt="Elixir Natural" className="h-14 w-auto" /> : <p className="font-serif text-2xl font-bold">Elixir Natural</p>}
         <p className="text-xs">elixirnatural.shop · Ticket de pedido</p>
       </div>
       <Link href="/admin/pedidos" className="no-imprimir inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-coffee">
