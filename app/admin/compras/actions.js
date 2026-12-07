@@ -4,10 +4,16 @@ import { z } from "zod";
 import { getSql } from "../../../lib/db";
 import { exigirAdmin } from "../../../lib/guard";
 
+function codigoAuto() {
+  const hoy = new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, "");
+  const azar = Math.random().toString(36).slice(2, 5).toUpperCase();
+  return "T" + hoy + azar;
+}
+
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const item = z.object({
   variantId: z.number().int().positive(),
-  codigo: z.string().trim().min(2).max(40),
+  codigo: z.string().trim().max(40).refine((c) => c.length === 0 || c.length >= 2),
   cantidad: z.number().int().min(1).max(100000),
   costo: z.number().min(0).max(1000000),
   vence: fecha.optional().or(z.literal("")),
@@ -48,7 +54,7 @@ export async function registrarCompraAccion(datos) {
       proveedor = s[0].id;
       await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'crear_proveedor', 'suppliers', ${String(proveedor)}, ${JSON.stringify({ nombre: d.proveedorNuevo })}::jsonb)`;
     }
-    const items = d.items.map((i) => ({ variant_id: i.variantId, codigo: i.codigo, qty: i.cantidad, costo: i.costo, vence: i.vence || "" }));
+    const items = d.items.map((i) => ({ variant_id: i.variantId, codigo: i.codigo || codigoAuto(), qty: i.cantidad, costo: i.costo, vence: i.vence || "" }));
     await sql`select registrar_compra(${proveedor}::int, ${d.notas || null}::text, ${yo.id}::int, ${JSON.stringify(items)}::jsonb) as r`;
   } catch (e) {
     return { error: traducir(e, "COM-500: no se pudo registrar la compra. Avisa al administrador.") };

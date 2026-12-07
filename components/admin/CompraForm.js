@@ -77,8 +77,8 @@ export default function CompraForm({ variantes, proveedores }) {
                   {variantes.map((v) => (<option key={v.id} value={v.id}>{v.producto} ({v.label})</option>))}
                 </select>
               </label>
-              <label className="block text-sm font-medium text-forest">Codigo de lote
-                <input className={campo} value={it.codigo} onChange={setItem(n, "codigo")} placeholder="Ej: MIEL-1205" />
+              <label className="block text-sm font-medium text-forest">Codigo de lote (opcional)
+                <input className={campo} value={it.codigo} onChange={setItem(n, "codigo")} placeholder="Vacío = se pone solo" />
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <label className="block text-sm font-medium text-forest">Cantidad
