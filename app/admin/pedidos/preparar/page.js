@@ -18,7 +18,11 @@ export default async function QuePreparar() {
   const ahora = new Date().toLocaleString("es-BO", { timeZone: "America/La_Paz" });
 
   return (
-    <div className="space-y-4">
+    <div className="area-imprimir space-y-4">
+      <div className="solo-imprimir border-b-2 border-forest pb-3">
+        <p className="font-serif text-2xl font-bold">Elixir Natural</p>
+        <p className="text-xs">elixirnatural.shop · Hoja de preparacion</p>
+      </div>
       <Link href="/admin/pedidos" className="no-imprimir inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-coffee">
         <ArrowLeft size={18} />
         Pedidos
