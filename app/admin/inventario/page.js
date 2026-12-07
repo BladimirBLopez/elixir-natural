@@ -31,6 +31,9 @@ function estadoLote(l) {
 export default async function AdminInventario() {
   const u = await usuarioActual();
   const { variantes, lotes } = await cargarInventario();
+  const esVacio = (l) => Number(l.qty_available) === 0 && Number(l.reservado) === 0;
+  const lotesVivos = lotes.filter((l) => !esVacio(l));
+  const lotesVacios = lotes.filter(esVacio);
   return (
     <div className="space-y-6">
       <PageHeader title="Inventario" subtitle="Lo que tienes para vender, lo apartado y lo que falta preparar" />
@@ -116,7 +119,7 @@ export default async function AdminInventario() {
 
       <Section title="Lotes (una tanda preparada o comprada; los que vencen primero, arriba)">
         {lotes.length === 0 && <EmptyState icono={Boxes} title="Sin lotes" text="Crea el primer lote para empezar a controlar el stock y los vencimientos." />}
-        {lotes.map((l) => {
+        {lotesVivos.map((l) => {
           const e = estadoLote(l);
           return (
             <Card key={l.id}>
@@ -149,6 +152,16 @@ export default async function AdminInventario() {
             </Card>
           );
         })}
+        {lotesVacios.length > 0 && (
+          <details className="rounded-xl border border-beige-dark bg-white p-3 text-sm text-coffee">
+            <summary className="min-h-[44px] cursor-pointer font-medium text-forest">Lotes terminados ({lotesVacios.length})</summary>
+            <ul className="mt-2 space-y-1 text-xs text-coffee/70">
+              {lotesVacios.map((l) => (
+                <li key={l.id}>{l.producto} · {l.label} · Lote {l.batch_code} · Vence: {l.vence || "-"}</li>
+              ))}
+            </ul>
+          </details>
+        )}
       </Section>
     </div>
   );
