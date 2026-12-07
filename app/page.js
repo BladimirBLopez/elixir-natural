@@ -57,7 +57,7 @@ export default async function Home() {
             </div>
           </div>
           {fotos.length >= 3 ? (
-            <div className="fade-up grid grid-cols-3 gap-3">
+            <div className="fade-up hidden grid-cols-3 gap-3 md:grid">
               {fotos.map((p, i) => (
                 <Link key={p.id} href={`/producto/${p.slug}`} className={"block overflow-hidden rounded-2xl border border-beige/20 bg-beige shadow-xl " + (i === 1 ? "mt-6" : "")}>
                   <img src={p.image} alt={p.name} className="aspect-[3/4] w-full object-cover" />
