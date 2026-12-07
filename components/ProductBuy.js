@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { MessageCircle, Minus, Plus, ShoppingBag } from "lucide-react";
+import { Minus, Plus, ShoppingBag } from "lucide-react";
+import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
@@ -77,7 +78,7 @@ export default function ProductBuy({ name, variants }) {
         </button>
       </div>
       <a href={href} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-coffee/80 transition hover:text-honey-dark">
-        <MessageCircle size={16} /> {todoAgotado ? "Preguntar por disponibilidad en WhatsApp" : "Pedir solo este producto por WhatsApp"}
+        <WhatsAppIcon size={16} /> {todoAgotado ? "Preguntar por disponibilidad en WhatsApp" : "Pedir solo este producto por WhatsApp"}
       </a>
     </div>
   );

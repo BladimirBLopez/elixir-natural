@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Clock, Leaf, Mail, MapPin, MessageCircle } from "lucide-react";
+import { Clock, Leaf, Mail, MapPin } from "lucide-react";
+import WhatsAppIcon from "./WhatsAppIcon";
 import { TIENDA_TITULO, TIENDA_DESC, TIENDA_CORTA } from "../lib/textos-tienda";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
@@ -31,7 +32,7 @@ export default function Footer({ a = {} }) {
           <ul className="mt-4 space-y-3 text-sm">
             <li>
               <a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 transition hover:text-honey">
-                <MessageCircle size={18} className="text-honey" /> WhatsApp 71312890
+                <WhatsAppIcon size={18} className="text-honey" /> WhatsApp 71312890
               </a>
             </li>
             <li>

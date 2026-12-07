@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
@@ -61,7 +62,7 @@ export default function CartDrawer() {
                 Finalizar pedido
               </Link>
               <a href={href} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 active:scale-95">
-                <MessageCircle size={20} /> Pedir por WhatsApp
+                <WhatsAppIcon size={20} /> Pedir por WhatsApp
               </a>
               <button onClick={clear} className="mt-1 min-h-[44px] w-full text-center text-sm text-coffee/60 transition hover:text-coffee">Vaciar carrito</button>
             </div>

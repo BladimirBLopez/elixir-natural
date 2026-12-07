@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X, ShoppingBag, Leaf, MessageCircle, Snowflake } from "lucide-react";
+import { Menu, X, ShoppingBag, Leaf, Snowflake } from "lucide-react";
+import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
 
 const links = [
@@ -23,7 +24,7 @@ export default function Navbar({ logo = "" }) {
         <div className="mx-auto flex max-w-6xl items-center justify-center gap-6 px-4 py-2 text-xs">
           <span className="hidden items-center gap-1.5 sm:flex"><Leaf size={14} className="text-honey" /> Productos naturales</span>
           <span className="hidden items-center gap-1.5 sm:flex"><Snowflake size={14} className="text-honey" /> Kéfir refrigerado</span>
-          <span className="flex items-center gap-1.5"><MessageCircle size={14} className="text-honey" /> Pedidos por WhatsApp: 71312890</span>
+          <span className="flex items-center gap-1.5"><WhatsAppIcon size={14} className="text-honey" /> Pedidos por WhatsApp: 71312890</span>
         </div>
       </div>
       <header className="sticky top-0 z-40 border-b border-beige-dark bg-cream/90 backdrop-blur">

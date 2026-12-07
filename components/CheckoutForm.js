@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { CheckCircle2, MessageCircle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
+import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
 import { crearPedidoAccion } from "../app/checkout/actions";
 
@@ -40,7 +41,7 @@ export default function CheckoutForm() {
         <p className="mt-3 font-serif text-2xl font-bold text-forest">¡Pedido {listo.code} recibido!</p>
         <p className="mt-2 text-coffee/80">Total: {money(listo.total)}. El pago y la entrega los confirmamos contigo por WhatsApp.</p>
         <a href={listo.href} target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition hover:opacity-90 active:scale-95">
-          <MessageCircle size={20} /> Avisar por WhatsApp
+          <WhatsAppIcon size={20} /> Avisar por WhatsApp
         </a>
         <Link href="/tienda" className="btn-outline mt-3 w-full">Seguir comprando</Link>
       </div>

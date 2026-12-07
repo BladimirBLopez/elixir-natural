@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Droplets, Coffee, Leaf, MessageCircle, Milk, ShoppingBag, Snowflake, Sparkles } from "lucide-react";
+import { ArrowRight, Droplets, Coffee, Leaf, Milk, ShoppingBag, Snowflake, Sparkles } from "lucide-react";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import ProductCard from "../components/ProductCard";
 import { WHATSAPP, getCategories, getProducts } from "../lib/catalog";
 import { getAjustes } from "../lib/settings";
@@ -10,7 +11,7 @@ const iconos = [Milk, Droplets, Coffee, Sparkles, Leaf];
 const beneficios = [
   { Icon: Leaf, t: "Productos naturales", d: "Hechos con ingredientes simples." },
   { Icon: Snowflake, t: "Kéfir refrigerado", d: "Cuidamos la cadena de frío." },
-  { Icon: MessageCircle, t: "Pedidos por WhatsApp", d: "Atención directa y cercana." },
+  { Icon: WhatsAppIcon, t: "Pedidos por WhatsApp", d: "Atención directa y cercana." },
 ];
 
 const pasos = [
@@ -173,7 +174,7 @@ export default async function Home() {
             <p className="mt-1 text-sm text-beige-dark">Escríbenos por WhatsApp y te ayudamos con tu pedido.</p>
           </div>
           <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 active:scale-95">
-            <MessageCircle size={20} /> Escribir por WhatsApp
+            <WhatsAppIcon size={20} /> Escribir por WhatsApp
           </a>
         </div>
       </section>
