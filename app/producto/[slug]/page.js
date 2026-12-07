@@ -74,7 +74,7 @@ export default async function Producto({ params }) {
           </div>
           <div>
             <h1 className="font-serif text-3xl font-bold leading-tight text-forest md:text-4xl">{p.name}</h1>
-            {p.description ? <p className="mt-3 text-coffee/80">{p.description}</p> : null}
+            {p.description ? <p className="mt-3 whitespace-pre-line text-coffee/80">{p.description}</p> : null}
             <ProductBuy name={p.name} variants={p.variants} />
             <ul className="mt-5 grid gap-3 text-sm text-coffee/80">
               <li className="flex items-start gap-3 rounded-xl bg-beige p-3"><Leaf size={18} className="mt-0.5 shrink-0 text-forest" /> Producto natural, hecho con cuidado.</li>
