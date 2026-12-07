@@ -23,7 +23,7 @@ export default async function Contacto() {
   const card = "flex items-center gap-4 rounded-2xl border border-beige-dark bg-white p-5 transition hover:border-honey";
   return (
     <section className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="font-serif text-4xl font-bold text-forest">Contacto</h1>
+      <h1 className="titulo-pagina text-forest">Contacto</h1>
       <p className="mt-3 text-coffee/80">Escríbenos para pedidos, consultas o coordinar tu entrega.</p>
       <div className="mt-8 space-y-3">
         <a href={href} target="_blank" rel="noopener noreferrer" className={card}>

@@ -22,8 +22,8 @@ const valores = [
 export default function Nosotros() {
   return (
     <section className="mx-auto max-w-4xl px-4 py-12">
-      <p className="text-sm font-semibold uppercase tracking-widest text-honey-dark">Nosotros</p>
-      <h1 className="mt-2 font-serif text-4xl font-bold text-forest">Elixir Natural</h1>
+      <p className="etiqueta text-honey-dark">Nosotros</p>
+      <h1 className="titulo-pagina mt-2 text-forest">Elixir Natural</h1>
       <p className="mt-5 text-lg text-coffee/80">
         Ofrecemos plantas, pan a pedido, kéfir de leche, miel, propóleo, café y crema de miel.
         Nuestra idea es simple: que tengas en casa alimentos buenos, frescos y de origen confiable.

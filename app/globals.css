@@ -47,6 +47,8 @@ body { background: #fbf8f2; color: #3b2819; }
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-forest/30 bg-transparent px-6 py-3 text-sm font-semibold text-forest transition hover:border-forest hover:bg-beige active:scale-95;
   }
   .fade-up { animation: fadeUp 0.6s ease both; }
+  .titulo-pagina { @apply font-serif text-3xl font-bold leading-tight md:text-4xl; }
+  .etiqueta { @apply text-xs font-semibold uppercase tracking-widest; }
 }
 
 @keyframes fadeUp {

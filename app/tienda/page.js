@@ -71,8 +71,8 @@ export default async function Tienda({ searchParams }) {
     <>
       <section className="bg-gradient-to-br from-forest-dark via-forest to-forest-light text-beige">
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-honey">Elixir Natural</p>
-          <h1 className="mt-1 font-serif text-3xl font-bold text-white md:text-4xl">Tienda</h1>
+          <p className="etiqueta text-honey">Elixir Natural</p>
+          <h1 className="titulo-pagina mt-1 text-white">Tienda</h1>
           <p className="mt-2 text-sm text-beige-dark">{TIENDA_CORTA}</p>
         </div>
       </section>

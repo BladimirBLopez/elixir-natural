@@ -6,7 +6,7 @@ export default function Checkout() {
   return (
     <section className="mx-auto max-w-xl px-4 py-10">
       <p className="text-xs font-semibold uppercase tracking-widest text-honey-dark">Último paso</p>
-      <h1 className="mt-1 font-serif text-3xl font-bold text-forest md:text-4xl">Finalizar pedido</h1>
+      <h1 className="titulo-pagina mt-1 text-forest">Finalizar pedido</h1>
       <p className="mt-2 text-coffee/80">Completa tus datos y te confirmamos por WhatsApp.</p>
       <CheckoutForm />
     </section>
