@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Droplets, Coffee, Leaf, MessageCircle, Milk, ShoppingBag, Snowflake, Sparkles } from "lucide-react";
 import ProductCard from "../components/ProductCard";
-import { WHATSAPP, getCategories, getFeatured } from "../lib/catalog";
+import { WHATSAPP, getCategories, getProducts } from "../lib/catalog";
 import { getAjustes } from "../lib/settings";
 import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../lib/textos-inicio";
 
@@ -22,7 +22,8 @@ const pasos = [
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
-  const [cats, featured, aj] = await Promise.all([getCategories(), getFeatured(), getAjustes()]);
+  const [cats, todos, aj] = await Promise.all([getCategories(), getProducts(), getAjustes()]);
+  const featured = todos.filter((p) => p.featured);
   const fotos = featured.filter((p) => p.image).slice(0, 3);
   const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Elixir Natural, quisiera más información.")}`;
   return (
@@ -92,10 +93,11 @@ export default async function Home() {
           <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
             {cats.map((c, i) => {
               const Icon = iconos[i % iconos.length];
+              const foto = (todos.find((p) => p.categorySlug === c.slug && p.image) || {}).image;
               return (
-                <Link key={c.id} href={`/tienda?categoria=${c.slug}`} className="group flex flex-col items-center gap-3 rounded-2xl border border-beige-dark bg-beige p-6 text-center transition hover:border-honey hover:shadow-md">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-forest text-honey transition group-hover:scale-110"><Icon size={22} /></span>
-                  <span className="font-serif text-lg font-bold text-coffee">{c.name}</span>
+                <Link key={c.id} href={`/tienda?categoria=${c.slug}`} className={"group flex flex-col items-center gap-3 overflow-hidden rounded-2xl border border-beige-dark bg-beige text-center transition hover:border-honey hover:shadow-md" + (foto ? "" : " p-6")}>
+                  {foto ? <img src={foto} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-forest text-honey transition group-hover:scale-110"><Icon size={22} /></span>}
+                  <span className={"font-serif text-lg font-bold text-coffee" + (foto ? " px-4 pb-4" : "")}>{c.name}</span>
                 </Link>
               );
             })}
