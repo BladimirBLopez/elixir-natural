@@ -56,7 +56,7 @@ export default function Navbar({ logo = "" }) {
           </div>
         </div>
         {open ? (
-          <nav className="border-t border-beige-dark bg-cream px-4 py-2 md:hidden">
+          <nav className="absolute inset-x-0 top-full max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-beige-dark bg-cream px-4 py-2 shadow-xl md:hidden">
             {links.map((l) => (
               <Link
                 key={l.href}
