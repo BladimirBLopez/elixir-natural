@@ -79,3 +79,93 @@ export async function guardarImagenAjusteAccion(datos) {
   revalidatePath("/", "layout");
   return { ok: true, url };
 }
+
+
+const esqCalendario = z.object({
+  id: z.number().int().positive(),
+  weekday: z.number().int().min(1).max(7),
+  cutoffDays: z.number().int().min(0).max(6).nullable(),
+  cutoffTime: z.string()
+    .regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)
+    .nullable(),
+  active: z.boolean()
+});
+
+export async function guardarCalendarioAccion(datos) {
+  const yo = await exigirAdmin();
+
+  const validacion = esqCalendario.safeParse(datos);
+
+  if (!validacion.success) {
+    return { error: "Configuracion de calendario invalida." };
+  }
+
+  const d = validacion.data;
+
+  if ((d.cutoffDays === null) !== (d.cutoffTime === null)) {
+    return {
+      error: "Completa el dia y la hora de cierre."
+    };
+  }
+
+  if (d.active && (
+    d.cutoffDays === null || d.cutoffTime === null
+  )) {
+    return {
+      error: "Configura el cierre antes de activar."
+    };
+  }
+
+  try {
+    const sql = getSql();
+
+    const filas = await sql`
+      WITH cambiado AS (
+        UPDATE public.production_schedules
+        SET
+          production_weekday = ${d.weekday},
+          cutoff_days_before = ${d.cutoffDays},
+          cutoff_time = ${d.cutoffTime}::time,
+          active = ${d.active}
+        WHERE id = ${d.id}
+        RETURNING *
+      ),
+      registro AS (
+        INSERT INTO public.audit_log (
+          user_id,
+          action,
+          entity,
+          entity_id,
+          detail
+        )
+        SELECT
+          ${yo.id},
+          'configurar_calendario',
+          'production_schedules',
+          id::text,
+          jsonb_build_object(
+            'dia', production_weekday,
+            'anticipacion', cutoff_days_before,
+            'hora_cierre', cutoff_time,
+            'activo', active
+          )
+        FROM cambiado
+        RETURNING entity_id
+      )
+      SELECT entity_id FROM registro
+    `;
+
+    if (!filas[0]) {
+      return { error: "Calendario no encontrado." };
+    }
+
+  } catch (e) {
+    return {
+      error: "CFG-510: no se pudo guardar el calendario."
+    };
+  }
+
+  revalidatePath("/", "layout");
+
+  return { ok: true };
+}

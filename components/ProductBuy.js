@@ -3,23 +3,29 @@ import { useState } from "react";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
+import { disponibilidadVariante } from "../lib/comercial.mjs";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 
 export default function ProductBuy({ name, variants }) {
-  const primero = Math.max(0, variants.findIndex((x) => x.stock > 0 || x.porPedido));
+  const primero = Math.max(0, variants.findIndex((x) => disponibilidadVariante(x).max > 0));
   const [i, setI] = useState(primero);
   const [qty, setQty] = useState(1);
   const { add } = useCart();
   const v = variants[i];
-  const stock = v.stock || 0;
-  const encargo = !!v.porPedido && stock <= 0;
-  const max = encargo ? 20 : Math.min(20, stock);
-  const todoAgotado = variants.every((x) => !(x.stock > 0) && !x.porPedido);
-  const agotado = stock <= 0 && !encargo;
+  const disponibilidad = disponibilidadVariante(v);
+  const { stock, max, tipo } = disponibilidad;
+  const agotado = max === 0;
+  const encargo = tipo === "encargo" ||
+    tipo === "programado" ||
+    (tipo === "mixto" && qty > stock);
+  const calendarioInactivo = tipo === "calendario_inactivo";
+  const plazo = v.leadHoursMax && v.leadHoursMax > v.leadHours
+    ? v.leadHours + "–" + v.leadHoursMax
+    : String(v.leadHours || 24);
   const total = v.price * qty;
-  const msg = todoAgotado
+  const msg = agotado
     ? `Hola Elixir Natural, quisiera saber cuándo habrá disponible: ${name}`
     : `Hola Elixir Natural, quiero pedir: ${qty} x ${name} (${v.label}) = ${money(total)}`;
   const href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
@@ -34,7 +40,7 @@ export default function ProductBuy({ name, variants }) {
           <p className="text-sm font-semibold text-forest">Formato</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {variants.map((x, k) => {
-              const sin = !(x.stock > 0) && !x.porPedido;
+              const sin = disponibilidadVariante(x).max === 0;
               return (
                 <button
                   key={x.id}
@@ -43,7 +49,7 @@ export default function ProductBuy({ name, variants }) {
                   onClick={() => elegir(k)}
                   className={"inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm font-medium transition " + (k === i ? "border-forest bg-forest text-beige" : "border-beige-dark bg-white text-coffee hover:border-honey") + (sin ? " cursor-not-allowed opacity-50 line-through" : "")}
                 >
-                  {x.label}{sin ? " (agotado)" : ""}
+                  {x.label}{sin ? " (no disponible)" : ""}
                 </button>
               );
             })}
@@ -52,11 +58,28 @@ export default function ProductBuy({ name, variants }) {
       ) : (
         <p className="text-sm text-coffee/70">Formato: <span className="font-semibold text-coffee">{v.label}</span></p>
       )}
+      {Number(v.unitsPerPack) > 1 && (
+        <p className="mt-2 text-sm text-coffee/80">
+          {v.unitsPerPack} piezas por paquete.
+          {!agotado && " Total: " + qty * v.unitsPerPack + " piezas."}
+        </p>
+      )}
       <p className="mt-5 font-serif text-4xl font-bold text-forest">{money(total)}</p>
-      {agotado ? (
+      {calendarioInactivo ? (
+        <p className="mt-1 text-sm font-semibold text-honey-dark">
+          Producción semanal · Consulta el próximo ciclo por WhatsApp.
+        </p>
+      ) : agotado ? (
         <p className="mt-1 text-sm font-semibold text-coffee/70">Agotado por ahora</p>
+      ) : tipo === "programado" ? (
+        <p className="mt-1 text-sm font-semibold text-honey-dark">
+          Próxima elaboración: {v.productionDate.split("-").reverse().join("/")}
+        </p>
       ) : encargo ? (
-        <p className="mt-1 text-sm font-semibold text-honey-dark">Por encargo · tiempo de preparación: hasta {v.leadHours} horas</p>
+        <p className="mt-1 text-sm font-semibold text-honey-dark">
+          Por encargo · Preparación estimada: {plazo} horas.
+          Fecha a confirmar.
+        </p>
       ) : stock <= 5 ? (
         <p className="mt-1 text-sm font-semibold text-honey-dark">Quedan pocas unidades ({stock})</p>
       ) : (
@@ -78,7 +101,7 @@ export default function ProductBuy({ name, variants }) {
         </button>
       </div>
       <a href={href} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-coffee/80 transition hover:text-honey-dark">
-        <WhatsAppIcon size={16} /> {todoAgotado ? "Preguntar por disponibilidad en WhatsApp" : "Pedir solo este producto por WhatsApp"}
+        <WhatsAppIcon size={16} /> {agotado ? "Preguntar por disponibilidad en WhatsApp" : "Pedir solo este producto por WhatsApp"}
       </a>
     </div>
   );

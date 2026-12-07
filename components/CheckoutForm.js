@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { CheckCircle2 } from "lucide-react";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
@@ -14,6 +14,7 @@ export default function CheckoutForm() {
   const { items, total, clear } = useCart();
   const [f, setF] = useState({ name: "", phone: "", email: "", address: "", method: "entrega", notes: "" });
   const [enviando, setEnviando] = useState(false);
+  const llave = useRef(null);
   const [error, setError] = useState("");
   const [listo, setListo] = useState(null);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -23,7 +24,7 @@ export default function CheckoutForm() {
     if (enviando) return;
     setError("");
     setEnviando(true);
-    const r = await crearPedidoAccion({ ...f, items: items.map((x) => ({ id: x.id, qty: x.qty })) });
+    const r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || crypto.randomUUID()), items: items.map((x) => ({ id: x.id, qty: x.qty })) });
     setEnviando(false);
     if (!r.ok) {
       setError(r.mensaje + " (" + r.codigo + ")");
@@ -32,6 +33,7 @@ export default function CheckoutForm() {
     const msg = `Hola Elixir Natural, hice el pedido ${r.code} por ${money(r.total)}. Soy ${f.name}.`;
     setListo({ code: r.code, total: r.total, href: `https://wa.me/${WA}?text=${encodeURIComponent(msg)}` });
     clear();
+    llave.current = null;
   }
 
   if (listo) {

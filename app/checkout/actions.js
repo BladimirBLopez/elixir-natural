@@ -10,6 +10,7 @@ const esquema = z.object({
   address: z.string().trim().max(200).optional().or(z.literal("")),
   method: z.enum(["entrega", "recojo"]),
   notes: z.string().trim().max(300).optional().or(z.literal("")),
+  idempotencyKey: z.string().regex(/^[A-Za-z0-9-]{16,64}$/).optional(),
   items: z.array(z.object({ id: z.number().int().positive(), qty: z.number().int().min(1).max(50) })).min(1).max(30),
 });
 
@@ -42,5 +43,6 @@ export async function crearPedidoAccion(datos) {
     method: d.method,
     notes: d.notes || null,
     items: d.items,
+    idempotencyKey: d.idempotencyKey || null,
   });
 }

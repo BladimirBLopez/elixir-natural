@@ -1,7 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { firmarMarcaAccion, guardarAjustesAccion, guardarImagenAjusteAccion } from "../../app/admin/configuracion/actions";
+import { useRouter } from "next/navigation";
+import { firmarMarcaAccion, guardarAjustesAccion, guardarImagenAjusteAccion, guardarCalendarioAccion } from "../../app/admin/configuracion/actions";
 import { Boton, claseBoton } from "./ui";
 import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../../lib/textos-inicio";
 
@@ -77,7 +78,231 @@ function ImagenAjuste({ clave, titulo, ayuda, url }) {
   );
 }
 
-export default function ConfigForm({ inicial }) {
+const DIAS_PRODUCCION = [
+  "Lunes",
+  "Martes",
+  "Miercoles",
+  "Jueves",
+  "Viernes",
+  "Sabado",
+  "Domingo"
+];
+
+function CalendarioConfig({ calendario }) {
+  const router = useRouter();
+
+  const [f, setF] = useState({
+    weekday: String(calendario.production_weekday),
+    cutoffDays: calendario.cutoff_days_before == null
+      ? ""
+      : String(calendario.cutoff_days_before),
+    cutoffTime: calendario.cutoff_time || "",
+    active: calendario.active === true
+  });
+
+  const [ocupado, setOcupado] = useState(false);
+
+  const set = (k, v) =>
+    setF((anterior) => ({
+      ...anterior,
+      [k]: v
+    }));
+
+  const configurado =
+    f.cutoffDays !== "" && f.cutoffTime !== "";
+
+  const diaCierre =
+    DIAS_PRODUCCION[
+      (Number(f.weekday) - 1 -
+       Number(f.cutoffDays || 0) + 7) % 7
+    ];
+
+  async function guardar(e) {
+    e.preventDefault();
+
+    if (ocupado) return;
+
+    if (f.active && !configurado) {
+      toast.error("Configura primero el horario de cierre.");
+      return;
+    }
+
+    setOcupado(true);
+
+    try {
+      const r = await guardarCalendarioAccion({
+        id: Number(calendario.id),
+        weekday: Number(f.weekday),
+        cutoffDays: f.cutoffDays === ""
+          ? null
+          : Number(f.cutoffDays),
+        cutoffTime: f.cutoffTime || null,
+        active: f.active
+      });
+
+      if (!r?.ok) {
+        toast.error(
+          r?.error || "No se pudo guardar."
+        );
+        return;
+      }
+
+      toast.success("Calendario actualizado");
+      router.refresh();
+
+    } catch {
+      toast.error("Error de conexion.");
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <form onSubmit={guardar} className={caja}>
+      <div>
+        <p className="text-lg font-semibold text-forest">
+          {calendario.name}
+        </p>
+
+        <p className="text-xs text-coffee/70">
+          {calendario.productos} productos asociados
+        </p>
+      </div>
+
+      <label className="block text-sm text-coffee">
+        Dia de elaboracion
+
+        <select
+          className={campo}
+          value={f.weekday}
+          disabled={ocupado}
+          onChange={(e) => set("weekday", e.target.value)}
+        >
+          {DIAS_PRODUCCION.map((dia, i) => (
+            <option key={dia} value={i + 1}>
+              {dia}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="block text-sm text-coffee">
+        Anticipacion del cierre
+
+        <select
+          className={campo}
+          value={f.cutoffDays}
+          disabled={ocupado}
+          onChange={(e) => set("cutoffDays", e.target.value)}
+        >
+          <option value="">Sin configurar</option>
+
+          {Array.from({ length: 7 }, (_, i) => (
+            <option key={i} value={i}>
+              {i === 0
+                ? "El mismo dia"
+                : i === 1
+                  ? "1 dia antes"
+                  : i + " dias antes"}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="block text-sm text-coffee">
+        Hora limite de pedidos
+
+        <input
+          type="time"
+          className={campo}
+          value={f.cutoffTime}
+          disabled={ocupado}
+          onChange={(e) => set("cutoffTime", e.target.value)}
+        />
+      </label>
+
+      {configurado && (
+        <div className="rounded-xl bg-beige p-3 text-sm text-coffee">
+          <p className="font-semibold text-forest">
+            Horario de produccion
+          </p>
+
+          <p>
+            Elaboracion: {DIAS_PRODUCCION[Number(f.weekday) - 1]}
+          </p>
+
+          <p>
+            Cierre: {diaCierre} a las {f.cutoffTime}
+          </p>
+
+          <p className="mt-1 text-xs text-coffee/70">
+            Horario de Bolivia
+          </p>
+        </div>
+      )}
+
+      <label className="flex items-center gap-3 rounded-xl border border-beige-dark p-3">
+        <input
+          type="checkbox"
+          checked={f.active}
+          disabled={ocupado}
+          className="h-5 w-5 accent-forest"
+          onChange={(e) => set("active", e.target.checked)}
+        />
+
+        <span className="flex-1">
+          <span className="block text-sm font-semibold text-forest">
+            Calendario activo
+          </span>
+
+          <span className="block text-xs text-coffee/70">
+            Permitir pedidos programados.
+          </span>
+        </span>
+      </label>
+
+      <div className="space-y-1 rounded-xl bg-beige p-3 text-sm">
+        <p className="font-semibold text-forest">
+          Configuracion guardada
+        </p>
+
+        <p>
+          Estado: {calendario.active
+            ? "Activo"
+            : "Desactivado"}
+        </p>
+
+        {calendario.proxima_fecha ? (
+          <>
+            <p>
+              Proximo ciclo calculado: {calendario.proxima_fecha}
+            </p>
+            <p>
+              Cierre calculado: {calendario.proximo_cierre}
+            </p>
+          </>
+        ) : (
+          <p>Horario de cierre pendiente de configurar.</p>
+        )}
+      </div>
+
+      <Boton
+        type="submit"
+        className="w-full sm:w-auto"
+        disabled={ocupado}
+      >
+        {ocupado
+          ? "Guardando..."
+          : "Guardar calendario"}
+      </Boton>
+    </form>
+  );
+}
+
+export default function ConfigForm({
+  inicial,
+  calendarios = []
+}) {
   const [f, setF] = useState({
     instagram: inicial.instagram,
     facebook: inicial.facebook,
@@ -103,6 +328,19 @@ export default function ConfigForm({ inicial }) {
 
   return (
     <div className="space-y-4">
+      {calendarios.map((c) => (
+        <CalendarioConfig
+          key={[
+            c.id,
+            c.production_weekday,
+            c.cutoff_days_before,
+            c.cutoff_time,
+            c.active
+          ].join("-")}
+          calendario={c}
+        />
+      ))}
+
       <ImagenAjuste clave="logo_url" titulo="Logo" ayuda="Mejor con fondo transparente o claro." url={inicial.logo_url} />
       <ImagenAjuste clave="portada_url" titulo="Imagen de portada" ayuda="Foto grande para la portada de la tienda. Mejor horizontal." url={inicial.portada_url} />
       <form onSubmit={guardar} className={caja}>

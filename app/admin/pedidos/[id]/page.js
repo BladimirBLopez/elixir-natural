@@ -41,13 +41,19 @@ export default async function AdminPedido({ params }) {
         <ul className="mt-3 space-y-1.5 border-t border-beige-dark pt-3 text-sm text-coffee/80">
           {p.telefono && <li className={fila}><Phone size={16} className="shrink-0 text-coffee/50" />{p.telefono}</li>}
           <li className={fila}><Calendar size={16} className="shrink-0 text-coffee/50" />{p.fecha}</li>
+          {p.confirmado && (
+            <li>Confirmado: {p.confirmado}</li>
+          )}
+          {p.fechaEntrega && (
+            <li>Entrega programada: {p.fechaEntrega}</li>
+          )}
           {p.entrega && <li className={fila}><MapPin size={16} className="shrink-0 text-coffee/50" />{p.entrega}</li>}
         </ul>
       </Card>
 
       <div className="flex flex-wrap gap-2">
         <PedidoPago code={p.id} pago={p.pago} estado={p.estado} esAdmin={u.role === "admin"} />
-        <PedidoAcciones code={p.id} estado={p.estado} pago={p.pago} esAdmin={u.role === "admin"} />
+        <PedidoAcciones code={p.id} estado={p.estado} pago={p.pago} esAdmin={u.role === "admin"} items={p.items} />
         <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} />
       </div>
 
@@ -60,6 +66,43 @@ export default async function AdminPedido({ params }) {
               <span className="min-w-0 flex-1">
                 <span className="block font-medium text-forest">{i.producto}</span>
                 <span className="block text-xs text-coffee/60">{i.presentacion}</span>
+
+                {i.piezasPorPaquete > 1 && (
+                  <span className="block text-xs text-coffee">
+                    {i.piezasPorPaquete} piezas por paquete ·
+                    Total: {i.cantidad * i.piezasPorPaquete} piezas
+                  </span>
+                )}
+
+                {i.modalidad && (
+                  <span className="block text-xs font-medium text-forest">
+                    {i.modalidad}
+                  </span>
+                )}
+
+                {i.produccion && (
+                  <span className="block text-xs text-honey-dark">
+                    Elaboracion: {i.produccion}
+                  </span>
+                )}
+
+                {i.desde && (
+                  <span className="block text-xs text-coffee">
+                    Preparacion estimada desde: {i.desde}
+                  </span>
+                )}
+
+                {i.hasta && (
+                  <span className="block text-xs text-coffee">
+                    Hasta: {i.hasta}
+                  </span>
+                )}
+
+                {i.porElaborar && !i.modalidad && (
+                  <span className="block text-xs text-honey-dark">
+                    Encargo antiguo sin clasificar
+                  </span>
+                )}
               </span>
               <span className="shrink-0 font-semibold">{fmt(i.cantidad * i.precio)}</span>
             </li>

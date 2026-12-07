@@ -35,12 +35,6 @@ export async function registrarPagoAccion(datos) {
   } catch (e) {
     return { error: traducir(e, "PAG-500: no se pudo registrar el pago. Avisa al administrador.") };
   }
-  try {
-    const s2 = getSql();
-    await s2`update orders set status = 'preparando', updated_at = now() where code = ${d.code} and status in ('pendiente', 'confirmado')`;
-  } catch (e) {
-    // el pago ya quedo registrado
-  }
   revalidatePath("/admin/pedidos");
   revalidatePath("/admin/pedidos/" + d.code);
   return { ok: true };

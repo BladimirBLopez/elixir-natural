@@ -2,12 +2,16 @@ import Link from "next/link";
 import { Snowflake, Star } from "lucide-react";
 import { fmt, minPrice } from "../lib/catalog";
 import AddToCartButton from "./AddToCartButton";
+import { disponibilidadVariante } from "../lib/comercial.mjs";
 
 export default function ProductCard({ p, ocultarDestacado = false }) {
   const multi = p.variants.length > 1;
-  const sinStock = p.variants.every((v) => !(v.stock > 0));
-  const encargo = !!p.porPedido && sinStock;
-  const agotado = sinStock && !p.porPedido;
+  const opciones = p.variants.map(disponibilidadVariante);
+  const agotado = opciones.every((x) => x.max === 0);
+  const programado = p.saleMode === "scheduled";
+  const encargo = !agotado && opciones.every(
+    (x) => x.tipo === "encargo"
+  );
   const v0 = p.variants[0];
   const href = `/producto/${p.slug}`;
   return (
@@ -29,9 +33,9 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
           ) : null}
         </div>
         {agotado ? (
-          <span className="absolute bottom-2 left-2 rounded-full bg-coffee px-3 py-1 text-xs font-semibold text-beige">Agotado</span>
-        ) : encargo ? (
-          <span className="absolute bottom-2 left-2 rounded-full bg-honey px-3 py-1 text-xs font-bold text-forest-dark shadow-md ring-2 ring-white">Por encargo</span>
+          <span className="absolute bottom-2 left-2 rounded-full bg-coffee px-3 py-1 text-xs font-semibold text-beige">{programado ? "Calendario por confirmar" : "Agotado"}</span>
+        ) : (encargo || programado) ? (
+          <span className="absolute bottom-2 left-2 rounded-full bg-honey px-3 py-1 text-xs font-bold text-forest-dark shadow-md ring-2 ring-white">{programado ? "Producción semanal" : "Por encargo"}</span>
         ) : null}
       </Link>
       <div className="flex flex-1 flex-col p-4">
@@ -44,9 +48,17 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
         </p>
         <div className="mt-auto pt-3">
           {agotado ? (
-            <span className="block rounded-full bg-beige py-3 text-center text-sm font-semibold text-coffee/60">No disponible</span>
-          ) : encargo ? (
-            <Link href={href} className="btn-primary w-full px-4">Encargar</Link>
+            programado ? (
+              <Link href={href} className="btn-outline w-full px-4">
+                Consultar disponibilidad
+              </Link>
+            ) : (
+              <span className="block rounded-full bg-beige py-3 text-center text-sm font-semibold text-coffee/60">No disponible</span>
+            )
+          ) : (encargo || programado) ? (
+            <Link href={href} className="btn-primary w-full px-4">
+              {programado ? "Ver próximo ciclo" : "Encargar"}
+            </Link>
           ) : multi ? (
             <Link href={href} className="btn-outline w-full px-4">Ver opciones</Link>
           ) : (

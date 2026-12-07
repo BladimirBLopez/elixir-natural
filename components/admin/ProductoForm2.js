@@ -7,6 +7,7 @@ import { Package, Tag, Plus, Trash2 } from "lucide-react";
 import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar-actions";
 import { guardarFotoAccion } from "../../app/admin/productos/foto-actions";
 import FotoNueva from "./FotoNueva";
+import { nombreModalidad } from "../../lib/comercial.mjs";
 
 const campo = "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 py-2 text-base text-coffee focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm";
 const num = (x) => Number(String(x).replace(",", "."));
@@ -129,8 +130,10 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         category: Number(f.category),
         description: f.description,
         coldChain: f.cold,
-        porPedido: f.porPedido,
-        leadHours: Number(f.leadHours) || 24,
+        ...(producto?.sale_mode ? {} : {
+          porPedido: f.porPedido,
+          leadHours: Number(f.leadHours) || 24,
+        }),
         featured: producto ? !!producto.featured : false,
         variants: vs.map((v) => ({ id: v.id || undefined, label: v.label, price: num(v.price), cost: num(v.cost || 0), minStock: num(v.minStock || 0), barcode: v.barcode, active: v.active })),
       });
@@ -198,8 +201,41 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           <textarea rows={3} className={campo} value={f.description} onChange={set("description")} />
         </label>
         <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Se entrega refrigerado" ayuda="Muestra la etiqueta Refrigerado" />
-        <Interruptor on={f.porPedido} onChange={(val) => setF({ ...f, porPedido: val })} titulo="Se hace por pedido" ayuda="Si no hay en stock, el cliente lo encarga y tú lo preparas" />
-        {f.porPedido && (
+        {producto?.sale_mode ? (
+  <div className="space-y-2 rounded-xl border border-beige-dark bg-beige/40 p-3">
+    <p className="text-xs font-semibold uppercase text-coffee/70">
+      Modalidad comercial
+    </p>
+
+    <p className="font-semibold text-forest">
+      {nombreModalidad(producto.sale_mode)}
+    </p>
+
+    {producto.sale_mode === "scheduled" ? (
+      <p className="text-sm text-coffee/80">
+        Calendario de produccion pendiente de habilitar.
+      </p>
+    ) : producto.sale_mode !== "stock" ? (
+      <p className="text-sm text-coffee/80">
+        Preparacion minima: {producto.lead_hours} horas.
+        {producto.lead_hours_max
+          ? " Estimada hasta " + producto.lead_hours_max + " horas."
+          : ""}
+      </p>
+    ) : (
+      <p className="text-sm text-coffee/80">
+        Venta segun existencias disponibles.
+      </p>
+    )}
+
+    <p className="text-xs text-coffee/70">
+      Configuracion protegida durante la actualizacion.
+    </p>
+  </div>
+) : (
+  <Interruptor on={f.porPedido} onChange={(val) => setF({ ...f, porPedido: val })} titulo="Se hace por pedido" ayuda="Si no hay en stock, el cliente lo encarga y tú lo preparas" />
+)}
+        {!producto?.sale_mode && f.porPedido && (
           <label className="block text-sm font-medium text-forest">Tiempo de preparación
             <select className={campo} value={f.leadHours} onChange={set("leadHours")}>
               {Array.from(new Set([24, 48, 72, Number(f.leadHours) || 24])).sort((x, y) => x - y).map((o) => (
@@ -218,6 +254,16 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           return (
             <div key={v.id || "n" + n} className={"space-y-2 rounded-xl border border-beige-dark p-3" + (v.active ? "" : " opacity-60")}>
               {vs.length > 1 && unidadBloque(v, n)}
+
+  {(producto?.variantes.find(
+    (x) => x.id === v.id
+  )?.units_per_pack || 0) > 1 && (
+    <p className="rounded-lg bg-beige p-2 text-sm font-medium text-forest">
+      Piezas por paquete: {producto.variantes.find(
+        (x) => x.id === v.id
+      ).units_per_pack}
+    </p>
+  )}
               <div className="grid grid-cols-2 gap-2">
                 <label className="block text-xs font-medium text-forest">¿A cuánto lo vendes? (Bs)
                   <input className={campo} value={v.price} onChange={setV(n, "price")} inputMode="decimal" />

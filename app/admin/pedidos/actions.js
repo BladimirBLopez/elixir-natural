@@ -4,33 +4,73 @@ import { z } from "zod";
 import { getSql } from "../../../lib/db";
 import { usuarioActual, exigirAdmin } from "../../../lib/guard";
 
-const SIGUIENTE = { pendiente: "preparando", confirmado: "preparando", preparando: "entregado", enviado: "entregado" };
-const esqCode = z.object({ code: z.string().trim().regex(/^PED-[0-9]{4,}$/) });
+const esqCode = z.object({
+  code: z.string().trim().regex(/^PED-[0-9]{4,}$/),
+  estado: z.enum([
+    "pendiente", "confirmado",
+    "preparando", "enviado"
+  ])
+});
 const esqCancelar = z.object({ code: z.string().trim().regex(/^PED-[0-9]{4,}$/), motivo: z.string().trim().min(3).max(200) });
 
 export async function cambiarEstadoAccion(datos) {
   const yo = await usuarioActual();
   const ok = esqCode.safeParse(datos);
-  if (!ok.success) return { error: "Datos no validos" };
-  const code = ok.data.code;
+
+  if (!ok.success) {
+    return { error: "Datos no validos" };
+  }
+
+  const d = ok.data;
+
   try {
     const sql = getSql();
-    const f = await sql`select id, status from orders where code = ${code} limit 1`;
-    if (!f[0]) return { error: "Pedido no encontrado" };
-    const nuevo = SIGUIENTE[f[0].status];
-    if (!nuevo) return { error: "Este pedido ya no puede avanzar" };
-    if (nuevo === "entregado") {
-      const pg = await sql`select 1 from payments where order_id = ${f[0].id} and status = 'verificado' limit 1`;
-      if (!pg[0]) return { error: "Para marcar entregado, primero registra el pago verificado" };
-    }
-    const r = await sql`update orders set status = ${nuevo}, updated_at = now() where code = ${code} and status = ${f[0].status} returning id`;
-    if (!r[0]) return { error: "El pedido cambio mientras lo mirabas. Recarga." };
-    await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'estado_pedido', 'orders', ${code}, ${JSON.stringify({ de: f[0].status, a: nuevo })}::jsonb)`;
+
+    await sql`
+      select public.avanzar_estado_pedido(
+        ${d.code}::text,
+        ${d.estado}::text,
+        ${yo.id}::integer
+      )
+    `;
+
   } catch (e) {
-    return { error: "PED-510: no se pudo cambiar el estado. Avisa al administrador." };
+    const msg = String(e?.message || e);
+
+    const mensajes = {
+      PEDIDO_NO_EXISTE:
+        "Pedido no encontrado.",
+      PEDIDO_MODIFICADO:
+        "El pedido fue modificado. Recarga la pagina.",
+      ESTADO_NO_PERMITIDO:
+        "Este pedido no puede avanzar.",
+      FALTA_PAGO:
+        "Primero registra el pago verificado.",
+      PRODUCCION_INCOMPLETA:
+        "Todavia hay productos pendientes de elaborar.",
+      LOTES_NO_ENTREGABLES:
+        "El pedido contiene lotes bloqueados, vencidos o inconsistentes. Revisa el inventario.",
+      RESERVA_INCONSISTENTE:
+        "Las reservas del pedido no coinciden con sus cantidades. Revisa el inventario antes de entregar.",
+      USUARIO_INVALIDO:
+        "No tienes permiso para realizar esta operacion."
+    };
+
+    for (const clave of Object.keys(mensajes)) {
+      if (msg.includes(clave)) {
+        return { error: mensajes[clave] };
+      }
+    }
+
+    return {
+      error: "PED-510: no se pudo cambiar el estado."
+    };
   }
+
+  revalidatePath("/admin");
   revalidatePath("/admin/pedidos");
-  revalidatePath("/admin/pedidos/" + code);
+  revalidatePath("/admin/pedidos/" + d.code);
+
   return { ok: true };
 }
 
@@ -47,11 +87,89 @@ export async function cancelarPedidoAccion(datos) {
   } catch (e) {
     const msg = String(e && e.message ? e.message : e);
     if (msg.includes("ESTADO_NO_CANCELABLE")) return { error: "Este pedido ya no se puede anular por su estado" };
+    if (msg.includes("PEDIDO_COBRADO")) return { error: "Primero debes reembolsar el pago antes de cancelar." };
     if (msg.includes("FALTA_MOTIVO")) return { error: "Falta el motivo" };
     if (msg.includes("PEDIDO_NO_EXISTE")) return { error: "Pedido no encontrado" };
     return { error: "PED-511: no se pudo anular. Avisa al administrador." };
   }
   revalidatePath("/admin/pedidos");
   revalidatePath("/admin/pedidos/" + code);
+  return { ok: true };
+}
+
+
+const esqProduccion = z.object({
+  code: z.string().trim().regex(/^PED-[0-9]{4,}$/),
+  itemId: z.string()
+    .regex(/^[1-9][0-9]{0,18}$/)
+    .refine((v) => {
+      return /^[1-9][0-9]{0,18}$/.test(v) &&
+        BigInt(v) <= 9223372036854775807n;
+    }),
+  esperado: z.number().int().min(0).max(500),
+  producido: z.number().int().min(1).max(500)
+});
+
+export async function registrarProduccionAccion(datos) {
+  const yo = await exigirAdmin();
+
+  const validacion = esqProduccion.safeParse(datos);
+
+  if (!validacion.success) {
+    return {
+      error: "Datos de produccion no validos"
+    };
+  }
+
+  const d = validacion.data;
+
+  try {
+    const sql = getSql();
+
+    await sql`
+      select public.registrar_produccion(
+        ${d.code}::text,
+        ${d.itemId}::bigint,
+        ${d.esperado}::integer,
+        ${d.producido}::integer,
+        ${yo.id}::integer
+      )
+    `;
+
+  } catch (e) {
+    const msg = String(e?.message || e);
+
+    const mensajes = {
+      PEDIDO_NO_EXISTE:
+        "Pedido no encontrado.",
+      LINEA_NO_EXISTE:
+        "Producto no encontrado en el pedido.",
+      PRODUCCION_NO_PERMITIDA:
+        "El estado del pedido no permite registrar produccion.",
+      NO_REQUIERE_PRODUCCION:
+        "Este producto no requiere elaboracion.",
+      FALTA_PLANIFICACION:
+        "Primero debe planificarse la elaboracion.",
+      PRODUCCION_MODIFICADA:
+        "La cantidad fue modificada. Recarga el pedido.",
+      CANTIDAD_PRODUCCION_INVALIDA:
+        "La cantidad producida no es valida."
+    };
+
+    for (const clave of Object.keys(mensajes)) {
+      if (msg.includes(clave)) {
+        return { error: mensajes[clave] };
+      }
+    }
+
+    return {
+      error: "PROD-500: no se pudo registrar la produccion."
+    };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/pedidos");
+  revalidatePath("/admin/pedidos/" + d.code);
+
   return { ok: true };
 }
