@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Menu, X, ShoppingBag, Leaf, Snowflake } from "lucide-react";
+import { Menu, X, ShoppingBag, Leaf, Snowflake, Search } from "lucide-react";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
 
@@ -18,6 +18,32 @@ export default function Navbar({ logo = "" }) {
   const { count, setOpen: setCartOpen } = useCart();
   const pathname = usePathname() || "/";
   const activo = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const router = useRouter();
+  const [lupa, setLupa] = useState(false);
+  const [q, setQ] = useState("");
+  const buscar = (e) => {
+    e.preventDefault();
+    const t = q.trim().slice(0, 60);
+    setLupa(false);
+    setOpen(false);
+    router.push(t ? `/tienda?q=${encodeURIComponent(t)}` : "/tienda");
+  };
+  const campo = (cls, extra = {}) => (
+    <form onSubmit={buscar} role="search" className={cls}>
+      <div className="relative mx-auto max-w-6xl">
+        <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-coffee/50" />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Buscar productos"
+          aria-label="Buscar productos"
+          className="w-full rounded-full border border-beige-dark bg-white py-2.5 pl-11 pr-4 text-base text-coffee outline-none transition focus:border-honey xl:text-sm"
+          {...extra}
+        />
+      </div>
+    </form>
+  );
   return (
     <>
       <div className="bg-forest-dark text-beige">
@@ -44,14 +70,18 @@ export default function Navbar({ logo = "" }) {
               </Link>
             ))}
           </nav>
+          {campo("mx-6 hidden max-w-xs flex-1 xl:block")}
           <div className="flex items-center gap-4">
+            <button onClick={() => { setLupa(!lupa); setOpen(false); }} className="rounded-full p-2.5 text-forest transition hover:bg-beige xl:hidden" aria-label="Buscar">
+              {lupa ? <X size={24} /> : <Search size={24} />}
+            </button>
             <button onClick={() => setCartOpen(true)} className="relative rounded-full p-2.5 text-forest transition hover:bg-beige" aria-label="Carrito">
               <ShoppingBag size={24} />
               {count > 0 ? (
                 <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-honey px-1 text-xs font-bold text-forest-dark">{count}</span>
               ) : null}
             </button>
-            <button onClick={() => setOpen(!open)} className="rounded-full p-2.5 text-forest transition hover:bg-beige md:hidden" aria-label="Menú">
+            <button onClick={() => { setOpen(!open); setLupa(false); }} className="rounded-full p-2.5 text-forest transition hover:bg-beige md:hidden" aria-label="Menú">
               {open ? <X size={26} /> : <Menu size={26} />}
             </button>
           </div>
@@ -70,6 +100,7 @@ export default function Navbar({ logo = "" }) {
             ))}
           </nav>
         ) : null}
+      {lupa ? campo("border-t border-beige-dark bg-cream px-4 py-3 xl:hidden", { autoFocus: true }) : null}
       </header>
     </>
   );
