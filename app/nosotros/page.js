@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ogImagen } from "../../lib/og";
+import { TIENDA_DESC } from "../../lib/textos-tienda";
 
 export async function generateMetadata() {
   const img = await ogImagen();
-  const d = "Elixir Natural ofrece kéfir de leche, miel, propóleo, café y crema de miel: productos naturales y artesanales en Bolivia.";
+  const d = "Elixir Natural: " + TIENDA_DESC;
   return {
     title: "Nosotros | Elixir Natural",
     description: d,
@@ -24,7 +25,7 @@ export default function Nosotros() {
       <p className="text-sm font-semibold uppercase tracking-widest text-honey-dark">Nosotros</p>
       <h1 className="mt-2 font-serif text-4xl font-bold text-forest">Elixir Natural</h1>
       <p className="mt-5 text-lg text-coffee/80">
-        Hace tiempo ofrecemos productos naturales: kéfir de leche, miel, propóleo, café y crema de miel.
+        Ofrecemos plantas, pan a pedido, kéfir de leche, miel, propóleo, café y crema de miel.
         Nuestra idea es simple: que tengas en casa alimentos buenos, frescos y de origen confiable.
       </p>
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
