@@ -33,14 +33,14 @@ export default async function AdminInventario() {
   const { variantes, lotes } = await cargarInventario();
   return (
     <div className="space-y-6">
-      <PageHeader title="Inventario" subtitle="Existencias, reservas y produccion por presentacion" />
+      <PageHeader title="Inventario" subtitle="Lo que tienes para vender, lo apartado y lo que falta preparar" />
       {u.role === "admin" ? (
         <NuevoLoteForm variantes={variantes} />
       ) : (
         <p className="text-xs text-coffee/70">Solo el administrador puede crear lotes.</p>
       )}
 
-      <Section title="Inventario por presentacion">
+      <Section title="Lo que tienes, por producto">
         <p className="text-xs text-coffee/70">
     El disponible considera lotes activos y vigentes.
     El fisico estimado incluye las reservas y las
@@ -64,10 +64,10 @@ export default async function AdminInventario() {
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
 
                   {[
-                    ["Fisico estimado", v.fisico_estimado],
-                    ["Disponible", v.stock],
-                    ["Reservado", v.reservado],
-                    ["No vendible", v.no_vendible]
+                    ["Total guardado", v.fisico_estimado],
+                    ["Para vender ahora", v.stock],
+                    ["Apartado por pedidos", v.reservado],
+                    ["No se puede vender", v.no_vendible]
                   ].map(([titulo, valor]) => (
                     <div key={titulo} className="rounded-lg bg-beige p-2">
                       <p className="text-xs text-coffee/70">
@@ -84,7 +84,7 @@ export default async function AdminInventario() {
 
                 {v.produccion_pendiente > 0 && (
                   <p className="text-sm font-semibold text-honey-dark">
-                    Por elaborar: {v.produccion_pendiente}
+                    Falta preparar: {v.produccion_pendiente}
                     {v.units_per_pack > 1 &&
                       " presentaciones"}
                   </p>
@@ -103,8 +103,8 @@ export default async function AdminInventario() {
                   (v.min_stock > 0 && v.stock <= v.min_stock)) && (
                   <p className="text-xs font-medium text-red-700">
                     {v.stock === 0
-                      ? "Sin existencias disponibles"
-                      : "Revisar reposicion"}
+                      ? "Se acabó: ya no se puede vender"
+                      : "Conviene reponer pronto"}
                   </p>
                 )}
 
@@ -114,7 +114,7 @@ export default async function AdminInventario() {
         </Card>
       </Section>
 
-      <Section title="Lotes (vencen primero arriba)">
+      <Section title="Lotes (una tanda preparada o comprada; los que vencen primero, arriba)">
         {lotes.length === 0 && <EmptyState icono={Boxes} title="Sin lotes" text="Crea el primer lote para empezar a controlar el stock y los vencimientos." />}
         {lotes.map((l) => {
           const e = estadoLote(l);
@@ -128,14 +128,14 @@ export default async function AdminInventario() {
                 <Etiqueta clase={e.c} punto={e.d}>{e.t}</Etiqueta>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 border-t border-beige-dark pt-3 text-xs text-coffee/70">
-                <p>Disponible<br /><span className="text-sm font-semibold text-forest">{l.disponible}</span></p>
+                <p>Para vender<br /><span className="text-sm font-semibold text-forest">{l.disponible}</span></p>
 
-                <p>Reservado<br /><span className="text-sm font-semibold text-forest">{l.reservado}</span></p>
+                <p>Apartado<br /><span className="text-sm font-semibold text-forest">{l.reservado}</span></p>
 
-                <p>Fisico estimado<br /><span className="text-sm font-semibold text-forest">{l.fisico_estimado}</span></p>
+                <p>Total guardado<br /><span className="text-sm font-semibold text-forest">{l.fisico_estimado}</span></p>
 
-                <p>No vendible<br /><span className="text-sm font-semibold text-forest">{l.qty_available - l.disponible}</span></p>
-                <p>Elaboracion<br /><span className="text-sm font-semibold text-forest">{l.elaboracion || "-"}</span></p>
+                <p>No se puede vender<br /><span className="text-sm font-semibold text-forest">{l.qty_available - l.disponible}</span></p>
+                <p>Elaborado<br /><span className="text-sm font-semibold text-forest">{l.elaboracion || "-"}</span></p>
                 <p>Vence<br /><span className="text-sm font-semibold text-forest">{l.vence || "-"}</span></p>
               </div>
               {l.reserva_riesgo > 0 && (
