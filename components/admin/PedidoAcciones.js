@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { cambiarEstadoAccion, cancelarPedidoAccion, registrarProduccionAccion } from "../../app/admin/pedidos/actions";
+import { cambiarEstadoAccion, marcarEnviadoAccion, cancelarPedidoAccion, registrarProduccionAccion } from "../../app/admin/pedidos/actions";
 import { claseBoton } from "./ui";
 
 const SIG = { preparando: "Marcar entregado", enviado: "Marcar entregado" };
@@ -85,7 +85,7 @@ function RegistroProduccion({ code, item }) {
 }
 
 export default function PedidoAcciones({
-  code, estado, pago, esAdmin, items = []
+  code, estado, pago, esAdmin, metodo, items = []
 }) {
   const [pend, start] = useTransition();
   const [error, setError] = useState("");
@@ -109,10 +109,11 @@ export default function PedidoAcciones({
     ["confirmado", "preparando"].includes(estado);
   const campo = "min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm";
 
+  const enviar = estado === "preparando" && metodo === "entrega";
   function avanzar() {
     setError("");
     start(async () => {
-      const r = await cambiarEstadoAccion({ code, estado });
+      const r = enviar ? await marcarEnviadoAccion({ code }) : await cambiarEstadoAccion({ code, estado });
       if (r && r.error) { setError(r.error); toast.error(r.error); }
       else toast.success("Estado actualizado");
     });
@@ -131,7 +132,7 @@ export default function PedidoAcciones({
       <div className="flex flex-wrap gap-2">
         {SIG[estado] && (
           <button onClick={avanzar} disabled={pend || produccionIncompleta || pago !== "verificado"} className={claseBoton("principal", "w-full sm:w-auto")}>
-            {SIG[estado]}
+            {enviar ? "Marcar enviado" : SIG[estado]}
           </button>
         )}
         {SIG[estado] && produccionIncompleta && (

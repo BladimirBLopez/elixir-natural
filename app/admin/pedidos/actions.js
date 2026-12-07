@@ -74,6 +74,37 @@ export async function cambiarEstadoAccion(datos) {
   return { ok: true };
 }
 
+const esqEnviar = z.object({ code: z.string().trim().regex(/^PED-[0-9]{4,}$/) });
+
+export async function marcarEnviadoAccion(datos) {
+  const yo = await usuarioActual();
+  const ok = esqEnviar.safeParse(datos);
+  if (!ok.success) return { error: "Datos no validos" };
+  const { code } = ok.data;
+  try {
+    const sql = getSql();
+    await sql`select public.marcar_enviado_pedido(${code}::text, ${yo.id}::integer)`;
+  } catch (e) {
+    const msg = String(e?.message || e);
+    const mensajes = {
+      PEDIDO_NO_EXISTE: "Pedido no encontrado.",
+      ESTADO_NO_PERMITIDO: "Este pedido no puede marcarse como enviado.",
+      SOLO_ENTREGA: "Solo los pedidos con entrega a domicilio se marcan como enviados.",
+      FALTA_PAGO: "Primero registra el pago verificado.",
+      PRODUCCION_INCOMPLETA: "Todavia hay productos pendientes de elaborar.",
+      USUARIO_INVALIDO: "No tienes permiso para realizar esta operacion."
+    };
+    for (const clave of Object.keys(mensajes)) {
+      if (msg.includes(clave)) return { error: mensajes[clave] };
+    }
+    return { error: "PED-512: no se pudo marcar como enviado." };
+  }
+  revalidatePath("/admin");
+  revalidatePath("/admin/pedidos");
+  revalidatePath("/admin/pedidos/" + code);
+  return { ok: true };
+}
+
 export async function cancelarPedidoAccion(datos) {
   const yo = await exigirAdmin();
   const ok = esqCancelar.safeParse(datos);

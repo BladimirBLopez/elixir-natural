@@ -17,7 +17,7 @@ test("falta elaborar", () => {
 });
 test("listo recojo vs entrega", () => {
   assert.equal(pasoPedido({ estado: "preparando", pago: "verificado", metodo: "recojo" }).titulo, "Listo para recoger");
-  assert.equal(pasoPedido({ estado: "preparando", pago: "verificado", metodo: "entrega" }).titulo, "Listo para entregar");
+  assert.equal(pasoPedido({ estado: "preparando", pago: "verificado", metodo: "entrega" }).titulo, "Listo para enviar");
 });
 test("entregado y cancelado", () => {
   assert.equal(pasoPedido({ estado: "entregado", pago: "verificado" }).tono, "verde");
@@ -29,4 +29,9 @@ test("whatsapp", () => {
   assert.ok(mensajeWhatsApp({ ...b, estado: "preparando", metodo: "entrega" }).texto.includes("dirección"));
   assert.ok(mensajeWhatsApp({ ...b, estado: "entregado", metodo: "entrega" }).texto.includes("Gracias"));
   assert.equal(mensajeWhatsApp({ ...b, estado: "cancelado", metodo: "entrega" }), null);
+});
+test("enviado", () => {
+  assert.equal(pasoPedido({ estado: "enviado", pago: "verificado", metodo: "entrega" }).titulo, "En camino");
+  const m = mensajeWhatsApp({ code: "PED-0001", cliente: "Ana", estado: "enviado", pago: "verificado", metodo: "entrega" });
+  assert.ok(m.texto.includes("camino"));
 });
