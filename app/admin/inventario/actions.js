@@ -5,9 +5,15 @@ import { getSql } from "../../../lib/db";
 import { exigirAdmin } from "../../../lib/guard";
 
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+function codigoAuto() {
+  const hoy = new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, "");
+  const azar = Math.random().toString(36).slice(2, 5).toUpperCase();
+  return "T" + hoy + "-" + azar;
+}
 const esquema = z.object({
   variantId: z.number().int().positive(),
-  codigo: z.string().trim().min(2).max(40),
+  codigo: z.string().trim().max(40).refine((c) => c.length === 0 || c.length >= 2),
   cantidad: z.number().int().min(1).max(100000),
   elaboracion: fecha.optional().or(z.literal("")),
   vence: fecha.optional().or(z.literal("")),
@@ -21,7 +27,7 @@ export async function crearLoteAccion(datos) {
 
   if (!ok.success) {
     return {
-      error: "Revisa presentacion, codigo y cantidad"
+      error: "Revisa el producto y la cantidad. Si escribes nombre de tanda, mínimo 2 letras."
     };
   }
 
@@ -33,7 +39,7 @@ export async function crearLoteAccion(datos) {
     d.vence < d.elaboracion
   ) {
     return {
-      error: "El vencimiento no puede ser anterior a la elaboracion."
+      error: "La fecha de vencimiento no puede ser antes de la fecha en que se preparó."
     };
   }
 
@@ -61,7 +67,7 @@ export async function crearLoteAccion(datos) {
         )
         SELECT
           id,
-          ${d.codigo},
+          ${d.codigo || codigoAuto()},
           ${d.elaboracion || null}::date,
           ${d.vence || null}::date,
           ${d.cantidad}::integer,
@@ -149,19 +155,19 @@ export async function crearLoteAccion(datos) {
 
     if (r?.resultado === "variante_invalida") {
       return {
-        error: "Formato no encontrado o inactivo."
+        error: "Ese producto no existe o está desactivado."
       };
     }
 
     if (r?.resultado === "duplicado") {
       return {
-        error: "Ese codigo de lote ya existe para esta presentacion."
+        error: "Ya hay una tanda con ese nombre para este producto. Escribe otro o déjalo vacío."
       };
     }
 
     if (r?.resultado !== "creado") {
       return {
-        error: "INV-501: resultado inesperado."
+        error: "No se pudo guardar (INV-501). Avisa al administrador."
       };
     }
 
@@ -175,12 +181,12 @@ export async function crearLoteAccion(datos) {
 
     if (e?.constraint === "batches_dates_valid") {
       return {
-        error: "La fecha de vencimiento no es valida."
+        error: "La fecha de vencimiento no es válida."
       };
     }
 
     return {
-      error: "INV-500: no se pudo crear el lote."
+      error: "No se pudo agregar el stock (INV-500). Avisa al administrador."
     };
   }
 
@@ -199,7 +205,7 @@ export async function registrarMermaAccion(datos) {
   const yo = await exigirAdmin();
   const ok = esquemaMerma.safeParse(datos);
   if (!ok.success) {
-    return { error: "Revisa cantidad y motivo (minimo 3 letras)." };
+    return { error: "Revisa la cantidad y escribe el motivo (mínimo 3 letras)." };
   }
   const d = ok.data;
   try {
@@ -207,10 +213,10 @@ export async function registrarMermaAccion(datos) {
     await sql`select public.registrar_merma(${d.loteId}::bigint, ${d.cantidad}::integer, ${d.motivo}::text, ${yo.id}::integer)`;
   } catch (e) {
     const m = String(e?.message || "");
-    if (m.includes("MERMA_MAYOR_AL_STOCK")) return { error: "La merma es mayor al stock del lote." };
-    if (m.includes("LOTE_NO_EXISTE")) return { error: "El lote no existe." };
+    if (m.includes("MERMA_MAYOR_AL_STOCK")) return { error: "Es más de lo que queda en esa tanda." };
+    if (m.includes("LOTE_NO_EXISTE")) return { error: "Esa tanda no existe." };
     if (m.includes("registrar_merma")) return { error: "Falta aplicar db/19 en Neon." };
-    return { error: "INV-502: no se pudo registrar la merma." };
+    return { error: "No se pudo guardar (INV-502). Avisa al administrador." };
   }
   revalidatePath("/", "layout");
   return { ok: true };

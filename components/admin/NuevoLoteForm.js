@@ -44,8 +44,8 @@ export default function NuevoLoteForm({ variantes }) {
               {variantes.map((v) => (<option key={v.id} value={v.id}>{v.producto} ({v.label})</option>))}
             </select>
           </label>
-          <label className="block text-sm font-medium text-forest">Nombre o código de la tanda
-            <input className={campo} value={f.codigo} onChange={set("codigo")} placeholder="Ej: KEF-0112" />
+          <label className="block text-sm font-medium text-forest">Nombre de la tanda (si lo dejas vacío, se pone solo)
+            <input className={campo} value={f.codigo} onChange={set("codigo")} placeholder="Vacío = se pone solo" />
           </label>
           <label className="block text-sm font-medium text-forest">Cantidad
             <input className={campo} value={f.cantidad} onChange={set("cantidad")} inputMode="numeric" />
