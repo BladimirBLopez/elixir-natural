@@ -3,7 +3,7 @@ import { Snowflake, Star } from "lucide-react";
 import { fmt, minPrice } from "../lib/catalog";
 import AddToCartButton from "./AddToCartButton";
 
-export default function ProductCard({ p }) {
+export default function ProductCard({ p, ocultarDestacado = false }) {
   const multi = p.variants.length > 1;
   const sinStock = p.variants.every((v) => !(v.stock > 0));
   const encargo = !!p.porPedido && sinStock;
@@ -21,7 +21,7 @@ export default function ProductCard({ p }) {
           )}
         </div>
         <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
-          {p.featured ? (
+          {p.featured && !ocultarDestacado ? (
             <span className="flex items-center gap-1 rounded-full bg-honey px-2 py-0.5 text-xs font-semibold text-forest-dark"><Star size={12} /> Destacado</span>
           ) : null}
           {p.coldChain ? (

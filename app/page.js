@@ -115,7 +115,7 @@ export default async function Home() {
             </Link>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
-            {featured.map((p) => <ProductCard key={p.id} p={p} />)}
+            {featured.map((p) => <ProductCard key={p.id} p={p} ocultarDestacado />)}
           </div>
         </section>
       ) : null}
