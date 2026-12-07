@@ -30,7 +30,7 @@ export default function ProductBuy({ name, variants }) {
     <div className="mt-6 rounded-2xl border border-beige-dark bg-white p-5 shadow-lg">
       {variants.length > 1 ? (
         <div>
-          <p className="text-sm font-semibold text-forest">Presentación</p>
+          <p className="text-sm font-semibold text-forest">Formato</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {variants.map((x, k) => {
               const sin = !(x.stock > 0) && !x.porPedido;
@@ -49,7 +49,7 @@ export default function ProductBuy({ name, variants }) {
           </div>
         </div>
       ) : (
-        <p className="text-sm text-coffee/70">Presentación: <span className="font-semibold text-coffee">{v.label}</span></p>
+        <p className="text-sm text-coffee/70">Formato: <span className="font-semibold text-coffee">{v.label}</span></p>
       )}
       <p className="mt-5 font-serif text-4xl font-bold text-forest">{money(total)}</p>
       {agotado ? (

@@ -22,7 +22,7 @@ export async function crearLoteAccion(datos) {
   try {
     const sql = getSql();
     const v = await sql`select id from variants where id = ${d.variantId} and active limit 1`;
-    if (!v[0]) return { error: "Presentacion no encontrada" };
+    if (!v[0]) return { error: "Formato no encontrado" };
     const dup = await sql`select id from batches where variant_id = ${d.variantId} and batch_code = ${d.codigo} limit 1`;
     if (dup[0]) return { error: "Ese código de lote ya existe para esta presentación" };
     const f = await sql`insert into batches (variant_id, batch_code, produced_on, expires_on, qty_initial, qty_available, storage_notes) values (${d.variantId}, ${d.codigo}, ${d.elaboracion || null}, ${d.vence || null}, ${d.cantidad}, ${d.cantidad}, ${d.notas || null}) returning id`;

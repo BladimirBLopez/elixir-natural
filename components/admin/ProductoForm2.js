@@ -210,7 +210,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         )}
       </Tarjeta>
 
-      <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Presentaciones y precios" : "Precio"}>
+      <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Formatos y precios" : "Precio"}>
         {vs.map((v, n) => {
           const p = num(v.price);
           const c = num(v.cost || 0);
