@@ -29,6 +29,9 @@ export default async function AdminFinanzas({ searchParams }) {
         <StatCard label="Lo que te costo lo vendido" value={fmt(d.costo)} />
         <StatCard label="Gastos" value={fmt(d.totalGastos)} />
         <StatCard label="Ganancia" value={fmt(d.ganancia)} tone={d.ganancia < 0 ? "alerta" : "forest"} />
+        <div className="col-span-2">
+          <StatCard label="Compras del mes" value={fmt(d.compras)} hint="Plata que saliste a comprar insumos. No se resta de la ganancia: ya esta en lo que te costo lo vendido." />
+        </div>
       </div>
 
       {d.sinCosto > 0 && (
