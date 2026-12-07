@@ -20,7 +20,7 @@ export default function CartDrawer() {
           <h2 className="flex items-center gap-2 font-serif text-xl font-bold text-forest">
             <ShoppingBag size={22} /> Tu carrito {count > 0 ? <span className="text-sm font-normal text-coffee/60">({count})</span> : null}
           </h2>
-          <button onClick={() => setOpen(false)} aria-label="Cerrar" className="rounded-full p-2 text-forest transition hover:bg-beige"><X size={22} /></button>
+          <button onClick={() => setOpen(false)} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition hover:bg-beige"><X size={22} /></button>
         </div>
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
@@ -43,11 +43,11 @@ export default function CartDrawer() {
                   </div>
                   <div className="mt-3 flex items-center justify-between">
                     <div className="flex items-center rounded-full border border-beige-dark bg-white">
-                      <button onClick={() => setQty(x.id, x.qty - 1)} className="p-2.5 text-forest" aria-label="Menos"><Minus size={16} /></button>
+                      <button onClick={() => setQty(x.id, x.qty - 1)} className="flex h-11 w-11 items-center justify-center text-forest" aria-label="Menos"><Minus size={16} /></button>
                       <span className="w-8 text-center text-sm font-semibold">{x.qty}</span>
-                      <button onClick={() => setQty(x.id, x.qty + 1)} className="p-2.5 text-forest" aria-label="Más"><Plus size={16} /></button>
+                      <button onClick={() => setQty(x.id, x.qty + 1)} className="flex h-11 w-11 items-center justify-center text-forest" aria-label="Más"><Plus size={16} /></button>
                     </div>
-                    <button onClick={() => remove(x.id)} className="rounded-full p-2 text-coffee/60 transition hover:bg-red-50 hover:text-red-700" aria-label="Quitar"><Trash2 size={18} /></button>
+                    <button onClick={() => remove(x.id)} className="flex h-11 w-11 items-center justify-center rounded-full text-coffee/60 transition hover:bg-red-50 hover:text-red-700" aria-label="Quitar"><Trash2 size={18} /></button>
                   </div>
                 </li>
               ))}
@@ -63,7 +63,7 @@ export default function CartDrawer() {
               <a href={href} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 active:scale-95">
                 <MessageCircle size={20} /> Pedir por WhatsApp
               </a>
-              <button onClick={clear} className="mt-3 w-full text-center text-sm text-coffee/60 transition hover:text-coffee">Vaciar carrito</button>
+              <button onClick={clear} className="mt-1 min-h-[44px] w-full text-center text-sm text-coffee/60 transition hover:text-coffee">Vaciar carrito</button>
             </div>
           </>
         )}

@@ -44,13 +44,13 @@ export default function Navbar({ logo = "" }) {
             ))}
           </nav>
           <div className="flex items-center gap-4">
-            <button onClick={() => setCartOpen(true)} className="relative rounded-full p-2 text-forest transition hover:bg-beige" aria-label="Carrito">
+            <button onClick={() => setCartOpen(true)} className="relative rounded-full p-2.5 text-forest transition hover:bg-beige" aria-label="Carrito">
               <ShoppingBag size={24} />
               {count > 0 ? (
                 <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-honey px-1 text-xs font-bold text-forest-dark">{count}</span>
               ) : null}
             </button>
-            <button onClick={() => setOpen(!open)} className="rounded-full p-2 text-forest transition hover:bg-beige md:hidden" aria-label="Menú">
+            <button onClick={() => setOpen(!open)} className="rounded-full p-2.5 text-forest transition hover:bg-beige md:hidden" aria-label="Menú">
               {open ? <X size={26} /> : <Menu size={26} />}
             </button>
           </div>

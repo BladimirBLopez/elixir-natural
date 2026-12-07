@@ -44,11 +44,11 @@ export default function ProductCard({ p }) {
         </p>
         <div className="mt-auto pt-3">
           {agotado ? (
-            <span className="block rounded-full bg-beige py-2.5 text-center text-sm font-semibold text-coffee/60">No disponible</span>
+            <span className="block rounded-full bg-beige py-3 text-center text-sm font-semibold text-coffee/60">No disponible</span>
           ) : encargo ? (
-            <Link href={href} className="btn-primary w-full px-4 py-2.5">Encargar</Link>
+            <Link href={href} className="btn-primary w-full px-4">Encargar</Link>
           ) : multi ? (
-            <Link href={href} className="btn-outline w-full px-4 py-2.5">Ver opciones</Link>
+            <Link href={href} className="btn-outline w-full px-4">Ver opciones</Link>
           ) : (
             <AddToCartButton item={{ id: v0.id, name: p.name, label: v0.label, price: v0.price }} />
           )}

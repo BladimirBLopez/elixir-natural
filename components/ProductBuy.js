@@ -40,7 +40,7 @@ export default function ProductBuy({ name, variants }) {
                   type="button"
                   disabled={sin}
                   onClick={() => elegir(k)}
-                  className={"rounded-full border px-4 py-2 text-sm font-medium transition " + (k === i ? "border-forest bg-forest text-beige" : "border-beige-dark bg-white text-coffee hover:border-honey") + (sin ? " cursor-not-allowed opacity-50 line-through" : "")}
+                  className={"inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm font-medium transition " + (k === i ? "border-forest bg-forest text-beige" : "border-beige-dark bg-white text-coffee hover:border-honey") + (sin ? " cursor-not-allowed opacity-50 line-through" : "")}
                 >
                   {x.label}{sin ? " (agotado)" : ""}
                 </button>
@@ -63,9 +63,9 @@ export default function ProductBuy({ name, variants }) {
       )}
       <div className="mt-4 flex items-center gap-4">
         <div className="flex items-center rounded-full border border-beige-dark bg-white">
-          <button type="button" disabled={agotado} onClick={() => setQty(Math.max(1, qty - 1))} className="p-3 text-forest disabled:opacity-40" aria-label="Menos"><Minus size={18} /></button>
+          <button type="button" disabled={agotado} onClick={() => setQty(Math.max(1, qty - 1))} className="flex h-11 w-11 items-center justify-center text-forest disabled:opacity-40" aria-label="Menos"><Minus size={18} /></button>
           <span className="w-8 text-center font-semibold">{agotado ? 0 : qty}</span>
-          <button type="button" disabled={agotado || qty >= max} onClick={() => setQty(Math.min(max, qty + 1))} className="p-3 text-forest disabled:opacity-40" aria-label="Más"><Plus size={18} /></button>
+          <button type="button" disabled={agotado || qty >= max} onClick={() => setQty(Math.min(max, qty + 1))} className="flex h-11 w-11 items-center justify-center text-forest disabled:opacity-40" aria-label="Más"><Plus size={18} /></button>
         </div>
         <button
           type="button"

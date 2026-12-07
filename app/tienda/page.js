@@ -63,7 +63,7 @@ export default async function Tienda({ searchParams }) {
     const s = p.toString();
     return s ? `/tienda?${s}` : "/tienda";
   };
-  const pill = "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ";
+  const pill = "inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 text-sm font-medium transition ";
   const on = "border-forest bg-forest text-beige";
   const off = "border-beige-dark bg-white text-coffee hover:border-honey";
 
