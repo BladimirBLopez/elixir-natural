@@ -10,6 +10,7 @@ import PedidoAcciones from "../../../../components/admin/PedidoAcciones";
 import PedidoPago from "../../../../components/admin/PedidoPago";
 import PedidoWhatsApp from "../../../../components/admin/PedidoWhatsApp";
 import BotonImprimir from "../../../../components/admin/BotonImprimir";
+import { pasoPedido, metodoDe } from "../../../../lib/pedido-flujo.mjs";
 
 export const metadata = { title: "Pedido | Admin" };
 
@@ -20,6 +21,9 @@ export default async function AdminPedido({ params }) {
   if (!p) notFound();
 
   const fila = "flex items-center gap-2";
+  const porElaborar = p.items.filter((i) => i.produccionControlable && i.cantidadProducida < i.cantidad).length;
+  const paso = pasoPedido({ estado: p.estado, pago: p.pago, metodo: metodoDe(p.entrega), porElaborar });
+  const tonos = { ambar: "bg-amber-100 text-amber-900", verde: "bg-green-100 text-green-900", rojo: "bg-red-100 text-red-900" };
 
   return (
     <div className="area-imprimir space-y-4">
@@ -55,6 +59,11 @@ export default async function AdminPedido({ params }) {
           {p.entrega && <li className={fila}><MapPin size={16} className="shrink-0 text-coffee/50" />{p.entrega}</li>}
         </ul>
       </Card>
+
+      <div className={"no-imprimir rounded-2xl p-4 " + (tonos[paso.tono] || "bg-beige text-coffee")}>
+        <p className="text-lg font-bold">{paso.titulo}</p>
+        <p className="mt-1 text-sm">{paso.detalle}</p>
+      </div>
 
       <div className="no-imprimir flex flex-wrap gap-2">
         <PedidoPago code={p.id} pago={p.pago} estado={p.estado} esAdmin={u.role === "admin"} />
