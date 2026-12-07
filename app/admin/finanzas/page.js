@@ -16,7 +16,7 @@ export default async function AdminFinanzas({ searchParams }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Finanzas" subtitle={"Mes " + d.mes + ". Ganancia = cobrado menos lo que te costo lo vendido y los gastos."} />
+      <PageHeader title="Finanzas" subtitle={"Mes " + d.mes + ". Ganancia = cobrado (solo lo que tiene costo cargado) menos lo que te costo y los gastos."} />
       <div className="flex gap-2">
         <Link href={"/admin/finanzas?mes=" + d.ant} className={claseBoton("secundario")}>Mes anterior</Link>
         {d.mes < d.actual && (
@@ -33,7 +33,7 @@ export default async function AdminFinanzas({ searchParams }) {
 
       {d.sinCosto > 0 && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Ojo: {d.sinCosto} unidades se vendieron sin costo cargado. La ganancia sale inflada hasta registrar una compra con su costo.
+          Ojo: {d.sinCosto} unidades (Bs {d.ventaSinCosto.toFixed(2)}) se vendieron sin costo cargado. No entran en la ganancia porque no se sabe cuanto ganaste con ellas.
         </p>
       )}
       {d.sinPagoN > 0 && (
