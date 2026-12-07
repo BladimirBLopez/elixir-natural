@@ -8,6 +8,7 @@ import { ogImagen } from "../lib/og";
 import ShowOnPublic from "../components/ShowOnPublic";
 import WhatsAppButton from "../components/WhatsAppButton";
 import { Inter, Playfair_Display } from "next/font/google";
+import { TIENDA_TITULO, TIENDA_DESC, TIENDA_CORTA } from "../lib/textos-tienda";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif" });
@@ -16,14 +17,14 @@ export async function generateMetadata() {
   const img = await ogImagen();
   return {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://elixirnatural.shop"),
-  title: "Elixir Natural | Pan, kéfir y propóleo en Bolivia",
-  description: "Pan, kéfir y propóleo naturales hechos con cuidado. Pide por la web o por WhatsApp.",
+  title: `Elixir Natural | ${TIENDA_TITULO}`,
+  description: TIENDA_DESC,
   openGraph: {
     type: "website",
     locale: "es_BO",
     siteName: "Elixir Natural",
-    title: "Elixir Natural | Pan, kéfir y propóleo en Bolivia",
-    description: "Pan, kéfir y propóleo naturales hechos con cuidado. Pide por la web o por WhatsApp.",
+    title: `Elixir Natural | ${TIENDA_TITULO}`,
+    description: TIENDA_DESC,
     ...(img ? { images: [img] } : {}),
   },
   };

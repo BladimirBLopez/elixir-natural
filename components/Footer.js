@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Clock, Leaf, Mail, MapPin, MessageCircle } from "lucide-react";
+import { TIENDA_TITULO, TIENDA_DESC, TIENDA_CORTA } from "../lib/textos-tienda";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 
@@ -13,7 +14,7 @@ export default function Footer({ a = {} }) {
             {a.logo_url ? <img src={a.logo_url} alt="Elixir Natural" className="h-12 w-auto rounded-lg bg-cream p-1" /> : <><Leaf size={24} className="text-honey" /> Elixir <span className="text-honey">Natural</span></>}
           </p>
           <p className="mt-3 max-w-xs text-sm text-beige-dark">
-            Productos naturales hechos con cuidado: pan, kéfir y propóleo.
+            {TIENDA_CORTA}
           </p>
         </div>
         <div>

@@ -3,6 +3,7 @@ import { Search, X } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
 import { getCategories, getProducts, minPrice } from "../../lib/catalog";
 import { ogImagen } from "../../lib/og";
+import { TIENDA_TITULO, TIENDA_DESC, TIENDA_CORTA } from "../../lib/textos-tienda";
 
 export async function generateMetadata({ searchParams }) {
   const sp = await searchParams;
@@ -13,7 +14,7 @@ export async function generateMetadata({ searchParams }) {
   const title = c ? `${c.name} | Elixir Natural` : "Tienda | Elixir Natural";
   const description = c
     ? `${c.name} de Elixir Natural: productos naturales hechos con cuidado, en Bolivia. Mira los productos y haz tu pedido en línea.`
-    : "Tienda de Elixir Natural: pan, kéfir y propóleo hechos con cuidado, en Bolivia. Mira el catálogo y haz tu pedido en línea.";
+    : `Tienda de Elixir Natural: ${TIENDA_CORTA} En Bolivia. Mira el catálogo y haz tu pedido en línea.`;
   const img = await ogImagen();
   return {
     title,
@@ -72,7 +73,7 @@ export default async function Tienda({ searchParams }) {
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-10">
           <p className="text-xs font-semibold uppercase tracking-widest text-honey">Elixir Natural</p>
           <h1 className="mt-1 font-serif text-3xl font-bold text-white md:text-4xl">Tienda</h1>
-          <p className="mt-2 text-sm text-beige-dark">Pan, kéfir y propóleo, hechos con cuidado.</p>
+          <p className="mt-2 text-sm text-beige-dark">{TIENDA_CORTA}</p>
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-4 pb-8">
