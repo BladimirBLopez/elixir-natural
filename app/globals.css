@@ -64,3 +64,8 @@ body { background: #fbf8f2; color: #3b2819; }
 
 @keyframes escaneo { 0% { top: 8%; } 50% { top: 88%; } 100% { top: 8%; } }
 .linea-escaneo { animation: escaneo 2s ease-in-out infinite; }
+
+@media print {
+  .no-imprimir, header, nav, aside, footer { display: none !important; }
+  body { background: #fff !important; }
+}

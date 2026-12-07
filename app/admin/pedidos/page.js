@@ -85,6 +85,10 @@ export default async function AdminPedidos({ searchParams }) {
             Cantidades expresadas en presentaciones de venta.
           </p>
 
+          <Link href="/admin/pedidos/preparar" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-forest px-4 text-sm font-medium text-cream">
+            Ver e imprimir hoja Que preparar
+          </Link>
+
           {produccion.length === 0 ? (
             <p className="mt-4 text-sm text-coffee/70">
               No hay encargos pendientes de planificacion.

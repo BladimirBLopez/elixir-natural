@@ -9,6 +9,7 @@ import { Card } from "../../../../components/admin/ui";
 import PedidoAcciones from "../../../../components/admin/PedidoAcciones";
 import PedidoPago from "../../../../components/admin/PedidoPago";
 import PedidoWhatsApp from "../../../../components/admin/PedidoWhatsApp";
+import BotonImprimir from "../../../../components/admin/BotonImprimir";
 
 export const metadata = { title: "Pedido | Admin" };
 
@@ -22,7 +23,7 @@ export default async function AdminPedido({ params }) {
 
   return (
     <div className="space-y-4">
-      <Link href="/admin/pedidos" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-coffee">
+      <Link href="/admin/pedidos" className="no-imprimir inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-coffee">
         <ArrowLeft size={18} />
         Pedidos
       </Link>
@@ -51,10 +52,11 @@ export default async function AdminPedido({ params }) {
         </ul>
       </Card>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="no-imprimir flex flex-wrap gap-2">
         <PedidoPago code={p.id} pago={p.pago} estado={p.estado} esAdmin={u.role === "admin"} />
         <PedidoAcciones code={p.id} estado={p.estado} pago={p.pago} esAdmin={u.role === "admin"} items={p.items} />
         <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} />
+        <BotonImprimir texto="Imprimir ticket" />
       </div>
 
       <Card>
