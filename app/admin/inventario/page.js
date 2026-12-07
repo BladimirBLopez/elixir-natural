@@ -1,3 +1,4 @@
+import MermaForm from "../../../components/admin/MermaForm";
 import { usuarioActual } from "../../../lib/guard";
 import { cargarInventario } from "../../../lib/services/inventario";
 import { nombreModalidad } from "../../../lib/comercial.mjs";
@@ -144,6 +145,7 @@ export default async function AdminInventario() {
               )}
 
               {l.storage_notes && <p className="mt-2 text-xs text-coffee/70">{l.storage_notes}</p>}
+              {l.qty_available > 0 && <MermaForm loteId={l.id} max={l.qty_available} />}
             </Card>
           );
         })}

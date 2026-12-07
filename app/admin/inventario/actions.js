@@ -188,3 +188,30 @@ export async function crearLoteAccion(datos) {
 
   return { ok: true };
 }
+
+const esquemaMerma = z.object({
+  loteId: z.number().int().positive(),
+  cantidad: z.number().int().min(1).max(100000),
+  motivo: z.string().trim().min(3).max(200),
+});
+
+export async function registrarMermaAccion(datos) {
+  const yo = await exigirAdmin();
+  const ok = esquemaMerma.safeParse(datos);
+  if (!ok.success) {
+    return { error: "Revisa cantidad y motivo (minimo 3 letras)." };
+  }
+  const d = ok.data;
+  try {
+    const sql = getSql();
+    await sql`select public.registrar_merma(${d.loteId}::bigint, ${d.cantidad}::integer, ${d.motivo}::text, ${yo.id}::integer)`;
+  } catch (e) {
+    const m = String(e?.message || "");
+    if (m.includes("MERMA_MAYOR_AL_STOCK")) return { error: "La merma es mayor al stock del lote." };
+    if (m.includes("LOTE_NO_EXISTE")) return { error: "El lote no existe." };
+    if (m.includes("registrar_merma")) return { error: "Falta aplicar db/19 en Neon." };
+    return { error: "INV-502: no se pudo registrar la merma." };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
