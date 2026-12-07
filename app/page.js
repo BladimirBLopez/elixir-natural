@@ -36,7 +36,7 @@ export default async function Home() {
             <div className="absolute inset-0 bg-forest-dark/70" />
           </>
         ) : null}
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-9 md:grid-cols-2 md:py-20">
           <div className="fade-up">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-honey">
               <Leaf size={16} /> Naturaleza en cada producto
@@ -47,7 +47,7 @@ export default async function Home() {
             <p className="mt-4 max-w-md text-beige-dark">
               {aj.hero_texto || HERO_TEXTO}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3 md:mt-8">
               <Link href="/tienda" className="inline-flex items-center gap-2 rounded-full bg-honey px-6 py-3 text-sm font-semibold text-forest-dark transition hover:bg-honey-light active:scale-95">
                 <ShoppingBag size={18} /> {aj.hero_boton || HERO_BOTON} <ArrowRight size={16} />
               </Link>
