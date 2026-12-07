@@ -25,7 +25,7 @@ export default function NuevoLoteForm({ variantes }) {
       });
       if (r && r.error) toast.error(r.error);
       else {
-        toast.success("Lote creado");
+        toast.success("Stock agregado");
         setAbierto(false);
         setF({ ...f, codigo: "", cantidad: "", elaboracion: "", vence: "", notas: "" });
       }
@@ -35,32 +35,32 @@ export default function NuevoLoteForm({ variantes }) {
   return (
     <div className="space-y-3">
       <Boton variante={abierto ? "secundario" : "principal"} onClick={() => setAbierto(!abierto)}>
-        {abierto ? "Cerrar" : "+ Nuevo lote"}
+        {abierto ? "Cerrar" : "+ Agregar stock"}
       </Boton>
       {abierto && (
         <div className="space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
-          <label className="block text-sm font-medium text-forest">Formato
+          <label className="block text-sm font-medium text-forest">Producto y presentación
             <select className={campo} value={f.variantId} onChange={set("variantId")}>
               {variantes.map((v) => (<option key={v.id} value={v.id}>{v.producto} ({v.label})</option>))}
             </select>
           </label>
-          <label className="block text-sm font-medium text-forest">Codigo de lote
+          <label className="block text-sm font-medium text-forest">Nombre o código de la tanda
             <input className={campo} value={f.codigo} onChange={set("codigo")} placeholder="Ej: KEF-0112" />
           </label>
           <label className="block text-sm font-medium text-forest">Cantidad
             <input className={campo} value={f.cantidad} onChange={set("cantidad")} inputMode="numeric" />
           </label>
-          <label className="block text-sm font-medium text-forest">Elaboracion (opcional)
+          <label className="block text-sm font-medium text-forest">Fecha en que se preparó (opcional)
             <input type="date" className={campo} value={f.elaboracion} onChange={set("elaboracion")} />
           </label>
-          <label className="block text-sm font-medium text-forest">Vencimiento (opcional)
+          <label className="block text-sm font-medium text-forest">Fecha de vencimiento (opcional)
             <input type="date" className={campo} value={f.vence} onChange={set("vence")} />
           </label>
           <label className="block text-sm font-medium text-forest">Notas (opcional)
             <input className={campo} value={f.notas} onChange={set("notas")} />
           </label>
           <Boton className="w-full" onClick={guardar} disabled={pend}>
-            {pend ? "Guardando..." : "Guardar lote"}
+            {pend ? "Guardando..." : "Guardar"}
           </Boton>
         </div>
       )}

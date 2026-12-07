@@ -40,14 +40,14 @@ export default async function AdminInventario() {
       {u.role === "admin" ? (
         <NuevoLoteForm variantes={variantes} />
       ) : (
-        <p className="text-xs text-coffee/70">Solo el administrador puede crear lotes.</p>
+        <p className="text-xs text-coffee/70">Solo el administrador puede agregar stock.</p>
       )}
 
       <Section title="Lo que tienes, por producto">
         <p className="text-xs text-coffee/70">
-    El disponible considera lotes activos y vigentes.
-    El fisico estimado incluye las reservas y las
-    existencias no vendibles.
+    Lo que se puede vender son las tandas en buen estado y que no han vencido.
+    El total guardado incluye lo apartado por pedidos y lo que
+    no se puede vender.
   </p>
         <Card>
           <ul className="divide-y divide-beige-dark text-sm text-coffee">
@@ -95,8 +95,8 @@ export default async function AdminInventario() {
 
                 {v.reserva_riesgo > 0 && (
                   <p className="rounded-lg bg-red-50 p-2 text-xs text-red-700">
-                    Hay {v.reserva_riesgo} unidades reservadas
-                    en lotes bloqueados o vencidos.
+                    Hay {v.reserva_riesgo} unidades apartadas por pedidos
+                    en tandas bloqueadas o vencidas.
                   </p>
                 )}
 
@@ -117,8 +117,8 @@ export default async function AdminInventario() {
         </Card>
       </Section>
 
-      <Section title="Lotes (una tanda preparada o comprada; los que vencen primero, arriba)">
-        {lotes.length === 0 && <EmptyState icono={Boxes} title="Sin lotes" text="Crea el primer lote para empezar a controlar el stock y los vencimientos." />}
+      <Section title="Tandas (lo que entró o preparaste; las que vencen primero, arriba)">
+        {lotes.length === 0 && <EmptyState icono={Boxes} title="Sin tandas" text="Agrega la primera tanda para empezar a controlar el stock y los vencimientos." />}
         {lotesVivos.map((l) => {
           const e = estadoLote(l);
           return (
@@ -126,7 +126,7 @@ export default async function AdminInventario() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-semibold text-forest">{l.producto} · {l.label}</p>
-                  <p className="text-xs text-coffee/70">Lote {l.batch_code}</p>
+                  <p className="text-xs text-coffee/70">Tanda {l.batch_code}</p>
                 </div>
                 <Etiqueta clase={e.c} punto={e.d}>{e.t}</Etiqueta>
               </div>
@@ -143,7 +143,7 @@ export default async function AdminInventario() {
               </div>
               {l.reserva_riesgo > 0 && (
                 <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs text-red-700">
-                  Revisar reservas de este lote antes de entregar.
+                  Revisa los pedidos apartados de esta tanda antes de entregar.
                 </p>
               )}
 
@@ -154,10 +154,10 @@ export default async function AdminInventario() {
         })}
         {lotesVacios.length > 0 && (
           <details className="rounded-xl border border-beige-dark bg-white p-3 text-sm text-coffee">
-            <summary className="min-h-[44px] cursor-pointer font-medium text-forest">Lotes terminados ({lotesVacios.length})</summary>
+            <summary className="min-h-[44px] cursor-pointer font-medium text-forest">Tandas terminadas ({lotesVacios.length})</summary>
             <ul className="mt-2 space-y-1 text-xs text-coffee/70">
               {lotesVacios.map((l) => (
-                <li key={l.id}>{l.producto} · {l.label} · Lote {l.batch_code} · Vence: {l.vence || "-"}</li>
+                <li key={l.id}>{l.producto} · {l.label} · Tanda {l.batch_code} · Vence: {l.vence || "-"}</li>
               ))}
             </ul>
           </details>

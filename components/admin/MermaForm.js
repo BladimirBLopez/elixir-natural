@@ -24,7 +24,7 @@ export default function MermaForm({ loteId, max }) {
     return (
       <button type="button" onClick={() => setAbierto(true)}
         className="mt-3 inline-flex min-h-[44px] items-center rounded-xl border border-beige-dark bg-white px-4 text-sm font-medium text-coffee">
-        Registrar merma
+        Se perdió o se dañó algo
       </button>
     );
   }
@@ -38,7 +38,7 @@ export default function MermaForm({ loteId, max }) {
       <div className="flex gap-2">
         <button type="button" disabled={pendiente} onClick={enviar}
           className="min-h-[44px] flex-1 rounded-xl bg-forest px-4 text-sm font-medium text-cream disabled:opacity-60">
-          {pendiente ? "Guardando..." : "Guardar merma"}
+          {pendiente ? "Guardando..." : "Guardar"}
         </button>
         <button type="button" onClick={() => setAbierto(false)}
           className="min-h-[44px] rounded-xl border border-beige-dark bg-white px-4 text-sm font-medium text-coffee">
