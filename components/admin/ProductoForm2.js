@@ -88,7 +88,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         destino.current = "atras";
         setAviso(true);
       } else {
-        trampa.current = false;
+        if (trampa.current) { trampa.current = false; window.history.back(); }
       }
     }
     function clic(e) {
@@ -117,7 +117,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
     base.current = JSON.stringify(ult.current);
     setAviso(false);
     const d = destino.current;
-    if (d === "atras") window.history.go(trampa.current ? -2 : -1);
+    if (d === "atras") { const t = trampa.current; trampa.current = false; window.history.go(t ? -2 : -1); }
     else if (d) window.location.href = d;
   }
 
