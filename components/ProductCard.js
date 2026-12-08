@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Snowflake, Star } from "lucide-react";
 import { fmt, minPrice } from "../lib/catalog";
 import AddToCartButton from "./AddToCartButton";
-import { disponibilidadVariante } from "../lib/comercial.mjs";
+import { disponibilidadVariante, etiquetaPreparacion } from "../lib/comercial.mjs";
 
 export default function ProductCard({ p, ocultarDestacado = false }) {
   const multi = p.variants.length > 1;
@@ -35,8 +35,10 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
         {agotado ? (
           <span className="absolute bottom-2 left-2 rounded-full bg-coffee px-3 py-1 text-xs font-semibold text-beige">{programado ? "Calendario por confirmar" : "Agotado"}</span>
         ) : (encargo || programado) ? (
-          <span className="absolute bottom-2 left-2 rounded-full bg-honey px-3 py-1 text-xs font-bold text-forest-dark shadow-md ring-2 ring-white">{programado ? "Producción semanal" : "Por encargo"}</span>
-        ) : null}
+          <span className="absolute bottom-2 left-2 rounded-full bg-honey px-3 py-1 text-xs font-bold text-forest-dark shadow-md ring-2 ring-white">{programado ? "Entrega sábado" : etiquetaPreparacion(p.variants)}</span>
+        ) : (
+          <span className="absolute bottom-2 left-2 rounded-full bg-forest px-3 py-1 text-xs font-semibold text-beige">Disponible</span>
+        )}
       </Link>
       <div className="flex flex-1 flex-col p-4">
         <Link href={href}>
@@ -57,7 +59,7 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
             )
           ) : (encargo || programado) ? (
             <Link href={href} className="btn-primary w-full px-4">
-              {programado ? "Ver próximo ciclo" : "Encargar"}
+              {programado ? "Pedir para el sábado" : "Encargar"}
             </Link>
           ) : multi ? (
             <Link href={href} className="btn-outline w-full px-4">Ver opciones</Link>
