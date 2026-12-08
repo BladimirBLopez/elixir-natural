@@ -267,6 +267,15 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
       ).units_per_pack}
     </p>
   )}
+              {v.id && producto && !["make_to_order", "scheduled"].includes(producto?.sale_mode) && (() => {
+                const o = producto.variantes.find((x) => x.id === v.id);
+                return o && o.stock !== undefined ? (
+                  <p className="rounded-lg bg-beige p-2 text-sm font-medium text-forest">
+                    En estante: {Number(o.stock) + Number(o.apartado || 0)}
+                    {Number(o.apartado) > 0 ? " (" + o.apartado + " apartados por pedidos)" : ""}
+                  </p>
+                ) : null;
+              })()}
               <div className="grid grid-cols-2 gap-2">
                 <label className="block text-xs font-medium text-forest">¿A cuánto lo vendes? (Bs)
                   <input className={campo} value={v.price} onChange={setV(n, "price")} inputMode="decimal" />
@@ -281,10 +290,10 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                   {gana >= 0 && p > 0 ? " · " + Math.round((gana / p) * 100) + " %" : ""}
                 </p>
               )}
-              <details className="text-sm">
+              <details open className={"text-sm" + (["make_to_order", "scheduled"].includes(producto?.sale_mode) && vs.length === 1 ? " hidden" : "")}>
                 <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">{vs.length > 1 ? "Aviso de poco stock y código de barras" : "Aviso de poco stock"}</summary>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <label className="block text-xs font-medium text-forest">Avísame cuando queden este número o menos
+                  <label className={"block text-xs font-medium text-forest" + (["make_to_order", "scheduled"].includes(producto?.sale_mode) ? " hidden" : "")}>Avísame cuando queden este número o menos
                     <input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" />
                   </label>
                   {vs.length > 1 && barrasBloque(v, n)}
