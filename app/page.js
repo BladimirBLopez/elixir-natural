@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Droplets, Coffee, Leaf, Milk, ShoppingBag, Snowflake, Sparkles } from "lucide-react";
 import WhatsAppIcon from "../components/WhatsAppIcon";
-import ProductCard from "../components/ProductCard";
-import { WHATSAPP, getCategories, getProducts } from "../lib/catalog";
+import { WHATSAPP, getHomeCategories } from "../lib/catalog";
 import { getAjustes } from "../lib/settings";
 import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../lib/textos-inicio";
 
-const iconos = [Milk, Droplets, Coffee, Sparkles, Leaf, Snowflake];
 const DESC_CAT = {
   probioticos: "Kéfir de leche, preparado con cuidado.",
   "miel-y-derivados": "Miel, propóleo y crema de miel.",
@@ -31,9 +29,7 @@ const pasos = [
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
-  const [cats, todos, aj] = await Promise.all([getCategories(), getProducts(), getAjustes()]);
-  const featured = todos.filter((p) => p.featured);
-  const fotos = featured.filter((p) => p.image).slice(0, 3);
+    const [cats, aj] = await Promise.all([getHomeCategories(), getAjustes()]);
   const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Elixir Natural, quisiera más información.")}`;
   return (
     <>
@@ -64,15 +60,7 @@ export default async function Home() {
               </Link>
             </div>
           </div>
-          {fotos.length >= 3 ? (
-            <div className="fade-up hidden grid-cols-3 gap-3 md:grid">
-              {fotos.map((p, i) => (
-                <Link key={p.id} href={`/producto/${p.slug}`} className={"block overflow-hidden rounded-2xl border border-beige/20 bg-beige shadow-xl " + (i === 1 ? "mt-6" : "")}>
-                  <img src={p.image} alt={p.name} className="aspect-[3/4] w-full object-cover" />
-                </Link>
-              ))}
-            </div>
-          ) : aj.portada_url ? null : (
+          {aj.portada_url ? null : (
             <div className="fade-up relative hidden h-72 items-center justify-center md:flex">
               <div className="absolute h-64 w-64 rounded-full bg-honey/20" />
               <div className="absolute right-6 top-2 h-24 w-24 rounded-full bg-honey/30" />
@@ -97,37 +85,63 @@ export default async function Home() {
       </section>
 
       {cats.length > 0 ? (
-        <section className="mx-auto max-w-6xl px-4 pt-12">
-          <h2 className="font-serif text-2xl font-bold text-forest">Categorías</h2>
-          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
-            {cats.map((c, i) => {
-              const Icon = iconos[i % iconos.length];
-              const desc = DESC_CAT[c.slug] || "Descubre esta categoría.";
-              return (
-                <Link key={c.id} href={`/tienda?categoria=${c.slug}`} className="group flex flex-col items-center gap-2 rounded-2xl border border-beige-dark bg-white p-5 text-center shadow-sm transition hover:-translate-y-1 hover:border-honey hover:shadow-md">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-forest text-honey transition group-hover:scale-110"><Icon size={26} /></span>
-                  <span className="font-serif text-lg font-bold leading-tight text-forest">{c.name}</span>
-                  <span className="text-xs text-coffee/70">{desc}</span>
-                </Link>
-              );
-            })}
+        <section className="mx-auto max-w-6xl px-4 pt-14 sm:pt-16">
+          <div className="mb-6">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-honey-dark">
+              Elige lo que te gusta
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-bold text-forest sm:text-4xl">
+              Explora por categoría
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-coffee/75">
+              Productos naturales para acompañar tu día, preparados y seleccionados con cuidado.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+            {cats.map((c) => (
+              <Link
+                key={c.id}
+                href={`/tienda?categoria=${c.slug}`}
+                className="group relative isolate aspect-[4/5] overflow-hidden rounded-2xl bg-forest shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:aspect-[5/4]"
+              >
+                {c.image ? (
+                  <img
+                    src={c.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Leaf size={52} className="text-honey/50" />
+                  </div>
+                )}
+
+                <div className="absolute inset-0 bg-gradient-to-t from-forest-dark/95 via-forest-dark/25 to-transparent" />
+
+                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-honey sm:text-xs">
+                    Elixir Natural
+                  </span>
+                  <h3 className="mt-1 font-serif text-base font-bold leading-tight text-white sm:text-2xl">
+                    {c.name}
+                  </h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-white/80 sm:text-sm">
+                    {DESC_CAT[c.slug] || "Descubre esta categoría."}
+                  </p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-honey sm:text-sm">
+                    Ver productos
+                    <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            ))}
           </div>
         </section>
       ) : null}
 
-      {featured.length > 0 ? (
-        <section className="mx-auto max-w-6xl px-4 pt-12">
-          <div className="flex items-end justify-between">
-            <h2 className="font-serif text-2xl font-bold text-forest">Productos destacados</h2>
-            <Link href="/tienda" className="flex items-center gap-1 text-sm font-semibold text-forest transition hover:text-honey-dark">
-              Ver todo <ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
-            {featured.map((p) => <ProductCard key={p.id} p={p} ocultarDestacado />)}
-          </div>
-        </section>
-      ) : null}
 
       <section className="mx-auto max-w-6xl px-4 pt-14">
         <h2 className="text-center font-serif text-2xl font-bold text-forest">Hecho con tiempo</h2>
