@@ -35,12 +35,12 @@ export default function CartDrawer() {
             <ul className="flex-1 overflow-y-auto px-4">
               {items.map((x) => (
                 <li key={x.id} className="my-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
-                  <div className="flex justify-between gap-3">
+                  <div className="flex gap-3"><div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-beige-dark bg-beige">{x.image ? <img src={x.image} alt={x.name} className="h-full w-full object-cover" /> : <span className="font-serif text-3xl text-honey-dark/60">{x.name[0]}</span>}</div><div className="flex flex-1 justify-between gap-3">
                     <div>
                       <p className="font-semibold text-forest">{x.name}</p>
                       <p className="text-sm text-coffee/70">{x.label} · {money(x.price)}</p>
                     </div>
-                    <p className="font-bold text-forest">{money(x.qty * x.price)}</p>
+                    <p className="font-bold text-forest">{money(x.qty * x.price)}</p></div>
                   </div>
                   <div className="mt-3 flex items-center justify-between">
                     <div className="flex items-center rounded-full border border-beige-dark bg-beige">

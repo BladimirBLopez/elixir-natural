@@ -64,7 +64,7 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
           ) : multi ? (
             <Link href={href} className="btn-outline w-full px-4">Ver opciones</Link>
           ) : (
-            <AddToCartButton item={{ id: v0.id, name: p.name, label: v0.label, price: v0.price }} />
+            <AddToCartButton item={{ id: v0.id, name: p.name, label: v0.label, price: v0.price, image: p.image || null }} />
           )}
         </div>
       </div>

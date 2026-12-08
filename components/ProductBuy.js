@@ -8,7 +8,7 @@ import { disponibilidadVariante } from "../lib/comercial.mjs";
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 
-export default function ProductBuy({ name, variants }) {
+export default function ProductBuy({ name, image, variants }) {
   const primero = Math.max(0, variants.findIndex((x) => disponibilidadVariante(x).max > 0));
   const [i, setI] = useState(primero);
   const [qty, setQty] = useState(1);
@@ -94,7 +94,7 @@ export default function ProductBuy({ name, variants }) {
         <button
           type="button"
           disabled={agotado}
-          onClick={() => add({ id: v.id, name, label: v.label, price: v.price }, qty)}
+          onClick={() => add({ id: v.id, name, label: v.label, price: v.price, image }, qty)}
           className="btn-primary flex-1 py-4 text-base disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ShoppingBag size={20} /> {agotado ? "No disponible" : encargo ? "Encargar" : "Agregar al carrito"}
