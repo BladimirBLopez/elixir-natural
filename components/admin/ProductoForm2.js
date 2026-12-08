@@ -8,6 +8,7 @@ import QuitarPresentacion from "./QuitarPresentacion";
 import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar-actions";
 import { guardarFotoAccion } from "../../app/admin/productos/foto-actions";
 import FotoNueva from "./FotoNueva";
+import { agregarFotoExtraAccion } from "../../app/admin/productos/fotos-extra-actions";
 import { nombreModalidad } from "../../lib/comercial.mjs";
 
 /* ---------- Estilos compartidos ---------- */
@@ -108,6 +109,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
   const router = useRouter();
   const [pend, start] = useTransition();
   const [fotoNueva, setFotoNueva] = useState("");
+  const [fotosExtra, setFotosExtra] = useState([]);
   const [escN, setEscN] = useState(null);
   const editando = !!producto;
   const [f, setF] = useState({
@@ -210,6 +212,14 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           const rf = await guardarFotoAccion({ id: r.id, url: fotoNueva });
           if (rf && rf.error) toast.error(rf.error + " Sube la foto desde la edicion del producto.");
         }
+        if (fotosExtra.length > 0) {
+          let fallos = 0;
+          for (const u of fotosExtra) {
+            const re = await agregarFotoExtraAccion({ id: r.id, url: u });
+            if (re && re.error) fallos += 1;
+          }
+          if (fallos > 0) toast.error(fallos + " foto(s) extra no se guardaron. Súbelas desde la edicion del producto.");
+        }
         toast.success("Producto creado. Aún no se ve en la tienda: actívalo en la lista cuando esté listo.");
         router.push("/admin/productos/" + r.id);
       }
@@ -261,15 +271,14 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         </div>
       )}
 
-      {fotoSlot ? fotoSlot : (
-        <FotoNueva url={fotoNueva} onUrl={setFotoNueva} />
-      )}
-
       {/* ---------- Datos ---------- */}
       <Tarjeta icon={Package} titulo="Datos del producto" subtitulo="Cómo lo verá el cliente en la tienda">
         <Etiqueta texto="Nombre">
           <input className={campo} value={f.name} onChange={set("name")} placeholder="Ej: Pan de molde integral" autoComplete="off" />
         </Etiqueta>
+          <Etiqueta texto="Descripción">
+            <textarea rows={3} className={campo} value={f.description} onChange={set("description")} placeholder="Ingredientes, tamaño, cómo conservarlo..." />
+          </Etiqueta>
         <Etiqueta texto="Sección de la tienda">
           <div className="relative mt-1">
             <select className={cls(false) + " appearance-none pr-10"} value={f.category} onChange={set("category")}>
@@ -280,64 +289,9 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         </Etiqueta>
       </Tarjeta>
 
-      {/* ---------- Modalidad ---------- */}
-      <Tarjeta icon={Boxes} titulo="Modalidad de venta" subtitulo={producto?.sale_mode ? "Definida al crear el producto" : "Elige cómo se vende este producto"}>
-        {producto?.sale_mode ? (
-          <div className="flex gap-3 rounded-xl border border-forest bg-forest/5 p-3 ring-1 ring-forest">
-            <Lock size={18} className="mt-0.5 shrink-0 text-coffee/60" />
-            <div className="space-y-1">
-              <p className="font-semibold text-forest">{nombreModalidad(producto.sale_mode)}</p>
-              {producto.sale_mode === "scheduled" ? (
-                <p className="text-sm text-coffee/80">El calendario de producción todavía no está activo.</p>
-              ) : producto.sale_mode !== "stock" ? (
-                <p className="text-sm text-coffee/80">
-                  Preparación mínima: {producto.lead_hours} horas.
-                  {producto.lead_hours_max ? " Estimada hasta " + producto.lead_hours_max + " horas." : ""}
-                </p>
-              ) : (
-                <p className="text-sm text-coffee/80">Se vende según lo que hay en stock.</p>
-              )}
-              <p className="text-xs text-coffee/60">Esta configuración no se cambia desde aquí.</p>
-            </div>
-          </div>
-        ) : (
-          <div role="radiogroup" aria-label="¿Cómo lo vendes?" className="space-y-2">
-            {OPCIONES.filter((o) => o.v !== "hybrid" || f.modalidad === "hybrid").map((o) => {
-              const on = f.modalidad === o.v;
-              return (
-                <button
-                  key={o.v}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setF({ ...f, modalidad: o.v, leadHours: o.v === "make_to_order" ? "48" : o.v === "scheduled" ? "24" : f.leadHours })}
-                  className={"flex min-h-[44px] w-full items-start gap-3 rounded-xl border p-3 text-left transition active:scale-[0.99] " + (on ? "border-forest bg-forest/5 ring-1 ring-forest" : "border-beige-dark bg-white hover:border-forest/50")}
-                >
-                  <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 " + (on ? "border-forest" : "border-beige-dark")}>
-                    {on && <span className="h-2.5 w-2.5 rounded-full bg-forest" />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-forest">{o.t}</span>
-                    <span className="mt-0.5 block text-xs leading-snug text-coffee/70">{o.d}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-        {!producto?.sale_mode && f.modalidad === "hybrid" && (
-          <Etiqueta texto="Tiempo de preparación">
-            <div className="relative mt-1">
-              <select className={cls(false) + " appearance-none pr-10"} value={f.leadHours} onChange={set("leadHours")}>
-                {Array.from(new Set([24, 48, 72, Number(f.leadHours) || 24])).sort((x, y) => x - y).map((o) => (
-                  <option key={o} value={String(o)}>{o} horas</option>
-                ))}
-              </select>
-              <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-coffee/60" />
-            </div>
-          </Etiqueta>
-        )}
-      </Tarjeta>
+      {fotoSlot ? fotoSlot : (
+        <FotoNueva url={fotoNueva} onUrl={setFotoNueva} extras={fotosExtra} onExtras={setFotosExtra} />
+      )}
 
       {/* ---------- Precios ---------- */}
       <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Formatos y precios" : "Precio"} subtitulo={vs.length > 1 ? "Cada formato tiene su propio precio" : "Cuánto cuesta y cuánto ganas"}>
@@ -424,6 +378,65 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         </button>
       </Tarjeta>
 
+      {/* ---------- Modalidad ---------- */}
+      <Tarjeta icon={Boxes} titulo="Modalidad de venta" subtitulo={producto?.sale_mode ? "Definida al crear el producto" : "Elige cómo se vende este producto"}>
+        {producto?.sale_mode ? (
+          <div className="flex gap-3 rounded-xl border border-forest bg-forest/5 p-3 ring-1 ring-forest">
+            <Lock size={18} className="mt-0.5 shrink-0 text-coffee/60" />
+            <div className="space-y-1">
+              <p className="font-semibold text-forest">{nombreModalidad(producto.sale_mode)}</p>
+              {producto.sale_mode === "scheduled" ? (
+                <p className="text-sm text-coffee/80">El calendario de producción todavía no está activo.</p>
+              ) : producto.sale_mode !== "stock" ? (
+                <p className="text-sm text-coffee/80">
+                  Preparación mínima: {producto.lead_hours} horas.
+                  {producto.lead_hours_max ? " Estimada hasta " + producto.lead_hours_max + " horas." : ""}
+                </p>
+              ) : (
+                <p className="text-sm text-coffee/80">Se vende según lo que hay en stock.</p>
+              )}
+              <p className="text-xs text-coffee/60">Esta configuración no se cambia desde aquí.</p>
+            </div>
+          </div>
+        ) : (
+          <div role="radiogroup" aria-label="¿Cómo lo vendes?" className="space-y-2">
+            {OPCIONES.filter((o) => o.v !== "hybrid" || f.modalidad === "hybrid").map((o) => {
+              const on = f.modalidad === o.v;
+              return (
+                <button
+                  key={o.v}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setF({ ...f, modalidad: o.v, leadHours: o.v === "make_to_order" ? "48" : o.v === "scheduled" ? "24" : f.leadHours })}
+                  className={"flex min-h-[44px] w-full items-start gap-3 rounded-xl border p-3 text-left transition active:scale-[0.99] " + (on ? "border-forest bg-forest/5 ring-1 ring-forest" : "border-beige-dark bg-white hover:border-forest/50")}
+                >
+                  <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 " + (on ? "border-forest" : "border-beige-dark")}>
+                    {on && <span className="h-2.5 w-2.5 rounded-full bg-forest" />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-forest">{o.t}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-coffee/70">{o.d}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {!producto?.sale_mode && f.modalidad === "hybrid" && (
+          <Etiqueta texto="Tiempo de preparación">
+            <div className="relative mt-1">
+              <select className={cls(false) + " appearance-none pr-10"} value={f.leadHours} onChange={set("leadHours")}>
+                {Array.from(new Set([24, 48, 72, Number(f.leadHours) || 24])).sort((x, y) => x - y).map((o) => (
+                  <option key={o} value={String(o)}>{o} horas</option>
+                ))}
+              </select>
+              <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-coffee/60" />
+            </div>
+          </Etiqueta>
+        )}
+      </Tarjeta>
+
       {/* ---------- Más opciones ---------- */}
       <details open className="rounded-2xl border border-beige-dark bg-white shadow-sm">
         <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
@@ -435,9 +448,6 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           <ChevronDown size={18} className="shrink-0 text-coffee/60" />
         </summary>
         <div className="space-y-4 border-t border-beige-dark/70 p-4">
-          <Etiqueta texto="Descripción">
-            <textarea rows={3} className={campo} value={f.description} onChange={set("description")} placeholder="Ingredientes, tamaño, cómo conservarlo..." />
-          </Etiqueta>
           <Interruptor icon={Snowflake} on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Se entrega refrigerado" ayuda="Muestra la etiqueta Refrigerado" />
           {vs.length === 1 && barrasBloque(vs[0], 0)}
         </div>
