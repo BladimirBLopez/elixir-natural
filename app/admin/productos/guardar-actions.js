@@ -21,6 +21,7 @@ const esquema = z.object({
   coldChain: z.boolean(),
   featured: z.boolean(),
   porPedido: z.boolean().optional(),
+  modalidad: z.enum(["stock", "make_to_order", "hybrid"]).optional(),
   leadHours: z.number().int().min(1).max(720).optional(),
   variants: z.array(variante).min(1).max(20),
 });
@@ -63,6 +64,9 @@ export async function guardarProductoCompletoAccion(datos) {
     }
     if (d.porPedido !== undefined) {
       await sql`update products set por_pedido = ${d.porPedido}, lead_hours = coalesce(${d.leadHours ?? null}::int, lead_hours) where id = ${id}`;
+    }
+    if (d.modalidad) {
+      await sql`update products set sale_mode = ${d.modalidad}::text where id = ${id} and sale_mode is null`;
     }
     const f = await sql`select slug from products where id = ${id} limit 1`;
     slug = f[0] ? f[0].slug : "";

@@ -14,6 +14,11 @@ const num = (x) => Number(String(x).replace(",", "."));
 const vacio = () => ({ id: null, label: "", price: "", cost: "", minStock: "", barcode: "", active: true });
 const esInterno = (s) => /^(P\d+-\d+|V\d+)$/.test(s || "");
 const UNIDADES = ["Unidad", "Litro", "Kilo", "Paquete"];
+const OPCIONES = [
+  { v: "stock", t: "Tengo stock", d: "Vendo lo que hay. Si se acaba, se cierra la venta." },
+  { v: "make_to_order", t: "Lo preparo al recibir el pedido", d: "El cliente pide y yo lo preparo." },
+  { v: "hybrid", t: "Uso stock y si falta lo preparo", d: "Vendo lo que hay y, si no, lo encargan." },
+];
 const SUGERENCIAS = ["Docena", "Media docena", "Bolsa", "Caja", "Frasco", "250 ml", "500 ml", "250 g", "500 g"];
 const chip = (on) => "min-h-[44px] rounded-xl border px-2 text-sm font-medium transition " + (on ? "border-forest bg-forest text-white" : "border-beige-dark bg-white text-coffee hover:border-forest");
 
@@ -54,6 +59,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
     description: producto ? producto.description || "" : "",
     cold: producto ? !!producto.requires_cold_chain : false,
     porPedido: producto ? !!producto.por_pedido : false,
+    modalidad: producto ? (producto.por_pedido ? "hybrid" : "stock") : "stock",
     leadHours: producto && producto.lead_hours ? String(producto.lead_hours) : "24",
   });
   const [vs, setVs] = useState(
@@ -131,7 +137,8 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         description: f.description,
         coldChain: f.cold,
         ...(producto?.sale_mode ? {} : {
-          porPedido: f.porPedido,
+          porPedido: f.modalidad !== "stock",
+          modalidad: f.modalidad,
           leadHours: Number(f.leadHours) || 24,
         }),
         featured: producto ? !!producto.featured : false,
@@ -180,6 +187,8 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                   </label>
   );
 
+  const modoVenta = producto?.sale_mode || f.modalidad;
+  const sinAviso = ["make_to_order", "scheduled"].includes(modoVenta);
   return (
     <div className="max-w-2xl space-y-4 pb-20">
       {fotoSlot ? fotoSlot : (
@@ -202,7 +211,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         </label>
         <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Se entrega refrigerado" ayuda="Muestra la etiqueta Refrigerado" />
         {!producto && (
-          <p className="rounded-lg bg-beige p-2 text-xs text-coffee/80">El stock no se carga aquí: después de guardar, usa Compras o + Agregar stock en Inventario.</p>
+          <p className="rounded-lg bg-beige p-2 text-xs text-coffee/80">Nada se guarda hasta que toques Crear producto. El stock no se carga aquí: después de guardar, usa Compras o + Agregar stock en Inventario.</p>
         )}
         {producto?.sale_mode ? (
   <div className="space-y-2 rounded-xl border border-beige-dark bg-beige/40 p-3">
@@ -236,9 +245,17 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
     </p>
   </div>
 ) : (
-  <Interruptor on={f.porPedido} onChange={(val) => setF({ ...f, porPedido: val })} titulo="Se hace por pedido" ayuda="Si no hay en stock, el cliente lo encarga y tú lo preparas" />
+  <div className="space-y-2">
+          <p className="text-sm font-medium text-forest">¿Cómo lo vendes?</p>
+          {OPCIONES.map((o) => (
+            <button key={o.v} type="button" onClick={() => setF({ ...f, modalidad: o.v })} className={"block min-h-[44px] w-full rounded-xl border p-3 text-left " + (f.modalidad === o.v ? "border-forest bg-forest/10" : "border-beige-dark bg-white")}>
+              <span className="block text-sm font-semibold text-forest">{o.t}</span>
+              <span className="block text-xs text-coffee/70">{o.d}</span>
+            </button>
+          ))}
+        </div>
 )}
-        {!producto?.sale_mode && f.porPedido && (
+        {!producto?.sale_mode && f.modalidad !== "stock" && (
           <label className="block text-sm font-medium text-forest">Tiempo de preparación
             <select className={campo} value={f.leadHours} onChange={set("leadHours")}>
               {Array.from(new Set([24, 48, 72, Number(f.leadHours) || 24])).sort((x, y) => x - y).map((o) => (
@@ -267,7 +284,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
       ).units_per_pack}
     </p>
   )}
-              {v.id && producto && !["make_to_order", "scheduled"].includes(producto?.sale_mode) && (() => {
+              {v.id && producto && !sinAviso && (() => {
                 const o = producto.variantes.find((x) => x.id === v.id);
                 return o && o.stock !== undefined ? (
                   <p className="rounded-lg bg-beige p-2 text-sm font-medium text-forest">
@@ -290,10 +307,10 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                   {gana >= 0 && p > 0 ? " · " + Math.round((gana / p) * 100) + " %" : ""}
                 </p>
               )}
-              <details open className={"text-sm" + (["make_to_order", "scheduled"].includes(producto?.sale_mode) && vs.length === 1 ? " hidden" : "")}>
-                <summary className={"flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80" + (["make_to_order", "scheduled"].includes(producto?.sale_mode) ? " hidden" : "")}>Aviso de poco stock</summary>
+              <details open className={"text-sm" + (sinAviso && vs.length === 1 ? " hidden" : "")}>
+                <summary className={"flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80" + (sinAviso ? " hidden" : "")}>Aviso de poco stock</summary>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <label className={"block text-xs font-medium text-forest" + (["make_to_order", "scheduled"].includes(producto?.sale_mode) ? " hidden" : "")}>Avísame cuando queden este número o menos
+                  <label className={"block text-xs font-medium text-forest" + (sinAviso ? " hidden" : "")}>Avísame cuando queden este número o menos
                     <input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" />
                   </label>
                   {vs.length > 1 && (<details className="col-span-2"><summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">Agregar código de barras</summary>{barrasBloque(v, n)}</details>)}
