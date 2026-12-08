@@ -16,34 +16,34 @@ export default function CartDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Tu carrito">
       <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-      <aside className="relative flex h-full w-full max-w-md flex-col bg-cream shadow-2xl">
-        <div className="flex items-center justify-between border-b border-beige-dark bg-white p-4">
-          <h2 className="flex items-center gap-2 font-serif text-xl font-bold text-forest">
-            <ShoppingBag size={22} /> Tu carrito {count > 0 ? <span className="text-sm font-normal text-coffee/60">({count})</span> : null}
+      <aside className="relative flex h-full w-full max-w-md flex-col bg-beige shadow-2xl">
+        <div className="flex items-center justify-between border-b border-forest-dark bg-forest p-4">
+          <h2 className="flex items-center gap-2 font-serif text-xl font-bold text-beige">
+            <ShoppingBag size={22} /> Tu carrito {count > 0 ? <span className="text-sm font-normal text-beige/70">({count})</span> : null}
           </h2>
-          <button onClick={() => setOpen(false)} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition hover:bg-beige"><X size={22} /></button>
+          <button onClick={() => setOpen(false)} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full text-beige transition hover:bg-forest-light"><X size={22} /></button>
         </div>
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-beige text-honey-dark"><ShoppingBag size={28} /></span>
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-honey-dark"><ShoppingBag size={28} /></span>
             <p className="font-serif text-xl font-bold text-forest">Tu carrito está vacío</p>
             <p className="text-sm text-coffee/70">Agrega productos desde la tienda.</p>
             <Link href="/tienda" onClick={() => setOpen(false)} className="btn-primary">Ver tienda</Link>
           </div>
         ) : (
           <>
-            <ul className="flex-1 divide-y divide-beige-dark overflow-y-auto px-4">
+            <ul className="flex-1 overflow-y-auto px-4">
               {items.map((x) => (
-                <li key={x.id} className="py-4">
+                <li key={x.id} className="my-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
                   <div className="flex justify-between gap-3">
                     <div>
                       <p className="font-semibold text-forest">{x.name}</p>
                       <p className="text-sm text-coffee/70">{x.label} · {money(x.price)}</p>
                     </div>
-                    <p className="font-semibold text-coffee">{money(x.qty * x.price)}</p>
+                    <p className="font-bold text-forest">{money(x.qty * x.price)}</p>
                   </div>
                   <div className="mt-3 flex items-center justify-between">
-                    <div className="flex items-center rounded-full border border-beige-dark bg-white">
+                    <div className="flex items-center rounded-full border border-beige-dark bg-beige">
                       <button onClick={() => setQty(x.id, x.qty - 1)} className="flex h-11 w-11 items-center justify-center text-forest" aria-label="Menos"><Minus size={16} /></button>
                       <span className="w-8 text-center text-sm font-semibold">{x.qty}</span>
                       <button onClick={() => setQty(x.id, x.qty + 1)} className="flex h-11 w-11 items-center justify-center text-forest" aria-label="Más"><Plus size={16} /></button>
@@ -53,7 +53,7 @@ export default function CartDrawer() {
                 </li>
               ))}
             </ul>
-            <div className="border-t border-beige-dark bg-white p-4">
+            <div className="border-t-2 border-honey/60 bg-cream p-4">
               <div className="flex justify-between text-lg font-bold text-forest">
                 <span>Total</span><span>{money(total)}</span>
               </div>
