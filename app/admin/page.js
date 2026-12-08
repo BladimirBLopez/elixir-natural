@@ -41,8 +41,8 @@ export default async function AdminHome() {
       <Section title="Stock disponible">
         <Card className="p-2">
           <ul className="divide-y divide-beige-dark text-sm text-coffee">
-            {d.stock.map((s) => {
-              const sin = s.stock === 0;
+            {d.stock.filter((s) => s.modalidad === "stock" || s.modalidad === "hybrid").map((s) => {
+              const sin = s.stock === 0 && s.modalidad === "stock";
               const bajo = !sin && s.minimo > 0 && s.stock <= s.minimo;
               const punto = sin ? "bg-red-500" : bajo ? "bg-amber-500" : "bg-green-500";
               const color = sin ? "text-red-700" : bajo ? "text-amber-800" : "text-forest";
