@@ -3,6 +3,7 @@ import { usuarioActual } from "../../../lib/guard";
 import { cargarInventario } from "../../../lib/services/inventario";
 import { nombreModalidad } from "../../../lib/comercial.mjs";
 import NuevoLoteForm from "../../../components/admin/NuevoLoteForm";
+import ContarStockForm from "../../../components/admin/ContarStockForm";
 import { Boxes } from "lucide-react";
 import { PageHeader, Card, Section, EmptyState, Etiqueta } from "../../../components/admin/ui";
 
@@ -38,7 +39,10 @@ export default async function AdminInventario() {
     <div className="space-y-6">
       <PageHeader title="Inventario" subtitle="Lo que tienes para vender, lo apartado y lo que falta preparar" />
       {u.role === "admin" ? (
-        <NuevoLoteForm variantes={variantes} />
+        <div className="space-y-3">
+          <NuevoLoteForm variantes={variantes} />
+          <ContarStockForm lotes={lotesVivos.filter((l) => l.status !== "blocked").map((l) => ({ id: Number(l.id), producto: l.producto, label: l.label, codigo: l.batch_code, fisico: Number(l.fisico_estimado) }))} />
+        </div>
       ) : (
         <p className="text-xs text-coffee/70">Solo el administrador puede agregar stock.</p>
       )}
