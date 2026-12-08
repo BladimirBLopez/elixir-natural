@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Leaf, MessageCircle, Snowflake, Star } from "lucide-react";
 import ProductBuy from "../../../components/ProductBuy";
 import ProductCard from "../../../components/ProductCard";
+import GaleriaProducto from "../../../components/GaleriaProducto";
 import { getProduct, getProducts } from "../../../lib/catalog";
 import { ogImagen } from "../../../lib/og";
 
@@ -59,7 +60,7 @@ export default async function Producto({ params }) {
         <div className="mt-4 grid gap-8 md:grid-cols-2">
           <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-beige-dark bg-beige shadow-lg">
             {p.image ? (
-              <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+              <GaleriaProducto nombre={p.name} principal={p.image} extras={p.images || []} />
             ) : (
               <span className="font-serif text-8xl text-honey-dark/60">{p.name[0]}</span>
             )}
