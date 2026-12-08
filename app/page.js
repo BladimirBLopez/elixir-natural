@@ -164,7 +164,7 @@ export default async function Home() {
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {destacados.slice(0, 4).map((p) => (
+            {destacados.filter((p) => p.slug !== "pan-2").slice(0, 4).map((p) => (
               <ProductCard key={p.id} p={p} ocultarDestacado />
             ))}
           </div>
