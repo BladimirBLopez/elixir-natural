@@ -8,7 +8,7 @@ const campo =
   "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-forest/40";
 
 export default function CompraForm({ variantes, proveedores }) {
-  const nuevoItem = () => ({ variantId: variantes[0] ? String(variantes[0].id) : "", codigo: "", cantidad: "", costo: "", vence: "" });
+  const nuevoItem = () => ({ variantId: variantes[0] ? String(variantes[0].id) : "", codigo: "", cantidad: "", costo: "", vence: "", elabora: "" });
   const [abierto, setAbierto] = useState(false);
   const [pend, start] = useTransition();
   const [prov, setProv] = useState("");
@@ -33,6 +33,7 @@ export default function CompraForm({ variantes, proveedores }) {
           cantidad: Number(i.cantidad),
           costo: Number(i.costo),
           vence: i.vence,
+          elabora: i.elabora,
         })),
       });
       if (r && r.error) toast.error(r.error);
@@ -88,6 +89,9 @@ export default function CompraForm({ variantes, proveedores }) {
                   <input className={campo} value={it.costo} onChange={setItem(n, "costo")} inputMode="decimal" />
                 </label>
               </div>
+              <label className="block text-sm font-medium text-forest">Se preparo el (opcional, vacio = hoy)
+                <input type="date" className={campo} value={it.elabora} onChange={setItem(n, "elabora")} />
+              </label>
               <label className="block text-sm font-medium text-forest">Vencimiento (opcional)
                 <input type="date" className={campo} value={it.vence} onChange={setItem(n, "vence")} />
               </label>
