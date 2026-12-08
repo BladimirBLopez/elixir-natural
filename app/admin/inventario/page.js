@@ -1,6 +1,6 @@
 import MermaForm from "../../../components/admin/MermaForm";
 import { usuarioActual } from "../../../lib/guard";
-import { cargarInventario } from "../../../lib/services/inventario";
+import { cargarInventario, cargarMovimientos } from "../../../lib/services/inventario";
 import { nombreModalidad } from "../../../lib/comercial.mjs";
 import NuevoLoteForm from "../../../components/admin/NuevoLoteForm";
 import ContarStockForm from "../../../components/admin/ContarStockForm";
@@ -29,9 +29,27 @@ function estadoLote(l) {
   return { t: "Vigente", c: "bg-green-100 text-green-800", d: "bg-green-500" };
 }
 
+const NOMBRE_MOV = {
+  entrada: ["Entró stock", 1],
+  salida: ["Salió", -1],
+  merma: ["Se perdió o se dañó", -1],
+  reserva: ["Apartado por pedido", -1],
+  liberacion: ["Apartado liberado", 1],
+  ajuste: ["Conteo", 0],
+};
+
+function lineaMov(m) {
+  const [t, s] = NOMBRE_MOV[m.tipo] || [m.tipo, 1];
+  const q = Number(m.qty);
+  const n = s === 0 ? q : s * q;
+  return { t, n: (n > 0 ? "+" : "") + n };
+}
+
 export default async function AdminInventario() {
   const u = await usuarioActual();
   const { variantes, lotes } = await cargarInventario();
+  let movimientos = [];
+  try { movimientos = await cargarMovimientos(); } catch {}
   const esVacio = (l) => Number(l.qty_available) === 0 && Number(l.reservado) === 0;
   const lotesVivos = lotes.filter((l) => !esVacio(l));
   const lotesVacios = lotes.filter(esVacio);
@@ -191,6 +209,28 @@ export default async function AdminInventario() {
           </details>
         )}
       </Section>
+
+      <details className="rounded-xl border border-beige-dark bg-white p-3 text-sm text-coffee">
+        <summary className="min-h-[44px] cursor-pointer font-medium text-forest">Movimientos recientes ({movimientos.length})</summary>
+        {movimientos.length === 0 ? (
+          <p className="mt-2 text-xs text-coffee/70">Todavía no hay movimientos.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-beige-dark">
+            {movimientos.map((m) => {
+              const x = lineaMov(m);
+              return (
+                <li key={m.id} className="flex items-start justify-between gap-3 py-2">
+                  <div className="min-w-0">
+                    <p className="font-medium text-forest">{x.t} · {m.producto} ({m.label})</p>
+                    <p className="text-xs text-coffee/70">Tanda {m.tanda || "-"} · {m.cuando}{m.quien ? " · " + m.quien : ""}</p>
+                  </div>
+                  <p className="shrink-0 font-bold text-forest">{x.n}</p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </details>
     </div>
   );
 }
