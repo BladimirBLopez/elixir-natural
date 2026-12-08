@@ -52,9 +52,10 @@ export default async function AdminFinanzas({ searchParams }) {
         </p>
       )}
 
-      {m.filas.length > 0 && (
+      {(
         <Card>
           <p className="font-semibold text-forest">Comisiones del mes</p>
+          {m.filas.length === 0 && <p className="text-sm text-coffee/70">Sin ventas de marcas este mes todavia.</p>}
           {m.filas.map((x) => (
             <p key={x.marca + x.pct} className="text-sm text-coffee/70">
               {x.marca}: vendiste {fmt(x.venta)} y te quedas el {x.pct}% = {fmt(x.comision)}

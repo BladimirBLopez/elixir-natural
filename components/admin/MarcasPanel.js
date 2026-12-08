@@ -14,13 +14,19 @@ function aNumero(t) {
 function MarcaCard({ marca, libres }) {
   const [pct, setPct] = useState(String(marca.pct));
   const [elegido, setElegido] = useState("");
+  const [msg, setMsg] = useState("");
   const [pend, start] = useTransition();
 
   function guardarPct() {
+    setMsg("Guardando...");
     start(async () => {
-      const r = await guardarMarcaAccion({ id: marca.id, nombre: marca.name, pct: aNumero(pct) });
-      if (r && r.error) toast.error(r.error);
-      else toast.success("Porcentaje guardado");
+      try {
+        const r = await guardarMarcaAccion({ id: marca.id, nombre: marca.name, pct: aNumero(pct) });
+        if (r && r.error) { setMsg(r.error); toast.error(r.error); }
+        else { setMsg("Guardado: " + aNumero(pct) + "%"); toast.success("Porcentaje guardado"); }
+      } catch (e) {
+        setMsg("Error: " + (e && e.message ? e.message : "no se pudo guardar"));
+      }
     });
   }
 
@@ -44,6 +50,7 @@ function MarcaCard({ marca, libres }) {
       <Boton className="mt-2 w-full" onClick={guardarPct} disabled={pend}>
         {pend ? "Guardando..." : "Guardar porcentaje"}
       </Boton>
+      {msg && <p className="mt-2 text-sm font-medium text-forest">{msg}</p>}
 
       <p className="mt-4 text-sm font-medium text-forest">Productos de esta marca</p>
       {marca.productos.length === 0 && <p className="text-sm text-coffee/70">Ninguno todavia.</p>}
