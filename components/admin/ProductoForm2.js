@@ -291,12 +291,12 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                 </p>
               )}
               <details open className={"text-sm" + (["make_to_order", "scheduled"].includes(producto?.sale_mode) && vs.length === 1 ? " hidden" : "")}>
-                <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">Aviso de poco stock</summary>
+                <summary className={"flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80" + (["make_to_order", "scheduled"].includes(producto?.sale_mode) ? " hidden" : "")}>Aviso de poco stock</summary>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <label className={"block text-xs font-medium text-forest" + (["make_to_order", "scheduled"].includes(producto?.sale_mode) ? " hidden" : "")}>Avísame cuando queden este número o menos
                     <input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" />
                   </label>
-                  {vs.length > 1 && (<details className="col-span-2"><summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">Código de barras (opcional)</summary>{barrasBloque(v, n)}</details>)}
+                  {vs.length > 1 && (<details className="col-span-2"><summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">Agregar código de barras</summary>{barrasBloque(v, n)}</details>)}
                 </div>
               </details>
               <div className="flex items-center justify-between">
