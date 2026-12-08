@@ -4,8 +4,9 @@ import { cargarInventario, cargarMovimientos } from "../../../lib/services/inven
 import { nombreModalidad } from "../../../lib/comercial.mjs";
 import NuevoLoteForm from "../../../components/admin/NuevoLoteForm";
 import ContarStockForm from "../../../components/admin/ContarStockForm";
+import PerdidaForm from "../../../components/admin/PerdidaForm";
 import { Boxes } from "lucide-react";
-import { PageHeader, Card, Section, EmptyState, Etiqueta } from "../../../components/admin/ui";
+import { PageHeader, Card, Section, EmptyState, Etiqueta, Boton } from "../../../components/admin/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Inventario | Admin" };
@@ -61,7 +62,9 @@ export default async function AdminInventario() {
       <PageHeader title="Inventario" subtitle="Lo que tienes para vender, lo apartado y lo que falta preparar" />
       {u.role === "admin" ? (
         <div className="space-y-3">
+          <Boton href="/admin/compras" variante="secundario">Compré mercadería</Boton>
           <NuevoLoteForm variantes={variantes} />
+          <PerdidaForm lotes={lotesVivos.filter((l) => Number(l.qty_available) > 0).map((l) => ({ id: Number(l.id), producto: l.producto, label: l.label, codigo: l.batch_code, max: Number(l.qty_available) }))} />
           <ContarStockForm lotes={lotesVivos.filter((l) => l.status !== "blocked").map((l) => ({ id: Number(l.id), producto: l.producto, label: l.label, codigo: l.batch_code, fisico: Number(l.fisico_estimado) }))} />
         </div>
       ) : (
