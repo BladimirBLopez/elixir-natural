@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Escaner from "./Escaner";
 import { Package, Tag, Plus, Trash2, Check, Snowflake, ChevronDown, ScanLine, Boxes, Info, Lock, Layers } from "lucide-react";
+import QuitarPresentacion from "./QuitarPresentacion";
 import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar-actions";
 import { guardarFotoAccion } from "../../app/admin/productos/foto-actions";
 import FotoNueva from "./FotoNueva";
@@ -355,6 +356,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                     <span className="truncate text-sm font-semibold text-forest-dark">{v.label || "Nueva presentación"}</span>
                     {!v.active && <span className="shrink-0 rounded-full bg-beige-dark px-2 py-0.5 text-xs font-medium text-coffee">Oculta</span>}
                   </div>
+                  {v.id && <QuitarPresentacion productoId={producto.id} id={v.id} nombre={v.label} />}
                   {!v.id && (
                     <button type="button" aria-label="Quitar presentación" onClick={() => setVs(vs.filter((_, i) => i !== n))} className="flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-red-700 hover:bg-red-50">
                       <Trash2 size={16} /> Quitar
