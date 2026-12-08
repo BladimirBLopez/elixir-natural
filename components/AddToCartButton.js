@@ -13,7 +13,7 @@ export default function AddToCartButton({ item }) {
     setTimeout(() => setHecho(false), 1500);
   }
   return (
-    <button type="button" onClick={agregar} className="btn-primary w-full px-4">
+    <button type="button" onClick={agregar} className="btn-primary min-h-[44px] w-full px-3 text-xs shadow-sm sm:text-sm">
       {hecho ? <Check size={16} /> : <ShoppingBag size={16} />}
       {hecho ? "Agregado" : "Agregar"}
     </button>
