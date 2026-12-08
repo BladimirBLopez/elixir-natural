@@ -11,12 +11,13 @@ import { nombreModalidad } from "../../lib/comercial.mjs";
 
 const campo = "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 py-2 text-base text-coffee focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm";
 const num = (x) => Number(String(x).replace(",", "."));
-const vacio = () => ({ id: null, label: "", price: "", cost: "", minStock: "", barcode: "", active: true });
+const vacio = () => ({ id: null, label: "", price: "", cost: "", minStock: "", barcode: "", active: true, pack: "" });
 const esInterno = (s) => /^(P\d+-\d+|V\d+)$/.test(s || "");
 const UNIDADES = ["Unidad", "Litro", "Kilo", "Paquete"];
 const OPCIONES = [
-  { v: "stock", t: "Tengo stock", d: "Vendo lo que hay. Si se acaba, se cierra la venta." },
-  { v: "make_to_order", t: "Lo preparo al recibir el pedido", d: "El cliente pide y yo lo preparo." },
+  { v: "stock", t: "Disponible con existencias", d: "Ya está preparado y lo vendes mientras haya. Las cantidades se cargan en Compras e Inventario." },
+  { v: "make_to_order", t: "Por pedido (48 horas)", d: "Lo preparas después del pedido. El cliente encarga con 48 horas de anticipación." },
+  { v: "scheduled", t: "Entrega programada (sábado)", d: "Pan de horno de leña: se pide de lunes a viernes y se entrega el sábado, por paquetes." },
   { v: "hybrid", t: "Uso stock y si falta lo preparo", d: "Vendo lo que hay y, si no, lo encargan." },
 ];
 const SUGERENCIAS = ["Docena", "Media docena", "Bolsa", "Caja", "Frasco", "250 ml", "500 ml", "250 g", "500 g"];
@@ -64,7 +65,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
   });
   const [vs, setVs] = useState(
     producto
-      ? producto.variantes.map((v) => ({ id: v.id, label: v.label, price: String(v.price), cost: String(v.cost), minStock: String(v.min_stock), barcode: esInterno(v.sku) ? "" : v.sku || "", active: !!v.active }))
+      ? producto.variantes.map((v) => ({ id: v.id, label: v.label, price: String(v.price), cost: String(v.cost), minStock: String(v.min_stock), barcode: esInterno(v.sku) ? "" : v.sku || "", active: !!v.active, pack: v.units_per_pack ? String(v.units_per_pack) : "" }))
       : [{ ...vacio(), label: "Unidad" }]
   );
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -142,7 +143,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           leadHours: Number(f.leadHours) || 24,
         }),
         featured: producto ? !!producto.featured : false,
-        variants: vs.map((v) => ({ id: v.id || undefined, label: v.label, price: num(v.price), cost: num(v.cost || 0), minStock: num(v.minStock || 0), barcode: v.barcode, active: v.active })),
+        variants: vs.map((v) => ({ id: v.id || undefined, label: v.label, price: num(v.price), cost: num(v.cost || 0), minStock: num(v.minStock || 0), barcode: v.barcode, active: v.active, ...(num(v.pack) > 0 ? { unitsPerPack: num(v.pack) } : {}) })),
       });
       if (r && r.error) { toast.error(r.error); return; }
       base.current = JSON.stringify({ f, vs });
@@ -244,15 +245,15 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
 ) : (
   <div className="space-y-2">
           <p className="text-sm font-medium text-forest">¿Cómo lo vendes?</p>
-          {OPCIONES.map((o) => (
-            <button key={o.v} type="button" onClick={() => setF({ ...f, modalidad: o.v })} className={"block min-h-[44px] w-full rounded-xl border p-3 text-left " + (f.modalidad === o.v ? "border-forest bg-forest/10" : "border-beige-dark bg-white")}>
+          {OPCIONES.filter((o) => o.v !== "hybrid" || f.modalidad === "hybrid").map((o) => (
+            <button key={o.v} type="button" onClick={() => setF({ ...f, modalidad: o.v, leadHours: o.v === "make_to_order" ? "48" : o.v === "scheduled" ? "24" : f.leadHours })} className={"block min-h-[44px] w-full rounded-xl border p-3 text-left " + (f.modalidad === o.v ? "border-forest bg-forest/10" : "border-beige-dark bg-white")}>
               <span className="block text-sm font-semibold text-forest">{o.t}</span>
               <span className="block text-xs text-coffee/70">{o.d}</span>
             </button>
           ))}
         </div>
 )}
-        {!producto?.sale_mode && f.modalidad !== "stock" && (
+        {!producto?.sale_mode && f.modalidad === "hybrid" && (
           <label className="block text-sm font-medium text-forest">Tiempo de preparación
             <select className={campo} value={f.leadHours} onChange={set("leadHours")}>
               {Array.from(new Set([24, 48, 72, Number(f.leadHours) || 24])).sort((x, y) => x - y).map((o) => (
@@ -261,7 +262,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
             </select>
           </label>
         )}
-      <details open={!!producto} className="rounded-xl border border-beige-dark p-3"><summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-forest">Más opciones (se pueden llenar después)</summary><div className="mt-2 space-y-3">{vs.length === 1 && unidadBloque(vs[0], 0)}{vs.length === 1 && barrasBloque(vs[0], 0)}<label className="block text-sm font-medium text-forest">Descripción
+      <details open={!!producto} className="rounded-xl border border-beige-dark p-3"><summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-forest">Más opciones (se pueden llenar después)</summary><div className="mt-2 space-y-3">{vs.length === 1 && modoVenta !== "scheduled" && unidadBloque(vs[0], 0)}{vs.length === 1 && barrasBloque(vs[0], 0)}<label className="block text-sm font-medium text-forest">Descripción
           <textarea rows={3} className={campo} value={f.description} onChange={set("description")} />
         </label>
         <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Se entrega refrigerado" ayuda="Muestra la etiqueta Refrigerado" /></div></details>
@@ -285,6 +286,12 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
       ).units_per_pack}
     </p>
   )}
+              {modoVenta === "scheduled" && !v.id && (
+                <label className="block text-xs font-medium text-forest">¿Cuántas unidades trae cada paquete?
+                  <input className={campo} value={v.pack} onChange={(e) => { const p = e.target.value.replace(/\D/g, ""); setVs(vs.map((x, i) => (i === n ? { ...x, pack: p, label: p ? "Paquete de " + p + " unidades" : "" } : x))); }} inputMode="numeric" placeholder="Ej: 4" />
+                  <span className="block font-normal text-coffee/70">El precio de abajo es por paquete completo.</span>
+                </label>
+              )}
               {v.id && producto && !sinAviso && (() => {
                 const o = producto.variantes.find((x) => x.id === v.id);
                 return o && o.stock !== undefined ? (

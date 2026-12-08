@@ -12,6 +12,7 @@ const variante = z.object({
   minStock: z.number().int().min(0).max(100000),
   barcode: z.string().trim().max(60).optional().or(z.literal("")),
   active: z.boolean(),
+  unitsPerPack: z.number().int().min(1).max(10000).optional(),
 });
 const esquema = z.object({
   id: z.number().int().positive().optional(),
@@ -21,7 +22,7 @@ const esquema = z.object({
   coldChain: z.boolean(),
   featured: z.boolean(),
   porPedido: z.boolean().optional(),
-  modalidad: z.enum(["stock", "make_to_order", "hybrid"]).optional(),
+  modalidad: z.enum(["stock", "make_to_order", "scheduled", "hybrid"]).optional(),
   leadHours: z.number().int().min(1).max(720).optional(),
   variants: z.array(variante).min(1).max(20),
 });
@@ -41,6 +42,7 @@ export async function guardarProductoCompletoAccion(datos) {
   const ok = esquema.safeParse(datos);
   if (!ok.success) return { error: "Revisa el nombre, la sección y que cada precio sea mayor a 0" };
   const d = ok.data;
+  if (d.modalidad === "scheduled" && d.variants.some((v) => !v.unitsPerPack)) return { error: "Indica cuántas unidades trae cada paquete" };
   const codigos = d.variants.map((v) => (v.barcode || "").trim()).filter((c) => c);
   if (new Set(codigos).size !== codigos.length) return { error: "Hay un código de barras repetido en este producto" };
   let id = d.id || null;
@@ -67,6 +69,12 @@ export async function guardarProductoCompletoAccion(datos) {
     }
     if (d.modalidad) {
       await sql`update products set sale_mode = ${d.modalidad}::text where id = ${id} and sale_mode is null`;
+    }
+    if (d.modalidad === "scheduled") {
+      await sql`update products set production_schedule_id = (select id from production_schedules where code = 'panaderia-semanal' limit 1) where id = ${id} and production_schedule_id is null and sale_mode = 'scheduled'`;
+    }
+    for (const v of d.variants) {
+      if (v.unitsPerPack) await sql`update variants set units_per_pack = ${v.unitsPerPack}::int where product_id = ${id}::int and label = ${v.label}::text`;
     }
     const f = await sql`select slug from products where id = ${id} limit 1`;
     slug = f[0] ? f[0].slug : "";

@@ -24,10 +24,10 @@ for (const [mode, anterior, esperado] of casos) {
   });
 }
 
-test("Nombre de produccion programada", () => {
+test("Nombre de entrega programada", () => {
   assert.equal(
     nombreModalidad("scheduled"),
-    "Produccion programada"
+    "Entrega programada (sábado)"
   );
 });
 
