@@ -4,8 +4,7 @@ import { exigirAdmin } from "../../../../lib/guard";
 import { cargarProductoAdmin } from "../../../../lib/services/productos-admin";
 import { getCategories } from "../../../../lib/catalog";
 import ProductoForm2 from "../../../../components/admin/ProductoForm2";
-import FotoProducto from "../../../../components/admin/FotoProducto";
-import FotosExtra from "../../../../components/admin/FotosExtra";
+import FotosProducto from "../../../../components/admin/FotosProducto";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Editar producto | Admin" };
@@ -26,7 +25,7 @@ export default async function EditarProducto({ params }) {
       <ProductoForm2
         producto={producto}
         categories={categories}
-        fotoSlot={<><FotoProducto id={producto.id} url={producto.image_url || ""} nombre={producto.name} /><FotosExtra id={producto.id} nombre={producto.name} /></>}
+        fotoSlot={<FotosProducto id={producto.id} url={producto.image_url || ""} nombre={producto.name} />}
       />
     </div>
   );
