@@ -35,6 +35,9 @@ export default async function AdminInventario() {
   const esVacio = (l) => Number(l.qty_available) === 0 && Number(l.reservado) === 0;
   const lotesVivos = lotes.filter((l) => !esVacio(l));
   const lotesVacios = lotes.filter(esVacio);
+  const esEncargo = (v) => ["make_to_order", "scheduled"].includes(v.modalidad);
+  const conStock = variantes.filter((v) => !esEncargo(v));
+  const aEncargo = variantes.filter(esEncargo);
   return (
     <div className="space-y-6">
       <PageHeader title="Inventario" subtitle="Lo que tienes para vender, lo apartado y lo que falta preparar" />
@@ -47,7 +50,7 @@ export default async function AdminInventario() {
         <p className="text-xs text-coffee/70">Solo el administrador puede agregar stock.</p>
       )}
 
-      <Section title="Lo que tienes, por producto">
+      <Section title="Lo que tienes guardado, por producto">
         <p className="text-xs text-coffee/70">
     Lo que se puede vender son las tandas en buen estado y que no han vencido.
     El total guardado incluye lo apartado por pedidos y lo que
@@ -55,7 +58,7 @@ export default async function AdminInventario() {
   </p>
         <Card>
           <ul className="divide-y divide-beige-dark text-sm text-coffee">
-            {variantes.map((v) => (
+            {conStock.map((v) => (
               <li key={v.id} className="space-y-3 py-4">
 
                 <div>
@@ -120,6 +123,27 @@ export default async function AdminInventario() {
           </ul>
         </Card>
       </Section>
+
+      {aEncargo.length > 0 && (
+        <details className="rounded-xl border border-beige-dark bg-white p-3 text-sm text-coffee">
+          <summary className="min-h-[44px] cursor-pointer font-medium text-forest">Los preparo cuando me piden ({aEncargo.length})</summary>
+          <p className="mt-2 text-xs text-coffee/70">Estos productos no llevan stock. Aquí ves cuántos faltan preparar para los pedidos.</p>
+          <ul className="mt-2 divide-y divide-beige-dark">
+            {aEncargo.map((v) => (
+              <li key={v.id} className="space-y-1 py-3">
+                <p className="font-semibold text-forest">{v.producto}</p>
+                <p className="text-xs text-coffee/70">{v.label} · {nombreModalidad(v.modalidad)}</p>
+                <p className={v.produccion_pendiente > 0 ? "text-sm font-semibold text-honey-dark" : "text-xs text-coffee/70"}>
+                  {v.produccion_pendiente > 0 ? "Falta preparar: " + v.produccion_pendiente : "Sin pedidos por preparar"}
+                </p>
+                {Number(v.fisico_estimado) > 0 && (
+                  <p className="text-xs text-coffee/70">En estante: {v.fisico_estimado}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       <Section title="Tandas (lo que entró o preparaste; las que vencen primero, arriba)">
         {lotes.length === 0 && <EmptyState icono={Boxes} title="Sin tandas" text="Agrega la primera tanda para empezar a controlar el stock y los vencimientos." />}
