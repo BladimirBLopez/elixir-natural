@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Droplets, Coffee, Leaf, Milk, ShoppingBag, Snowflake, Sparkles } from "lucide-react";
+import ProductCard from "../components/ProductCard";
+import { ArrowRight, Droplets, Leaf, ShoppingBag, Snowflake } from "lucide-react";
 import WhatsAppIcon from "../components/WhatsAppIcon";
-import { WHATSAPP, getHomeCategories } from "../lib/catalog";
+import { WHATSAPP, getHomeCategories, getFeatured } from "../lib/catalog";
 import { getAjustes } from "../lib/settings";
 import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../lib/textos-inicio";
 
@@ -29,7 +30,7 @@ const pasos = [
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
-    const [cats, aj] = await Promise.all([getHomeCategories(), getAjustes()]);
+    const [cats, destacados, aj] = await Promise.all([getHomeCategories(), getFeatured(), getAjustes()]);
   const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Elixir Natural, quisiera más información.")}`;
   return (
     <>
@@ -142,6 +143,33 @@ export default async function Home() {
         </section>
       ) : null}
 
+
+      {destacados.length > 0 ? (
+        <section className="mx-auto max-w-6xl px-4 pt-14 sm:pt-16">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-honey-dark">
+                Selección de la casa
+              </p>
+              <h2 className="mt-2 font-serif text-3xl font-bold text-forest sm:text-4xl">
+                Productos destacados
+              </h2>
+              <p className="mt-2 text-sm text-coffee/75">
+                Descubre nuestros productos favoritos y elige los tuyos.
+              </p>
+            </div>
+            <Link href="/tienda" className="inline-flex items-center gap-2 text-sm font-semibold text-forest hover:text-honey-dark">
+              Ver toda la tienda <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {destacados.slice(0, 4).map((p) => (
+              <ProductCard key={p.id} p={p} ocultarDestacado />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="mx-auto max-w-6xl px-4 pt-14">
         <h2 className="text-center font-serif text-2xl font-bold text-forest">Hecho con tiempo</h2>
