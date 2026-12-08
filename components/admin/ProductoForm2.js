@@ -201,6 +201,9 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           <textarea rows={3} className={campo} value={f.description} onChange={set("description")} />
         </label>
         <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Se entrega refrigerado" ayuda="Muestra la etiqueta Refrigerado" />
+        {!producto && (
+          <p className="rounded-lg bg-beige p-2 text-xs text-coffee/80">El stock no se carga aquí: después de guardar, usa Compras o + Agregar stock en Inventario.</p>
+        )}
         {producto?.sale_mode ? (
   <div className="space-y-2 rounded-xl border border-beige-dark bg-beige/40 p-3">
     <p className="text-xs font-semibold uppercase text-coffee/70">
@@ -213,23 +216,23 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
 
     {producto.sale_mode === "scheduled" ? (
       <p className="text-sm text-coffee/80">
-        Calendario de produccion pendiente de habilitar.
+        El calendario de producción todavía no está activo.
       </p>
     ) : producto.sale_mode !== "stock" ? (
       <p className="text-sm text-coffee/80">
-        Preparacion minima: {producto.lead_hours} horas.
+        Preparación mínima: {producto.lead_hours} horas.
         {producto.lead_hours_max
           ? " Estimada hasta " + producto.lead_hours_max + " horas."
           : ""}
       </p>
     ) : (
       <p className="text-sm text-coffee/80">
-        Venta segun existencias disponibles.
+        Se vende según lo que hay en stock.
       </p>
     )}
 
     <p className="text-xs text-coffee/70">
-      Configuracion protegida durante la actualizacion.
+      Esta configuración no se cambia desde aquí.
     </p>
   </div>
 ) : (
@@ -268,7 +271,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                 <label className="block text-xs font-medium text-forest">¿A cuánto lo vendes? (Bs)
                   <input className={campo} value={v.price} onChange={setV(n, "price")} inputMode="decimal" />
                 </label>
-                <label className="block text-xs font-medium text-forest">¿Cuánto te cuesta? (Bs)
+                <label className="block text-xs font-medium text-forest">¿Cuánto te cuesta? (Bs)<span className="block font-normal text-coffee/70">Se actualiza con cada compra</span>
                   <input className={campo} value={v.cost} onChange={setV(n, "cost")} inputMode="decimal" />
                 </label>
               </div>
@@ -279,9 +282,9 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
                 </p>
               )}
               <details className="text-sm">
-                <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">{vs.length > 1 ? "Más opciones: poco stock y código de barras" : "Más opciones: poco stock"}</summary>
+                <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-coffee/80">{vs.length > 1 ? "Aviso de poco stock y código de barras" : "Aviso de poco stock"}</summary>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <label className="block text-xs font-medium text-forest">Avísame cuando queden menos de
+                  <label className="block text-xs font-medium text-forest">Avísame cuando queden este número o menos
                     <input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" />
                   </label>
                   {vs.length > 1 && barrasBloque(v, n)}
