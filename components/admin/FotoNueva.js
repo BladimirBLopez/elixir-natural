@@ -42,7 +42,7 @@ export default function FotoNueva({ url, onUrl }) {
       {vista ? (
         <img src={vista} alt="Foto elegida" className="h-48 w-48 rounded-xl object-cover" />
       ) : (
-        <p className="text-xs text-coffee/70">Sin foto todavia. Es opcional, la puedes subir despues.</p>
+        <p className="text-xs text-coffee/70">Sin foto todavia. Es opcional. Al crear el producto podras agregar hasta 5 fotos mas.</p>
       )}
       <label className="block text-sm text-coffee">
         <span className="inline-block rounded-lg bg-forest px-3 py-2 text-cream">{subiendo ? "Subiendo..." : url ? "Cambiar foto" : "Elegir foto"}</span>

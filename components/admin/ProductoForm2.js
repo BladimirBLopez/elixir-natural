@@ -283,7 +283,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
       {/* ---------- Modalidad ---------- */}
       <Tarjeta icon={Boxes} titulo="Modalidad de venta" subtitulo={producto?.sale_mode ? "Definida al crear el producto" : "Elige cómo se vende este producto"}>
         {producto?.sale_mode ? (
-          <div className="flex gap-3 rounded-xl border border-beige-dark bg-beige/40 p-3">
+          <div className="flex gap-3 rounded-xl border border-forest bg-forest/5 p-3 ring-1 ring-forest">
             <Lock size={18} className="mt-0.5 shrink-0 text-coffee/60" />
             <div className="space-y-1">
               <p className="font-semibold text-forest">{nombreModalidad(producto.sale_mode)}</p>
@@ -425,7 +425,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
       </Tarjeta>
 
       {/* ---------- Más opciones ---------- */}
-      <details open={!!producto} className="rounded-2xl border border-beige-dark bg-white shadow-sm">
+      <details open className="rounded-2xl border border-beige-dark bg-white shadow-sm">
         <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest"><Layers size={18} /></span>
           <div className="min-w-0 flex-1">
