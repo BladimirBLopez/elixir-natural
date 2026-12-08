@@ -199,17 +199,14 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         <label className="block text-sm font-medium text-forest">Nombre
           <input className={campo} value={f.name} onChange={set("name")} />
         </label>
-        {vs.length === 1 && unidadBloque(vs[0], 0)}
-        {vs.length === 1 && barrasBloque(vs[0], 0)}
+        
+        
         <label className="block text-sm font-medium text-forest">Sección de la tienda
           <select className={campo} value={f.category} onChange={set("category")}>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>
-        <label className="block text-sm font-medium text-forest">Descripción
-          <textarea rows={3} className={campo} value={f.description} onChange={set("description")} />
-        </label>
-        <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Se entrega refrigerado" ayuda="Muestra la etiqueta Refrigerado" />
+        
         {!producto && (
           <p className="rounded-lg bg-beige p-2 text-xs text-coffee/80">Nada se guarda hasta que toques Crear producto. El stock no se carga aquí: después de guardar, usa Compras o + Agregar stock en Inventario.</p>
         )}
@@ -264,6 +261,10 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
             </select>
           </label>
         )}
+      <details open={!!producto} className="rounded-xl border border-beige-dark p-3"><summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-forest">Más opciones (se pueden llenar después)</summary><div className="mt-2 space-y-3">{vs.length === 1 && unidadBloque(vs[0], 0)}{vs.length === 1 && barrasBloque(vs[0], 0)}<label className="block text-sm font-medium text-forest">Descripción
+          <textarea rows={3} className={campo} value={f.description} onChange={set("description")} />
+        </label>
+        <Interruptor on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Se entrega refrigerado" ayuda="Muestra la etiqueta Refrigerado" /></div></details>
       </Tarjeta>
 
       <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Formatos y precios" : "Precio"}>
