@@ -5,6 +5,7 @@ import { cargarProductoAdmin } from "../../../../lib/services/productos-admin";
 import { getCategories } from "../../../../lib/catalog";
 import ProductoForm2 from "../../../../components/admin/ProductoForm2";
 import FotosProducto from "../../../../components/admin/FotosProducto";
+import EliminarProducto from "../../../../components/admin/EliminarProducto";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Editar producto | Admin" };
@@ -20,7 +21,10 @@ export default async function EditarProducto({ params }) {
   return (
     <div className="space-y-4">
       <Link href="/admin/productos" className="text-sm text-coffee">&larr; Productos</Link>
-      <h1 className="font-serif text-2xl text-forest">{producto.name}</h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="font-serif text-2xl text-forest">{producto.name}</h1>
+        <EliminarProducto id={producto.id} nombre={producto.name} />
+      </div>
       <p className="text-xs text-coffee/70">Cambiar el precio no toca pedidos ya hechos.</p>
       <ProductoForm2
         producto={producto}

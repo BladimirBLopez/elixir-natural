@@ -39,7 +39,7 @@ export async function moverProductoAccion(datos) {
   const delta = d.dir === "arriba" ? -1 : 1;
   try {
     const sql = getSql();
-    await sql`with t as (select a.id as id_a, a.rn as rn_a, b.id as id_b, b.rn as rn_b from (select id, row_number() over (order by sort_order, id) as rn from products) a join (select id, row_number() over (order by sort_order, id) as rn from products) b on b.rn = a.rn + ${delta}::int where a.id = ${d.id}) update products p set sort_order = (case when p.id = (select id_a from t) then (select rn_b from t) when p.id = (select id_b from t) then (select rn_a from t) else o2.rn end) * 10 from (select id, row_number() over (order by sort_order, id) as rn from products) o2 where o2.id = p.id and exists (select 1 from t)`;
+    await sql`with t as (select a.id as id_a, a.rn as rn_a, b.id as id_b, b.rn as rn_b from (select id, row_number() over (order by sort_order, id) as rn from products where status <> 'archived') a join (select id, row_number() over (order by sort_order, id) as rn from products where status <> 'archived') b on b.rn = a.rn + ${delta}::int where a.id = ${d.id}) update products p set sort_order = (case when p.id = (select id_a from t) then (select rn_b from t) when p.id = (select id_b from t) then (select rn_a from t) else o2.rn end) * 10 from (select id, row_number() over (order by sort_order, id) as rn from products where status <> 'archived') o2 where o2.id = p.id and exists (select 1 from t)`;
   } catch (e) {
     return { error: "PRO-521: no se pudo mover. Avisa al administrador." };
   }
