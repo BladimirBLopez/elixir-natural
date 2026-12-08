@@ -53,7 +53,7 @@ export default async function AdminInventario() {
       <Section title="Lo que tienes guardado, por producto">
         <p className="text-xs text-coffee/70">
     Lo que se puede vender son las tandas en buen estado y que no han vencido.
-    El total guardado incluye lo apartado por pedidos y lo que
+    Lo que hay en estante incluye lo apartado por pedidos y lo que
     no se puede vender.
   </p>
         <Card>
@@ -74,7 +74,7 @@ export default async function AdminInventario() {
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
 
                   {[
-                    ["Total guardado", v.fisico_estimado],
+                    ["En estante", v.fisico_estimado],
                     ["Para vender ahora", v.stock],
                     ["Apartado por pedidos", v.reservado],
                     ["No se puede vender", v.no_vendible]
@@ -163,7 +163,7 @@ export default async function AdminInventario() {
 
                 <p>Apartado<br /><span className="text-sm font-semibold text-forest">{l.reservado}</span></p>
 
-                <p>Total guardado<br /><span className="text-sm font-semibold text-forest">{l.fisico_estimado}</span></p>
+                <p>En estante<br /><span className="text-sm font-semibold text-forest">{l.fisico_estimado}</span></p>
 
                 <p>No se puede vender<br /><span className="text-sm font-semibold text-forest">{l.qty_available - l.disponible}</span></p>
                 <p>Elaborado<br /><span className="text-sm font-semibold text-forest">{l.elaboracion || "-"}</span></p>

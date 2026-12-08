@@ -73,26 +73,26 @@ export default function CompraForm({ variantes, proveedores }) {
           {items.map((it, n) => (
             <div key={n} className="space-y-3 rounded-xl border border-beige-dark bg-cream p-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-coffee">Producto {n + 1}</p>
-              <label className="block text-sm font-medium text-forest">Formato
+              <label className="block text-sm font-medium text-forest">Producto
                 <select className={campo} value={it.variantId} onChange={setItem(n, "variantId")}>
                   {variantes.map((v) => (<option key={v.id} value={v.id}>{v.producto} ({v.label})</option>))}
                 </select>
               </label>
-              <label className="block text-sm font-medium text-forest">Codigo de lote (opcional)
+              <label className="block text-sm font-medium text-forest">Nombre de la tanda (opcional)
                 <input className={campo} value={it.codigo} onChange={setItem(n, "codigo")} placeholder="Vacío = se pone solo" />
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <label className="block text-sm font-medium text-forest">Cantidad
                   <input className={campo} value={it.cantidad} onChange={setItem(n, "cantidad")} inputMode="numeric" />
                 </label>
-                <label className="block text-sm font-medium text-forest">Lo que te cuesta cada uno (Bs)
+                <label className="block text-sm font-medium text-forest">Costo por unidad (Bs)
                   <input className={campo} value={it.costo} onChange={setItem(n, "costo")} inputMode="decimal" />
                 </label>
               </div>
               <label className="block text-sm font-medium text-forest">Se preparo el (opcional, vacio = hoy)
                 <input type="date" className={campo} value={it.elabora} onChange={setItem(n, "elabora")} />
               </label>
-              <label className="block text-sm font-medium text-forest">Vencimiento (opcional)
+              <label className="block text-sm font-medium text-forest">Vence el (opcional)
                 <input type="date" className={campo} value={it.vence} onChange={setItem(n, "vence")} />
               </label>
               {items.length > 1 && (

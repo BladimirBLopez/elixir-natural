@@ -18,7 +18,7 @@ export default async function AdminCompras() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Compras" subtitle="Mercadería para revender. Cada compra crea su lote y sube el stock." />
+      <PageHeader title="Compras" subtitle="Lo que compras para revender. Al guardar, el stock sube solo." />
 
       <CompraForm variantes={variantes} proveedores={proveedores} />
 
@@ -45,7 +45,7 @@ export default async function AdminCompras() {
             <ul className="mt-3 divide-y divide-beige-dark border-t border-beige-dark text-sm text-coffee">
               {c.items.map((i, n) => (
                 <li key={n} className="flex justify-between gap-2 py-2">
-                  <span>{i.qty} x {i.producto} ({i.label}) · lote {i.codigo}</span>
+                  <span>{i.qty} x {i.producto} ({i.label}) · tanda {i.codigo}</span>
                   <span>{fmt(i.qty * Number(i.costo))}</span>
                 </li>
               ))}
