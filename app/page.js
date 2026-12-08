@@ -6,7 +6,15 @@ import { WHATSAPP, getCategories, getProducts } from "../lib/catalog";
 import { getAjustes } from "../lib/settings";
 import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../lib/textos-inicio";
 
-const iconos = [Milk, Droplets, Coffee, Sparkles, Leaf];
+const iconos = [Milk, Droplets, Coffee, Sparkles, Leaf, Snowflake];
+const DESC_CAT = {
+  probioticos: "Kéfir de leche, preparado con cuidado.",
+  "miel-y-derivados": "Miel, propóleo y crema de miel.",
+  cafe: "Café agroecológico, molido y en grano.",
+  "panaderia-y-reposteria": "Pan artesanal, postres y delicias.",
+  plantas: "Plantas ornamentales de nuestro catálogo.",
+  helados: "Helados artesanales.",
+};
 
 const beneficios = [
   { Icon: Leaf, t: "Productos naturales", d: "Hechos con ingredientes simples." },
@@ -94,11 +102,12 @@ export default async function Home() {
           <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
             {cats.map((c, i) => {
               const Icon = iconos[i % iconos.length];
-              const foto = (todos.find((p) => p.categorySlug === c.slug && p.image) || {}).image;
+              const desc = DESC_CAT[c.slug] || "Descubre esta categoría.";
               return (
-                <Link key={c.id} href={`/tienda?categoria=${c.slug}`} className={"group flex flex-col items-center gap-3 overflow-hidden rounded-2xl border border-beige-dark bg-beige text-center transition hover:border-honey hover:shadow-md" + (foto ? "" : " p-6")}>
-                  {foto ? <img src={foto} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-forest text-honey transition group-hover:scale-110"><Icon size={22} /></span>}
-                  <span className={"font-serif text-lg font-bold text-coffee" + (foto ? " px-4 pb-4" : "")}>{c.name}</span>
+                <Link key={c.id} href={`/tienda?categoria=${c.slug}`} className="group flex flex-col items-center gap-2 rounded-2xl border border-beige-dark bg-white p-5 text-center shadow-sm transition hover:-translate-y-1 hover:border-honey hover:shadow-md">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-forest text-honey transition group-hover:scale-110"><Icon size={26} /></span>
+                  <span className="font-serif text-lg font-bold leading-tight text-forest">{c.name}</span>
+                  <span className="text-xs text-coffee/70">{desc}</span>
                 </Link>
               );
             })}
