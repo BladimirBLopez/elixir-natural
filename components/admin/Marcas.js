@@ -1,75 +1,196 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { ChevronRight, ArrowLeft, Plus, Package } from "lucide-react";
 import { guardarDatosMarcaAccion, moverProductosAccion } from "../../app/admin/productos/marcas/actions";
+import { Boton, Card, EmptyState } from "./ui";
 
-const chip = (on) => "min-h-[44px] rounded-full border px-4 text-sm font-semibold " + (on ? "border-forest bg-forest text-white" : "border-beige-dark bg-white text-coffee");
-const caja = "min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-coffee";
+const campo = "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base text-coffee focus:outline-none focus:ring-2 focus:ring-forest/40";
+const etiqueta = "block text-sm font-medium text-forest";
+const plural = (n) => n + (n === 1 ? " producto" : " productos");
 
 export default function Marcas({ marcas, productos }) {
   const router = useRouter();
   const [pend, start] = useTransition();
-  const [sel, setSel] = useState(marcas[0] ? marcas[0].id : 0);
-  const actual = marcas.find((m) => m.id === sel);
-  const [form, setForm] = useState({ name: actual?.name || "", origin: actual?.origin || "" });
+  const [vista, setVista] = useState(null);
+  const [form, setForm] = useState({ name: "", origin: "" });
   const [seccion, setSeccion] = useState("");
   const [texto, setTexto] = useState("");
   const [ids, setIds] = useState([]);
-  const [msg, setMsg] = useState("");
 
-  const nombre = (id) => marcas.find((m) => m.id === id)?.name || "Sin marca";
-  const elegir = (id) => {
-    const m = marcas.find((x) => x.id === id);
-    setSel(id); setForm({ name: m?.name || "", origin: m?.origin || "" }); setIds([]); setMsg("");
-  };
-  const lista = productos.filter((p) => (!seccion || p.seccion === seccion) && p.name.toLowerCase().includes(texto.toLowerCase()));
-  const correr = (accion, datos, listo) => start(async () => {
-    const r = await accion(datos);
-    setMsg(r.error || listo);
-    if (r.ok) { setIds([]); router.refresh(); }
-  });
+  const marca = typeof vista === "number" ? marcas.find((m) => m.id === vista) : null;
+  const nombre = (id) => marcas.find((m) => m.id === id)?.name || "Sin proveedor";
+  const cuenta = (id) => productos.filter((p) => (p.marca || 0) === id).length;
+  const sinProv = cuenta(0);
+
+  function abrir(v) {
+    const m = marcas.find((x) => x.id === v);
+    setForm({ name: m?.name || "", origin: m?.origin || "" });
+    setSeccion("");
+    setTexto("");
+    setIds([]);
+    setVista(v);
+    if (typeof window !== "undefined") window.scrollTo(0, 0);
+  }
+
+  function correr(accion, datos, listo, despues) {
+    start(async () => {
+      const r = await accion(datos);
+      if (r && r.error) {
+        toast.error(r.error);
+      } else {
+        toast.success(listo);
+        if (despues) despues();
+        router.refresh();
+      }
+    });
+  }
+
+  function guardar() {
+    correr(
+      guardarDatosMarcaAccion,
+      { id: marca ? marca.id : null, name: form.name, origin: form.origin },
+      marca ? "Proveedor guardado" : "Proveedor creado",
+      () => { if (!marca) setVista(null); }
+    );
+  }
+
+  if (vista === null) {
+    return (
+      <div className="space-y-3">
+        <Boton className="w-full" onClick={() => abrir("nuevo")}>
+          <Plus size={18} />
+          Nuevo proveedor
+        </Boton>
+        {marcas.length === 0 && (
+          <EmptyState icono={Package} title="Sin proveedores" text="Crea el primero para agrupar tus productos." />
+        )}
+        {marcas.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => abrir(m.id)}
+            className="flex min-h-[64px] w-full items-center gap-3 rounded-2xl border border-beige-dark bg-white p-3 text-left shadow-sm transition hover:bg-beige"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-beige text-lg font-bold text-forest">
+              {m.name.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold text-forest">{m.name}</span>
+              <span className="block truncate text-xs text-coffee/70">
+                {m.origin || "Sin lugar de elaboración"} · {plural(cuenta(m.id))}
+              </span>
+            </span>
+            <ChevronRight size={20} className="shrink-0 text-coffee/40" />
+          </button>
+        ))}
+        {sinProv > 0 && (
+          <p className="px-2 text-center text-sm text-coffee/60">
+            {plural(sinProv)} sin proveedor. Abre un proveedor para agregarlos.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  const propios = marca ? productos.filter((p) => p.marca === marca.id) : [];
+  const candidatos = marca
+    ? productos.filter(
+        (p) =>
+          (p.marca || 0) !== marca.id &&
+          (!seccion || p.seccion === seccion) &&
+          p.name.toLowerCase().includes(texto.toLowerCase())
+      )
+    : [];
+  const secciones = [...new Set(productos.map((p) => p.seccion))];
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        {[...marcas, { id: 0, name: "Sin marca" }, { id: -1, name: "+ Nueva" }].map((m) => (
-          <button key={m.id} type="button" className={chip(sel === m.id)} onClick={() => elegir(m.id)}>
-            {m.name}{m.id >= 0 && " (" + productos.filter((p) => (p.marca || 0) === m.id).length + ")"}
-          </button>
-        ))}
-      </div>
-      {sel !== 0 && (
-        <div className="space-y-2">
-          <input className={caja} placeholder="Nombre de la marca" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <input className={caja} placeholder="Lugar de elaboración (opcional)" value={form.origin} onChange={(e) => setForm({ ...form, origin: e.target.value })} />
-          <button type="button" disabled={pend} className={chip(true)} onClick={() => correr(guardarDatosMarcaAccion, { id: sel > 0 ? sel : null, ...form }, "Marca guardada")}>Guardar marca</button>
-        </div>
-      )}
-      {msg && <p role="status" className="text-sm font-semibold text-forest">{msg}</p>}
-      {sel >= 0 && (
-        <div className="space-y-2">
-          <p className="text-sm text-coffee">Marca los productos que van en <b>{nombre(sel)}</b>.</p>
-          <select className={caja} value={seccion} onChange={(e) => setSeccion(e.target.value)}>
-            <option value="">Todas las secciones</option>
-            {[...new Set(productos.map((p) => p.seccion))].map((s) => <option key={s}>{s}</option>)}
-          </select>
-          <input className={caja} placeholder="Buscar producto" value={texto} onChange={(e) => setTexto(e.target.value)} />
-          <ul className="divide-y divide-beige-dark rounded-xl border border-beige-dark bg-white">
-            {lista.filter((p) => (p.marca || 0) !== sel).map((p) => (
-              <li key={p.id}>
-                <label className="flex min-h-[48px] items-center gap-3 px-3 py-2 text-sm text-coffee">
-                  <input type="checkbox" className="h-5 w-5" checked={ids.includes(p.id)} onChange={() => setIds(ids.includes(p.id) ? ids.filter((i) => i !== p.id) : [...ids, p.id])} />
-                  <span className="flex-1">{p.name}<span className="block text-xs text-coffee/60">{p.seccion} · {nombre(p.marca)}</span></span>
-                </label>
-              </li>
-            ))}
-          </ul>
+      <button type="button" onClick={() => setVista(null)} className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-forest">
+        <ArrowLeft size={18} />
+        Todos los proveedores
+      </button>
+
+      <Card className="space-y-3">
+        <p className="font-serif text-lg font-bold text-forest">{marca ? "Datos del proveedor" : "Nuevo proveedor"}</p>
+        <label className={etiqueta}>
+          Nombre
+          <input className={campo} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ej: Caley" />
+        </label>
+        <label className={etiqueta}>
+          Lugar de elaboración <span className="font-normal text-coffee/60">(opcional)</span>
+          <input className={campo} value={form.origin} onChange={(e) => setForm({ ...form, origin: e.target.value })} placeholder="Ej: Cochabamba" />
+        </label>
+        <Boton className="w-full" onClick={guardar} disabled={pend || form.name.trim().length < 2}>
+          {pend ? "Guardando..." : marca ? "Guardar cambios" : "Crear proveedor"}
+        </Boton>
+        {!marca && <p className="text-xs text-coffee/60">Después de crearlo podrás agregarle productos.</p>}
+      </Card>
+
+      {marca && (
+        <>
+          <Card className="space-y-2">
+            <p className="font-serif text-lg font-bold text-forest">Productos de {marca.name} ({propios.length})</p>
+            {propios.length === 0 && <p className="text-sm text-coffee/70">Todavía no tiene productos. Agrégalos abajo.</p>}
+            <ul className="divide-y divide-beige-dark">
+              {propios.map((p) => (
+                <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-coffee">{p.name}</span>
+                    <span className="block text-xs text-coffee/60">{p.seccion}</span>
+                  </span>
+                  <Boton variante="secundario" disabled={pend} onClick={() => correr(moverProductosAccion, { ids: [p.id], marcaId: null }, "Producto quitado")}>
+                    Quitar
+                  </Boton>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          <Card className="space-y-3">
+            <p className="font-serif text-lg font-bold text-forest">Agregar productos</p>
+            <select className={campo} value={seccion} onChange={(e) => setSeccion(e.target.value)}>
+              <option value="">Todas las secciones</option>
+              {secciones.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+            <input className={campo} placeholder="Buscar producto" value={texto} onChange={(e) => setTexto(e.target.value)} />
+            {candidatos.length === 0 ? (
+              <p className="py-4 text-center text-sm text-coffee/70">No hay productos para mostrar.</p>
+            ) : (
+              <ul className="max-h-96 divide-y divide-beige-dark overflow-y-auto rounded-xl border border-beige-dark">
+                {candidatos.map((p) => (
+                  <li key={p.id}>
+                    <label className="flex min-h-[52px] items-center gap-3 px-3 py-2 text-sm text-coffee">
+                      <input
+                        type="checkbox"
+                        className="h-5 w-5 accent-forest"
+                        checked={ids.includes(p.id)}
+                        onChange={() => setIds(ids.includes(p.id) ? ids.filter((i) => i !== p.id) : [...ids, p.id])}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{p.name}</span>
+                        <span className="block truncate text-xs text-coffee/60">{p.seccion} · {nombre(p.marca || 0)}</span>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
           {ids.length > 0 && (
-            <button type="button" disabled={pend} className={"sticky bottom-3 w-full " + chip(true)} onClick={() => correr(moverProductosAccion, { ids, marcaId: sel || null }, "Productos movidos")}>
-              Mover {ids.length} a {nombre(sel)}
-            </button>
+            <Boton
+              className="sticky bottom-3 w-full shadow-lg"
+              disabled={pend}
+              onClick={() => correr(moverProductosAccion, { ids, marcaId: marca.id }, "Productos agregados", () => setIds([]))}
+            >
+              {pend ? "Moviendo..." : "Agregar " + ids.length + " a " + marca.name}
+            </Boton>
           )}
-        </div>
+        </>
       )}
     </div>
   );
