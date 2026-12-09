@@ -1,4 +1,5 @@
 import AdminShell from "../../components/admin/AdminShell";
+import TutorialFlotante from "../../components/admin/TutorialFlotante";
 import { obtenerSesion } from "../../lib/auth";
 import { cargarAvisos } from "../../lib/services/avisos";
 
@@ -13,5 +14,5 @@ export default async function AdminLayout({ children }) {
   if (ses) {
     try { avisos = await cargarAvisos(); } catch (e) { avisos = []; }
   }
-  return <div className="tema-admin"><AdminShell rol={ses ? ses.role : null} nombre={ses ? ses.name : ""} avisos={avisos}>{children}</AdminShell></div>;
+  return <div className="tema-admin"><AdminShell rol={ses ? ses.role : null} nombre={ses ? ses.name : ""} avisos={avisos}>{children}</AdminShell>{ses ? <TutorialFlotante /> : null}</div>;
 }
