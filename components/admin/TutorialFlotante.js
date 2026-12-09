@@ -185,7 +185,6 @@ export default function TutorialFlotante() {
   };
 
   const panel = TOURS.filter((t) => t.grupo === "panel");
-  const guias = TOURS.filter((t) => t.grupo === "guia");
 
   return (
     <div className="print:hidden">
@@ -236,8 +235,6 @@ export default function TutorialFlotante() {
               )}
               <p className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Recorridos del panel</p>
               {panel.map(fila)}
-              <p className="px-1 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Guías técnicas</p>
-              {guias.map(fila)}
               {hechos.length > 0 && (
                 <button onClick={() => guardar([])} className="w-full py-3 text-xs text-slate-500 underline">
                   Reiniciar progreso

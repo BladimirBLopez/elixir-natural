@@ -27,7 +27,7 @@ export const TOURS = [
     { titulo: "Tu catálogo", texto: "Aquí están todos los productos de la tienda." },
     { titulo: "Crear producto", texto: "Pulsa «Nuevo» para crear uno: nombre, categoría y descripción.", sel: 'a[href="/admin/productos/nuevo"]' },
     { titulo: "Presentaciones", texto: "Agrega los tamaños (500 g, 1 kg) con su precio." },
-    { titulo: "Fotos", texto: "Sube la foto principal y fotos extra. Se guardan en Cloudinary." },
+    { titulo: "Fotos", texto: "Sube la foto principal y fotos extra. Usa fotos cuadradas y livianas para que la tienda cargue rápido." },
     { titulo: "Secciones", texto: "Las secciones definen qué productos se destacan en la página de inicio.", sel: 'a[href="/admin/productos/secciones"]' },
   ]},
   { id: "inventario", grupo: "panel", ruta: "/admin/inventario", titulo: "Inventario", icono: "clipboard", pasos: [
@@ -53,26 +53,5 @@ export const TOURS = [
   { id: "cuenta", grupo: "panel", ruta: "/admin/usuarios", titulo: "Usuarios y clave", icono: "lock", pasos: [
     { titulo: "Usuarios", texto: "Aquí creas y administras al personal que entra al panel." },
     { titulo: "Seguridad", texto: "Cambia tu clave cada cierto tiempo y nunca la compartas." },
-  ]},
-  { id: "cloudinary", grupo: "guia", titulo: "Cloudinary (fotos)", icono: "image", pasos: [
-    { titulo: "Dónde viven las fotos", texto: "Se guardan en Cloudinary, no en el proyecto. En la base de datos solo queda su URL." },
-    { titulo: "Buenas prácticas", texto: "Usa fotos cuadradas y livianas para que la tienda cargue rápido." },
-    { titulo: "Borrar o revisar", texto: "Entra a cloudinary.com → Media Library." },
-  ]},
-  { id: "neon", grupo: "guia", titulo: "Neon (SQL)", icono: "database", pasos: [
-    { titulo: "Base de datos", texto: "Los datos viven en Neon (PostgreSQL). Entra a console.neon.tech → tu proyecto → SQL Editor." },
-    { titulo: "Tablas principales", texto: "products, variants, batches, orders, order_items, payments, customers, expenses." },
-    { titulo: "Consultar", texto: "SELECT * FROM orders ORDER BY id DESC LIMIT 10;" },
-    { titulo: "Cuidado", texto: "Antes de UPDATE o DELETE pon siempre WHERE y pruébalo antes con SELECT." },
-  ]},
-  { id: "publicar", grupo: "guia", titulo: "GitHub y Vercel", icono: "rocket", pasos: [
-    { titulo: "Publicación", texto: "El código está en GitHub. Cada git push a main publica solo en Vercel." },
-    { titulo: "Estado", texto: "Revísalo en vercel.com → Deployments. Si falla, abre el deploy y lee el Build Log." },
-    { titulo: "Claves", texto: "Las claves secretas van en Vercel → Settings → Environment Variables." },
-  ]},
-  { id: "termux", grupo: "guia", titulo: "Termux", icono: "terminal", pasos: [
-    { titulo: "Entrar al proyecto", texto: "cd /storage/emulated/0/proyectos/elixir-natural" },
-    { titulo: "Revisar y agregar", texto: "git status, luego git add solo de los archivos que terminaste." },
-    { titulo: "Publicar", texto: "git commit -m \"descripción\" y luego git push origin main. Nunca subas .env ni .bak." },
   ]},
 ];
