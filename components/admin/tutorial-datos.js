@@ -68,9 +68,13 @@ export const TOURS = [
     { titulo: "Movimientos", texto: "Al final está el historial: «Entró stock», «Salió», «Se perdió o se dañó», «Apartado por pedido», «Apartado liberado» y «Conteo». Úsalo para entender por qué cambió un número." },
   ]},
   { id: "compras", grupo: "panel", ruta: "/admin/compras", titulo: "Compras", icono: "cart", pasos: [
-    { titulo: "Compras a proveedores", texto: "Registra aquí lo que compras para tu negocio." },
-    { titulo: "Detalle", texto: "Agrega productos, cantidades y costos. Al guardar, el stock y los costos se actualizan." },
-    { titulo: "Errores", texto: "Si te equivocas, anula la compra y vuelve a registrarla." },
+    { titulo: "Lo que compras para revender", texto: "Aquí registras la mercadería que compras. Al guardar la compra, el stock sube solo: no tienes que sumarlo en Inventario." },
+    { titulo: "Total comprado", texto: "Suma lo que has gastado en compras, sin contar las anuladas. La lista de abajo muestra las últimas 50 compras.", ver: "Total comprado" },
+    { titulo: "Registrar una compra", texto: "Abre el formulario de compra, agrega los productos que llegaron con su cantidad y costo, y revisa el «Total de la compra» antes de tocar «Guardar compra». Verás «Compra registrada» cuando termine." },
+    { titulo: "Proveedor", texto: "Elige un proveedor de la lista o «Sin proveedor». Si es nuevo, escribe su «Nombre» y se crea al guardar la compra. No hace falta crearlo antes." },
+    { titulo: "Historial de compras", texto: "Cada compra muestra su proveedor (o «Sin proveedor»). Si tiene la etiqueta «Anulada», ya no cuenta en tus totales.", ver: "Sin proveedor" },
+    { titulo: "Anular una compra", texto: "Si te equivocaste, anula la compra: escribe el motivo (es obligatorio) y toca «Confirmar anulación». Luego registra la correcta. Piénsalo antes: no se puede deshacer." },
+    { titulo: "Proveedores", texto: "Al final ves tu lista de proveedores. Si aún no hay ninguno, aparecerán aquí cuando registres tu primera compra con uno.", ver: "Proveedores" },
   ]},
   { id: "finanzas", grupo: "panel", ruta: "/admin/finanzas", titulo: "Finanzas", icono: "wallet", pasos: [
     { titulo: "Resumen", texto: "Revisa ventas, gastos y ganancia del negocio." },
