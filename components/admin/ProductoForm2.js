@@ -119,7 +119,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
     description: producto ? producto.description || "" : "",
     cold: producto ? !!producto.requires_cold_chain : false,
     porPedido: producto ? !!producto.por_pedido : false,
-    modalidad: producto ? (producto.por_pedido ? "hybrid" : "stock") : "stock",
+    modalidad: producto ? producto.sale_mode || (producto.por_pedido ? "hybrid" : "stock") : "stock",
     leadHours: producto && producto.lead_hours ? String(producto.lead_hours) : "24",
     marca: null,
   });
@@ -199,7 +199,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         ...(f.marca === null ? {} : { brandId: f.marca ? Number(f.marca) : null }),
         description: f.description,
         coldChain: f.cold,
-        ...(producto?.sale_mode ? {} : {
+        ...(producto?.sale_mode === "scheduled" ? {} : {
           porPedido: f.modalidad !== "stock",
           modalidad: f.modalidad,
           leadHours: Number(f.leadHours) || 24,
@@ -261,7 +261,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
     </div>
   );
 
-  const modoVenta = producto?.sale_mode || f.modalidad;
+  const modoVenta = producto?.sale_mode === "scheduled" ? "scheduled" : f.modalidad;
   const sinAviso = ["make_to_order", "scheduled"].includes(modoVenta);
   const sucio = JSON.stringify({ f, vs }) !== base.current;
 
@@ -393,8 +393,8 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
       </Tarjeta>
 
       {/* ---------- Modalidad ---------- */}
-      <Tarjeta icon={Boxes} titulo="Modalidad de venta" subtitulo={producto?.sale_mode ? "Definida al crear el producto" : "Elige cómo se vende este producto"}>
-        {producto?.sale_mode ? (
+      <Tarjeta icon={Boxes} titulo="Modalidad de venta" subtitulo={producto?.sale_mode === "scheduled" ? "Definida al crear el producto" : "Elige cómo se vende este producto"}>
+        {producto?.sale_mode === "scheduled" ? (
           <div className="flex gap-3 rounded-xl border border-forest bg-forest/5 p-3 ring-1 ring-forest">
             <Lock size={18} className="mt-0.5 shrink-0 text-coffee/60" />
             <div className="space-y-1">
@@ -414,7 +414,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
           </div>
         ) : (
           <div role="radiogroup" aria-label="¿Cómo lo vendes?" className="space-y-2">
-            {OPCIONES.filter((o) => o.v !== "hybrid" || f.modalidad === "hybrid").map((o) => {
+            {OPCIONES.filter((o) => !editando || o.v !== "scheduled").map((o) => {
               const on = f.modalidad === o.v;
               return (
                 <button
@@ -437,7 +437,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
             })}
           </div>
         )}
-        {!producto?.sale_mode && f.modalidad === "hybrid" && (
+        {producto?.sale_mode !== "scheduled" && f.modalidad === "hybrid" && (
           <Etiqueta texto="Tiempo de preparación">
             <div className="relative mt-1">
               <select className={cls(false) + " appearance-none pr-10"} value={f.leadHours} onChange={set("leadHours")}>

@@ -83,7 +83,7 @@ export default function ProductBuy({ name, image, variants }) {
       ) : stock <= 5 ? (
         <p className="mt-1 text-sm font-semibold text-honey-dark">Quedan pocas unidades ({stock})</p>
       ) : (
-        <p className="mt-1 text-sm font-semibold text-forest">Disponible</p>
+        <p className="mt-1 text-sm font-semibold text-forest">En stock: {stock} unidades</p>
       )}
       <div className="mt-4 flex items-center gap-4">
         <div className="flex items-center rounded-full border border-beige-dark bg-white">

@@ -73,7 +73,7 @@ export async function guardarProductoCompletoAccion(datos) {
       await sql`update products set por_pedido = ${d.porPedido}, lead_hours = coalesce(${d.leadHours ?? null}::int, lead_hours) where id = ${id}`;
     }
     if (d.modalidad) {
-      await sql`update products set sale_mode = ${d.modalidad}::text where id = ${id} and sale_mode is null`;
+      await sql`update products set sale_mode = ${d.modalidad}::text where id = ${id} and sale_mode is distinct from 'scheduled'`;
     }
     if (d.modalidad === "scheduled") {
       await sql`update products set production_schedule_id = (select id from production_schedules where code = 'panaderia-semanal' limit 1) where id = ${id} and production_schedule_id is null and sale_mode = 'scheduled'`;
