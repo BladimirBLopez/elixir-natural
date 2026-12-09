@@ -66,7 +66,8 @@ export async function guardarProductoCompletoAccion(datos) {
       await sql`select guardar_producto(${id}::int, ${d.name}::text, ${d.category}::int, ${d.description || null}::text, ${d.coldChain}::boolean, ${d.featured}::boolean, ${JSON.stringify(lista)}::jsonb, ${yo.id}::int) as r`;
     }
     if (d.brandId !== undefined) {
-      await sql`update products set brand_id = ${d.brandId}::int where id = ${id}`;
+      const cambio = await sql`update products set brand_id = ${d.brandId}::int where id = ${id} and brand_id is distinct from ${d.brandId}::int returning id`;
+      if (cambio[0]) await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'asignar_marca', 'products', ${String(id)}, ${JSON.stringify({ marcaId: d.brandId })}::jsonb)`;
     }
     if (d.porPedido !== undefined) {
       await sql`update products set por_pedido = ${d.porPedido}, lead_hours = coalesce(${d.leadHours ?? null}::int, lead_hours) where id = ${id}`;

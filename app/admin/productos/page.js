@@ -14,6 +14,7 @@ export default async function AdminProductos() {
     <div className="space-y-4">
       <PageHeader title="Productos" subtitle="Prende o apaga cada producto y ordenalo con las flechas.">
         <Boton href="/admin/productos/secciones" variante="secundario">Secciones</Boton>
+        <Boton href="/admin/productos/marcas" variante="secundario">Marcas</Boton>
         <Boton href="/admin/productos/nuevo">
           <Plus size={18} />
           Nuevo producto
