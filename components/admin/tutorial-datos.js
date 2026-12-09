@@ -97,7 +97,13 @@ export const TOURS = [
     { titulo: "Eliminar una sección", texto: "Solo puedes eliminar una sección que no tenga productos. Primero mueve sus productos a otra, luego toca «Eliminar sección» y confirma con «Sí, eliminar».", ver: "Eliminar seccion" },
   ]},
   { id: "cuenta", grupo: "panel", ruta: "/admin/usuarios", titulo: "Usuarios y clave", icono: "lock", pasos: [
-    { titulo: "Usuarios", texto: "Aquí creas y administras al personal que entra al panel." },
-    { titulo: "Seguridad", texto: "Cambia tu clave cada cierto tiempo y nunca la compartas." },
+    { titulo: "Quién entra a tu panel", texto: "Aquí manejas al personal que puede entrar al admin. Solo el administrador ve esta pantalla." },
+    { titulo: "Dos roles", texto: "«Administrador» ve todo, incluidas las finanzas y esta pantalla. «Personal» usa el panel del día a día. Dale a cada persona solo el rol que necesita." },
+    { titulo: "Agregar persona", texto: "Toca «Agregar persona», escribe su Nombre y Correo, elige el Rol y toca «Crear y generar clave temporal».", ver: "Agregar persona" },
+    { titulo: "Clave temporal", texto: "La clave temporal se muestra solo una vez. Cópiala y pásala por un medio privado. En su primer ingreso la persona tendrá que cambiarla; hasta entonces verás «Debe cambiar su clave»." },
+    { titulo: "Activar o desactivar", texto: "Si alguien deja de trabajar contigo, toca «Desactivar»: ya no podrá entrar, pero su historial se conserva. Con «Activar» vuelve a tener acceso. Cada persona muestra si está «Activo» o «Desactivado»." },
+    { titulo: "Clave olvidada", texto: "Si alguien olvidó su clave, genera una clave temporal nueva desde su fila. Verás «Clave temporal para…» y se aplica el mismo cuidado: se muestra una sola vez." },
+    { titulo: "Mi cuenta", texto: "En «Mi cuenta» (menú ☰) ves tu Nombre, Correo y Rol, y el botón «Cambiar mi clave»." },
+    { titulo: "Cambiar mi clave", texto: "Escribe tu «Clave actual», la «Clave nueva» (mínimo 10 caracteres) y repítela. Toca «Guardar clave nueva». Usa una clave que no uses en otro sitio y no la compartas con nadie." },
   ]},
 ];
