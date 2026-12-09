@@ -14,7 +14,7 @@ export default function SelectorMarca({ productoId, value, onCargar, onChange })
 
   return (
     <div>
-      <p className="text-sm font-semibold text-forest-dark">Marca</p>
+      <p className="text-sm font-semibold text-forest-dark">Proveedor</p>
       {error && <p className="text-sm text-red-700">No se pudieron cargar las marcas.</p>}
       {!error && !marcas && <p className="text-sm text-coffee/60">Cargando...</p>}
       {marcas && (
