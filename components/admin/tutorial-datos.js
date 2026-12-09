@@ -96,6 +96,21 @@ export const TOURS = [
     { titulo: "Cambiar el nombre", texto: "Edita el nombre de una sección y toca «Guardar». Verás «Sección guardada» cuando termine.", ver: "Guardar" },
     { titulo: "Eliminar una sección", texto: "Solo puedes eliminar una sección que no tenga productos. Primero mueve sus productos a otra, luego toca «Eliminar sección» y confirma con «Sí, eliminar».", ver: "Eliminar seccion" },
   ]},
+  { id: "clientes", grupo: "panel", ruta: "/admin/clientes", titulo: "Clientes", icono: "users", pasos: [
+    { titulo: "Tus clientes", texto: "Aquí ves a las personas que te compraron. No tienes que cargar nada a mano: salen solos de los pedidos." },
+    { titulo: "Cuando aún no hay clientes", texto: "Si ves «Todavía no hay clientes», es normal: aparecen cuando entra el primer pedido de la tienda." },
+    { titulo: "Cuánto te compró cada uno", texto: "Junto a cada cliente verás lo «cobrado», es decir, lo que ya te pagó. Sirve para reconocer a tus mejores clientes.", ver: "cobrado" },
+    { titulo: "Contactar por WhatsApp", texto: "Desde aquí puedes escribirle a un cliente. Si ves «Teléfono no válido», el número está mal escrito en su pedido y no se puede abrir WhatsApp." },
+    { titulo: "Si algo falla", texto: "Si aparece «No se pudo cargar» con el código CLI-500, avisa al administrador." },
+  ]},
+  { id: "config", grupo: "panel", ruta: "/admin/configuracion", titulo: "Configuración", icono: "settings", pasos: [
+    { titulo: "Configuración de la tienda", texto: "Aquí cambias cómo se ve y qué dice tu tienda. Solo el administrador puede hacerlo. Lo que dejes vacío no se muestra en la tienda." },
+    { titulo: "Logo", texto: "Toca «Subir imagen» (o «Cambiar imagen»). Funciona mejor con fondo transparente o claro. Cada imagen debe pesar menos de 10 MB.", ver: "Logo" },
+    { titulo: "Imagen de portada", texto: "Es la foto grande que se ve al entrar a la tienda. Mejor horizontal y de buena calidad. Con «Quitar» la eliminas.", ver: "Imagen de portada" },
+    { titulo: "Textos del inicio", texto: "Son los mensajes que ve el cliente en la portada. Escríbelos cortos y claros. Si dejas uno vacío, no se muestra.", ver: "Textos del inicio" },
+    { titulo: "Datos de la tienda", texto: "Tus datos de contacto y enlaces (los que empiezan con https://). Toca «Guardar datos» y verás «Configuración guardada». Revisa que los enlaces abran bien.", ver: "Datos de la tienda" },
+    { titulo: "Calendario", texto: "Define para cada día de la semana, de Lunes a Domingo, si está «Activo» o «Desactivado» y hasta qué hora recibes pedidos. Toca «Guardar calendario» y verás «Calendario actualizado». Si ves «Horario de cierre pendiente de configurar», falta completar ese horario." },
+  ]},
   { id: "cuenta", grupo: "panel", ruta: "/admin/usuarios", titulo: "Usuarios y clave", icono: "lock", pasos: [
     { titulo: "Quién entra a tu panel", texto: "Aquí manejas al personal que puede entrar al admin. Solo el administrador ve esta pantalla." },
     { titulo: "Dos roles", texto: "«Administrador» ve todo, incluidas las finanzas y esta pantalla. «Personal» usa el panel del día a día. Dale a cada persona solo el rol que necesita." },
