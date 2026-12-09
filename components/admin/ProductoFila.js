@@ -8,7 +8,7 @@ import { Etiqueta, claseBoton } from "./ui";
 
 const bs = (n) => "Bs " + Number(n).toLocaleString("es-BO");
 
-export default function ProductoFila({ p, primero, ultimo }) {
+export default function ProductoFila({ p, primero, ultimo, ordenar = true }) {
   const [pend, start] = useTransition();
   const visible = p.status === "published";
   const destacado = !!p.featured;
@@ -79,8 +79,10 @@ export default function ProductoFila({ p, primero, ultimo }) {
           <span className="text-sm text-coffee">{visible ? "En la tienda" : "Oculto"}</span>
         </button>
         <div className="flex items-center gap-2">
+          {ordenar && (<>
           <button type="button" onClick={() => mover("arriba")} disabled={pend || primero} className={flecha} aria-label="Subir"><ArrowUp size={18} /></button>
           <button type="button" onClick={() => mover("abajo")} disabled={pend || ultimo} className={flecha} aria-label="Bajar"><ArrowDown size={18} /></button>
+          </>)}
           <Link href={"/admin/productos/" + p.id} className={claseBoton("secundario")}>Editar</Link>
         </div>
       </div>
