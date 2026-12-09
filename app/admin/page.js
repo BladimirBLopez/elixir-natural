@@ -3,6 +3,7 @@ import { usuarioActual } from "../../lib/guard";
 import { cargarDashboard } from "../../lib/services/dashboard";
 import { cargarFinanzas } from "../../lib/services/finanzas";
 import SalesChart from "../../components/admin/SalesChart";
+import StockPorMarca from "../../components/admin/StockPorMarca";
 import { PageHeader, Card, StatCard, Section, Boton } from "../../components/admin/ui";
 
 export const dynamic = "force-dynamic";
@@ -40,24 +41,7 @@ export default async function AdminHome() {
 
       <Section title="Stock disponible">
         <Card className="p-2">
-          <ul className="divide-y divide-beige-dark text-sm text-coffee">
-            {d.stock.filter((s) => s.modalidad === "stock" || s.modalidad === "hybrid").map((s) => {
-              const sin = s.stock === 0 && s.modalidad === "stock";
-              const bajo = !sin && s.minimo > 0 && s.stock <= s.minimo;
-              const punto = sin ? "bg-red-500" : bajo ? "bg-amber-500" : "bg-green-500";
-              const color = sin ? "text-red-700" : bajo ? "text-amber-800" : "text-forest";
-              return (
-                <li key={s.id} className="flex min-h-[44px] items-center gap-3 px-2 py-2">
-                  <span className={"h-2.5 w-2.5 shrink-0 rounded-full " + punto} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate">{s.producto}</p>
-                    {s.minimo > 0 && <p className="text-xs text-coffee/60">Avisar bajo {s.minimo}</p>}
-                  </div>
-                  <span className={"text-base font-bold " + color}>{s.stock}</span>
-                </li>
-              );
-            })}
-          </ul>
+          <StockPorMarca stock={d.stock} marcas={d.marcas} />
         </Card>
       </Section>
     </div>
