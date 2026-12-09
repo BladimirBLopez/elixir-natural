@@ -20,6 +20,7 @@ const esquema = z.object({
   category: z.number().int().positive(),
   description: z.string().trim().max(1000).optional().or(z.literal("")),
   coldChain: z.boolean(),
+  brandId: z.number().int().positive().nullable().optional(),
   featured: z.boolean(),
   porPedido: z.boolean().optional(),
   modalidad: z.enum(["stock", "make_to_order", "scheduled", "hybrid"]).optional(),
@@ -63,6 +64,9 @@ export async function guardarProductoCompletoAccion(datos) {
     } else {
       const lista = d.variants.map((v) => ({ id: v.id || null, label: v.label, price: v.price, cost: v.cost, min_stock: v.minStock, active: v.active, barcode: v.barcode || "" }));
       await sql`select guardar_producto(${id}::int, ${d.name}::text, ${d.category}::int, ${d.description || null}::text, ${d.coldChain}::boolean, ${d.featured}::boolean, ${JSON.stringify(lista)}::jsonb, ${yo.id}::int) as r`;
+    }
+    if (d.brandId !== undefined) {
+      await sql`update products set brand_id = ${d.brandId}::int where id = ${id}`;
     }
     if (d.porPedido !== undefined) {
       await sql`update products set por_pedido = ${d.porPedido}, lead_hours = coalesce(${d.leadHours ?? null}::int, lead_hours) where id = ${id}`;

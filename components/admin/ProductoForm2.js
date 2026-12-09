@@ -7,6 +7,7 @@ import { Package, Tag, Plus, Trash2, Check, Snowflake, ChevronDown, ScanLine, Bo
 import QuitarPresentacion from "./QuitarPresentacion";
 import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar-actions";
 import { guardarFotoAccion } from "../../app/admin/productos/foto-actions";
+import SelectorMarca from "./SelectorMarca";
 import FotoNueva from "./FotoNueva";
 import { agregarFotoExtraAccion } from "../../app/admin/productos/fotos-extra-actions";
 import { nombreModalidad } from "../../lib/comercial.mjs";
@@ -120,6 +121,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
     porPedido: producto ? !!producto.por_pedido : false,
     modalidad: producto ? (producto.por_pedido ? "hybrid" : "stock") : "stock",
     leadHours: producto && producto.lead_hours ? String(producto.lead_hours) : "24",
+    marca: null,
   });
   const [vs, setVs] = useState(
     producto
@@ -194,6 +196,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
         id: producto ? producto.id : undefined,
         name: f.name,
         category: Number(f.category),
+        ...(f.marca === null ? {} : { brandId: f.marca ? Number(f.marca) : null }),
         description: f.description,
         coldChain: f.cold,
         ...(producto?.sale_mode ? {} : {
@@ -287,6 +290,17 @@ export default function ProductoForm2({ producto, categories, fotoSlot }) {
             <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-coffee/60" />
           </div>
         </Etiqueta>
+        <SelectorMarca
+          productoId={producto ? producto.id : null}
+          value={f.marca}
+          onCargar={(m) => {
+            const o = JSON.parse(base.current);
+            o.f.marca = m;
+            base.current = JSON.stringify(o);
+            setF((x) => ({ ...x, marca: m }));
+          }}
+          onChange={(m) => setF((x) => ({ ...x, marca: m }))}
+        />
       </Tarjeta>
 
       {fotoSlot ? fotoSlot : (
