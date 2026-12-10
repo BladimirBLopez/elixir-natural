@@ -18,6 +18,7 @@ export default function Marcas({ marcas, productos }) {
   const [seccion, setSeccion] = useState("");
   const [texto, setTexto] = useState("");
   const [ids, setIds] = useState([]);
+  const [todos, setTodos] = useState(false);
 
   const marca = typeof vista === "number" ? marcas.find((m) => m.id === vista) : null;
   const nombre = (id) => marcas.find((m) => m.id === id)?.name || "Sin proveedor";
@@ -30,6 +31,7 @@ export default function Marcas({ marcas, productos }) {
     setSeccion("");
     setTexto("");
     setIds([]);
+    setTodos(false);
     setVista(v);
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }
@@ -99,6 +101,7 @@ export default function Marcas({ marcas, productos }) {
     ? productos.filter(
         (p) =>
           (p.marca || 0) !== marca.id &&
+          (todos || !p.marca) &&
           (!seccion || p.seccion === seccion) &&
           p.name.toLowerCase().includes(texto.toLowerCase())
       )
@@ -157,8 +160,11 @@ export default function Marcas({ marcas, productos }) {
               ))}
             </select>
             <input className={campo} placeholder="Buscar producto" value={texto} onChange={(e) => setTexto(e.target.value)} />
+            <button type="button" onClick={() => setTodos(!todos)} className="min-h-[44px] text-sm font-semibold text-forest underline underline-offset-2">
+              {todos ? "Ver solo los que no tienen proveedor" : "Ver también los de otros proveedores"}
+            </button>
             {candidatos.length === 0 ? (
-              <p className="py-4 text-center text-sm text-coffee/70">No hay productos para mostrar.</p>
+              <p className="py-4 text-center text-sm text-coffee/70">{todos ? "No hay productos para mostrar." : "No hay productos sin proveedor."}</p>
             ) : (
               <ul className="max-h-96 divide-y divide-beige-dark overflow-y-auto rounded-xl border border-beige-dark">
                 {candidatos.map((p) => (
