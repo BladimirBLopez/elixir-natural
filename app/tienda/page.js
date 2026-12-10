@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
-import { getCategories, getProducts, minPrice } from "../../lib/catalog";
+import { getPublicCategories, getProducts, minPrice } from "../../lib/catalog";
 import { ogImagen } from "../../lib/og";
 import { TIENDA_TITULO, TIENDA_DESC, TIENDA_CORTA } from "../../lib/textos-tienda";
 
@@ -9,7 +9,7 @@ export async function generateMetadata({ searchParams }) {
   const sp = await searchParams;
   const slug = String(Array.isArray(sp?.categoria) ? sp.categoria[0] : sp?.categoria || "");
   const filtrado = Boolean(sp?.q || sp?.orden);
-  const cats = slug ? await getCategories() : [];
+  const cats = slug ? await getPublicCategories() : [];
   const c = cats.find((x) => x.slug === slug);
   const title = c ? `${c.name} | Elixir Natural` : "Tienda | Elixir Natural";
   const description = c
@@ -42,7 +42,7 @@ export default async function Tienda({ searchParams }) {
   const orden = ORDENES.some((o) => o.v === ordenPedido) ? ordenPedido : "";
 
   const [cats, todos] = await Promise.all([
-    getCategories(),
+    getPublicCategories(),
     getProducts({ category: cat || undefined }),
   ]);
 
