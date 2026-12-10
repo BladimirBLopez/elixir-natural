@@ -8,7 +8,7 @@ import { Etiqueta, claseBoton } from "./ui";
 
 const bs = (n) => "Bs " + Number(n).toLocaleString("es-BO");
 
-export default function ProductoFila({ p, primero, ultimo, ordenar = true }) {
+export default function ProductoFila({ p, primero, ultimo, ordenar = true, proveedor = "" }) {
   const [pend, start] = useTransition();
   const visible = p.status === "published";
   const destacado = !!p.featured;
@@ -46,7 +46,7 @@ export default function ProductoFila({ p, primero, ultimo, ordenar = true }) {
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-forest">{p.name}</p>
-          <p className="text-xs text-coffee/70">{p.categoria || "Sin categoria"}</p>
+          <p className="text-xs text-coffee/70">{p.categoria || "Sin categoria"}{proveedor ? " · " + proveedor : ""}</p>
           <div className="mt-1.5">
             {stock === 0 && p.por_pedido ? (
               <Etiqueta clase="bg-amber-100 text-amber-800" punto="bg-amber-500">Por encargo</Etiqueta>

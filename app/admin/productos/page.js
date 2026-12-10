@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Plus, Package } from "lucide-react";
 import { exigirAdmin } from "../../../lib/guard";
 import { getSql } from "../../../lib/db";
 import { listarProductosAdmin } from "../../../lib/services/productos-admin";
 import ProductoFila from "../../../components/admin/ProductoFila";
+import FiltroProveedor from "../../../components/admin/FiltroProveedor";
 import { PageHeader, EmptyState, Boton } from "../../../components/admin/ui";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +19,7 @@ export default async function AdminProductos({ searchParams }) {
     sql`select id, brand_id from products`,
   ]);
   const marcaDe = Object.fromEntries(filas.map((f) => [f.id, f.brand_id]));
+  const nombreMarca = Object.fromEntries(marcas.map((m) => [m.id, m.name]));
   const conteo = {};
   let sinProveedor = 0;
   for (const p of productos) {
@@ -45,24 +46,7 @@ export default async function AdminProductos({ searchParams }) {
           Nuevo producto
         </Boton>
       </PageHeader>
-      <div className="overflow-x-auto">
-        <div className="flex w-max gap-2 pb-1">
-          {chips.map((c) => {
-            const activo = grupo === c.id;
-            return (
-              <Link
-                key={c.id}
-                href={c.id ? "/admin/productos?grupo=" + c.id : "/admin/productos"}
-                aria-current={activo ? "page" : undefined}
-                className={"flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold " + (activo ? "border-forest bg-forest text-white" : "border-beige-dark bg-white text-coffee")}
-              >
-                {c.name}
-                <span className={"rounded-full px-2 text-xs " + (activo ? "bg-white/20" : "bg-beige-dark/40")}>{c.n}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
+      <FiltroProveedor opciones={chips} actual={grupo} />
       <p className="text-sm text-coffee/60">
         {visibles.length} {visibles.length === 1 ? "producto" : "productos"}
       </p>
@@ -83,7 +67,7 @@ export default async function AdminProductos({ searchParams }) {
         />
       )}
       {visibles.map((p, i) => (
-        <ProductoFila key={p.id} p={p} primero={i === 0} ultimo={i === visibles.length - 1} ordenar={grupo === 0} />
+        <ProductoFila key={p.id} p={p} primero={i === 0} ultimo={i === visibles.length - 1} ordenar={grupo === 0} proveedor={nombreMarca[marcaDe[p.id]] || ""} />
       ))}
     </div>
   );
