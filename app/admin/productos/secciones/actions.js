@@ -1,4 +1,5 @@
 "use server";
+import { createHash } from "crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSql } from "../../../../lib/db";
@@ -85,4 +86,117 @@ export async function eliminarSeccionAccion(datos) {
   }
   refrescar();
   return { ok: true };
+}
+
+// ==========================================
+// IMAGENES DE CATEGORIAS - CLOUDINARY
+// ==========================================
+
+const CARPETA_CATEGORIAS = "elixir-natural/categorias";
+
+export async function firmarCategoriaAccion() {
+  await exigirAdmin();
+
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const secret = process.env.CLOUDINARY_API_SECRET;
+
+  if (!cloudName || !apiKey || !secret) {
+    return { error: "SEC-503: falta configurar Cloudinary." };
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+
+  const signature = createHash("sha1")
+    .update("folder=" + CARPETA_CATEGORIAS + "&timestamp=" + timestamp + secret)
+    .digest("hex");
+
+  return {
+    cloudName,
+    apiKey,
+    timestamp,
+    signature,
+    folder: CARPETA_CATEGORIAS
+  };
+}
+
+export async function guardarImagenCategoriaAccion(datos) {
+  const yo = await exigirAdmin();
+
+  const esquema = z.object({
+    id: z.number().int().positive(),
+    url: z.string().trim().max(500)
+  });
+
+  const ok = esquema.safeParse(datos);
+
+  if (!ok.success) {
+    return { error: "Datos de imagen invalidos." };
+  }
+
+  const d = ok.data;
+  let url = "";
+
+  if (d.url) {
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+
+    if (!cloudName) {
+      return { error: "Cloudinary no esta configurado." };
+    }
+
+    const base = "https://res.cloudinary.com/" +
+      cloudName + "/image/upload/";
+
+    if (!d.url.startsWith(base)) {
+      return { error: "La imagen no pertenece a tu Cloudinary." };
+    }
+
+    url = d.url.includes("/upload/f_auto")
+      ? d.url
+      : d.url.replace(
+          "/upload/",
+          "/upload/f_auto,q_auto,w_1000,c_limit/"
+        );
+  }
+
+  try {
+    const sql = getSql();
+
+    const r = await sql`
+      update categories
+      set image_url = ${url || null}
+      where id = ${d.id}
+      returning id, name
+    `;
+
+    if (!r[0]) {
+      return { error: "Categoria no encontrada." };
+    }
+
+    await sql`
+      insert into audit_log
+      (user_id, action, entity, entity_id, detail)
+      values (
+        ${yo.id},
+        'imagen_categoria',
+        'categories',
+        ${String(d.id)},
+        ${JSON.stringify({
+          nombre: r[0].name,
+          quitada: !url
+        })}::jsonb
+      )
+    `;
+
+  } catch (e) {
+    return {
+      error: "SEC-504: no se pudo guardar la imagen."
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/tienda");
+  revalidatePath("/admin/productos/secciones");
+
+  return { ok: true, url };
 }

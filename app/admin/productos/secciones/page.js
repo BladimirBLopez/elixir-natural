@@ -10,7 +10,7 @@ export const metadata = { title: "Secciones | Admin" };
 export default async function Secciones() {
   await exigirAdmin();
   const sql = getSql();
-  const f = await sql`select c.id, c.name, (select count(*)::int from products p where p.category_id = c.id) as productos from categories c order by c.id`;
+  const f = await sql`select c.id, c.name, c.image_url, (select count(*)::int from products p where p.category_id = c.id) as productos from categories c order by c.id`;
   return (
     <div className="space-y-4">
       <Link href="/admin/productos" className="text-sm text-coffee">&larr; Productos</Link>
