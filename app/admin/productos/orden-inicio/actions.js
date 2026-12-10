@@ -105,3 +105,40 @@ export async function mostrarSeccionAccion(datos) {
   refrescar();
   return { ok: true };
 }
+
+const ids = z.array(z.number().int().positive()).min(1).max(500);
+const mismos = (lista, nuevos) => lista.length === nuevos.length && new Set(nuevos).size === nuevos.length && lista.every((x) => nuevos.includes(x.id));
+
+export async function ordenarSeccionesAccion(datos) {
+  await exigirAdmin();
+  const ok = z.object({ ids }).safeParse(datos);
+  if (!ok.success) return { error: "Datos no validos" };
+  try {
+    const sql = getSql();
+    const lista = await sql`select id from categories`;
+    if (!mismos(lista, ok.data.ids)) return { error: "La lista cambió. Recarga la página." };
+    const vals = ok.data.ids.map((_, k) => k + 1);
+    await sql`update categories c set sort_order = v.so from (select unnest(${ok.data.ids}::int[]) as id, unnest(${vals}::int[]) as so) v where c.id = v.id`;
+  } catch (e) {
+    return { error: "No se pudo guardar el orden." };
+  }
+  refrescar();
+  return { ok: true };
+}
+
+export async function ordenarProductosSeccionAccion(datos) {
+  await exigirAdmin();
+  const ok = z.object({ categoria: z.number().int().positive(), ids }).safeParse(datos);
+  if (!ok.success) return { error: "Datos no validos" };
+  try {
+    const sql = getSql();
+    const lista = await sql`select id, sort_order from products where category_id = ${ok.data.categoria}::int and status <> 'archived' order by sort_order, id`;
+    if (!mismos(lista, ok.data.ids)) return { error: "La lista cambió. Recarga la página." };
+    const vals = crecientes(lista.map((x) => x.sort_order));
+    await sql`update products p set sort_order = v.so from (select unnest(${ok.data.ids}::int[]) as id, unnest(${vals}::int[]) as so) v where p.id = v.id`;
+  } catch (e) {
+    return { error: "No se pudo guardar el orden." };
+  }
+  refrescar();
+  return { ok: true };
+}

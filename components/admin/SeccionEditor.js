@@ -3,7 +3,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { renombrarSeccionAccion, guardarDetallesSeccionAccion, eliminarSeccionAccion } from "../../app/admin/productos/secciones/actions";
-import { moverProductoSeccionAccion, asignarProductoSeccionAccion } from "../../app/admin/productos/orden-inicio/actions";
+import Ordenable from "./Ordenable";
+import { ordenarProductosSeccionAccion, asignarProductoSeccionAccion } from "../../app/admin/productos/orden-inicio/actions";
 
 const campo = "w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
 const flecha = "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-beige-dark bg-white text-lg text-forest disabled:opacity-30";
@@ -31,10 +32,10 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
       router.refresh();
     });
   }
-  function mover(id, dir) {
+  function ordenar(ids, deshacer) {
     start(async () => {
-      const r = await moverProductoSeccionAccion({ id, dir });
-      if (r && r.error) toast.error(r.error);
+      const r = await ordenarProductosSeccionAccion({ categoria: seccion.id, ids });
+      if (r && r.error) { toast.error(r.error); deshacer(); }
       else router.refresh();
     });
   }
@@ -57,7 +58,7 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
     });
   }
 
-  let vistos = 0;
+  
   return (
     <div className="max-w-2xl space-y-4">
       <div className="space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
@@ -74,23 +75,20 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
 
       <div className="space-y-2 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
         <p className="text-sm font-semibold text-forest">Productos de esta sección</p>
-        <p className="text-xs text-coffee/70">Los primeros 4 se ven en el inicio. Ordénalos con las flechas.</p>
+        <p className="text-xs text-coffee/70">Los primeros 4 se ven en el inicio. Arrástralos desde ≡.</p>
         {productos.length === 0 ? (
           <p className="text-xs text-coffee/70">Esta sección no tiene productos. No se muestra en el inicio.</p>
         ) : (
-          productos.map((p, i) => {
-            const visible = p.publicado && ++vistos <= 4;
+          <Ordenable id="productos" items={productos} disabled={pend} onOrdenar={ordenar} render={(p, i, asa, lista) => {
+            const visible = p.publicado && lista.slice(0, i + 1).filter((x) => x.publicado).length <= 4;
             return (
-              <div key={p.id} className={"rounded-xl border p-2 " + (visible ? "border-forest/40 bg-beige" : "border-beige-dark")}>
+              <div className={"rounded-xl border p-2 " + (visible ? "border-forest/40 bg-beige" : "border-beige-dark")}>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
+                  {asa}
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm text-coffee">{p.name}</p>
                     {visible ? <p className="text-xs font-medium text-forest">Se ve en el inicio</p> : null}
                     {!p.publicado ? <p className="text-xs text-coffee/60">Oculto</p> : null}
-                  </div>
-                  <div className="flex gap-1">
-                    <button type="button" className={flecha} disabled={pend || i === 0} onClick={() => mover(p.id, "arriba")} aria-label="Subir">▲</button>
-                    <button type="button" className={flecha} disabled={pend || i === productos.length - 1} onClick={() => mover(p.id, "abajo")} aria-label="Bajar">▼</button>
                   </div>
                 </div>
                 {quitando === p.id ? (
@@ -110,7 +108,7 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
                 ) : null}
               </div>
             );
-          })
+          }} />
         )}
       </div>
 

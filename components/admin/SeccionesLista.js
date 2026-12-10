@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { crearSeccionAccion } from "../../app/admin/productos/secciones/actions";
-import { moverSeccionAccion } from "../../app/admin/productos/orden-inicio/actions";
+import Ordenable from "./Ordenable";
+import { ordenarSeccionesAccion } from "../../app/admin/productos/orden-inicio/actions";
 
 const campo = "w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
 const flecha = "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-beige-dark bg-white text-lg text-forest disabled:opacity-30";
@@ -20,28 +21,25 @@ export default function SeccionesLista({ secciones }) {
       else { setNuevo(""); toast.success("Sección creada"); router.refresh(); }
     });
   }
-  function mover(id, dir) {
+  function ordenar(ids, deshacer) {
     start(async () => {
-      const r = await moverSeccionAccion({ id, dir });
-      if (r && r.error) toast.error(r.error);
+      const r = await ordenarSeccionesAccion({ ids });
+      if (r && r.error) { toast.error(r.error); deshacer(); }
       else router.refresh();
     });
   }
   return (
     <div className="max-w-2xl space-y-3">
-      {secciones.map((s, i) => (
-        <div key={s.id} className="flex items-center gap-2 rounded-2xl border border-beige-dark bg-white p-3 shadow-sm">
+      <Ordenable id="secciones" items={secciones} disabled={pend} onOrdenar={ordenar} render={(s, i, asa) => (
+        <div className="flex items-center gap-2 rounded-2xl border border-beige-dark bg-white p-3 shadow-sm">
+          {asa}
           <Link href={"/admin/productos/secciones/" + s.id} className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold text-forest">{s.name}</p>
             <p className="text-xs text-coffee/70">{s.productos} {s.productos === 1 ? "producto" : "productos"} · Toca para editar</p>
             {s.description ? <p className="mt-1 truncate text-xs text-coffee/70">{s.description}</p> : null}
           </Link>
-          <div className="flex gap-1">
-            <button type="button" className={flecha} disabled={pend || i === 0} onClick={() => mover(s.id, "arriba")} aria-label="Subir">▲</button>
-            <button type="button" className={flecha} disabled={pend || i === secciones.length - 1} onClick={() => mover(s.id, "abajo")} aria-label="Bajar">▼</button>
-          </div>
         </div>
-      ))}
+      )} />
       <div className="space-y-2 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
         <p className="text-sm font-semibold text-forest">Nueva sección</p>
         <div className="flex gap-2">
