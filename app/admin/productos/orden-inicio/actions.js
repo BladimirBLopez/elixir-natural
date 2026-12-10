@@ -68,3 +68,24 @@ export async function moverSeccionAccion(datos) {
   refrescar();
   return { ok: true };
 }
+
+const esqAsignar = z.object({ id: z.number().int().positive(), categoria: z.number().int().positive() });
+
+export async function asignarProductoSeccionAccion(datos) {
+  const yo = await exigirAdmin();
+  const ok = esqAsignar.safeParse(datos);
+  if (!ok.success) return { error: "Datos no validos" };
+  const d = ok.data;
+  try {
+    const sql = getSql();
+    const c = await sql`select 1 from categories where id = ${d.categoria}::int`;
+    if (!c[0]) return { error: "Seccion no encontrada" };
+    const r = await sql`update products set category_id = ${d.categoria}::int, sort_order = (select coalesce(max(sort_order), 0) + 1 from products where category_id = ${d.categoria}::int and status <> 'archived') where id = ${d.id}::int returning id`;
+    if (!r[0]) return { error: "Producto no encontrado" };
+    await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'mover_producto_seccion', 'products', ${String(d.id)}, ${JSON.stringify({ seccion: d.categoria })}::jsonb)`;
+  } catch (e) {
+    return { error: "ORD-532: no se pudo mover. Avisa al administrador." };
+  }
+  refrescar();
+  return { ok: true };
+}
