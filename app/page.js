@@ -7,12 +7,12 @@ import { getAjustes } from "../lib/settings";
 import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../lib/textos-inicio";
 
 const DESC_CAT = {
-  probioticos: "Kéfir de leche, preparado con cuidado.",
-  "miel-y-derivados": "Miel, propóleo y crema de miel.",
+  probioticos: "Kéfir y todo lo que viene de la leche.",
+  "miel-y-derivados": "Café, miel, crema de miel y propóleo.",
   cafe: "Café agroecológico, molido y en grano.",
-  "panaderia-y-reposteria": "Pan artesanal, postres y delicias.",
-  plantas: "Plantas ornamentales de nuestro catálogo.",
-  helados: "Helados artesanales.",
+  "panaderia-y-reposteria": "Todo lo que sale del horno.",
+  plantas: "Plantas y plantines para tu hogar.",
+  helados: "Postres de la familia y helados.",
 };
 
 const beneficios = [
@@ -366,7 +366,7 @@ export default async function Home() {
 
       <ColeccionProductos
         eyebrow="Naturaleza en tu hogar"
-        titulo="Plantas ornamentales"
+        titulo="Viveros y plantines"
         descripcion="Descubre nuestras plantas y dale un toque natural a tus espacios."
         href="/tienda?categoria=plantas"
         productos={plantas}
@@ -374,15 +374,15 @@ export default async function Home() {
 
       <ColeccionProductos
         eyebrow="De la naturaleza"
-        titulo="Productos de la colmena"
-        descripcion="Miel, propóleo y otros productos que nos ofrece la colmena."
+        titulo="Café, miel y apícola"
+        descripcion="Café, miel, crema de miel y propóleo."
         href="/tienda?categoria=miel-y-derivados"
         productos={colmena.filter((p) => p.image)}
       />
 
       <ColeccionProductos
         eyebrow="Más para disfrutar"
-        titulo="Café y productos frescos"
+        titulo="Lácteos y helados"
         descripcion="Conoce otras opciones naturales y artesanales de nuestro catálogo."
         href="/tienda"
         productos={otros}
