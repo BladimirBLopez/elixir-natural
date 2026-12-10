@@ -200,3 +200,26 @@ export async function guardarImagenCategoriaAccion(datos) {
 
   return { ok: true, url };
 }
+
+const esqDetalles = z.object({
+  id: z.number().int().positive(),
+  description: z.string().trim().max(120),
+  sort_order: z.number().int().min(0).max(999),
+});
+
+export async function guardarDetallesSeccionAccion(datos) {
+  const yo = await exigirAdmin();
+  const ok = esqDetalles.safeParse(datos);
+  if (!ok.success) return { error: "Datos no válidos (descripción máx. 120 letras)" };
+  const d = ok.data;
+  try {
+    const sql = getSql();
+    const r = await sql`update categories set description = ${d.description || null}, sort_order = ${d.sort_order} where id = ${d.id} returning id`;
+    if (!r[0]) return { error: "Seccion no encontrada" };
+    await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'detalles_seccion', 'categories', ${String(d.id)}, ${JSON.stringify({ descripcion: d.description, orden: d.sort_order })}::jsonb)`;
+  } catch (e) {
+    return { error: "SEC-507: no se pudo guardar. Avisa al administrador." };
+  }
+  refrescar();
+  return { ok: true };
+}

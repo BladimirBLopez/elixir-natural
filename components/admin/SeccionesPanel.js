@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { crearSeccionAccion, renombrarSeccionAccion, eliminarSeccionAccion, firmarCategoriaAccion, guardarImagenCategoriaAccion } from "../../app/admin/productos/secciones/actions";
+import { crearSeccionAccion, renombrarSeccionAccion, eliminarSeccionAccion, guardarDetallesSeccionAccion, firmarCategoriaAccion, guardarImagenCategoriaAccion } from "../../app/admin/productos/secciones/actions";
 
 const campo = "w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
 
@@ -10,6 +10,15 @@ function Fila({ c, solo }) {
   const [nombre, setNombre] = useState(c.name);
   const [conf, setConf] = useState(false);
   const [foto, setFoto] = useState(c.image_url || "");
+  const [desc, setDesc] = useState(c.description || "");
+  const [orden, setOrden] = useState(String(c.sort_order || 0));
+  function guardarDetalles() {
+    start(async () => {
+      const r = await guardarDetallesSeccionAccion({ id: c.id, description: desc, sort_order: Number(orden) || 0 });
+      if (r && r.error) toast.error(r.error);
+      else toast.success("Detalles guardados");
+    });
+  }
   function subirFoto(e) {
     const file = e.target.files && e.target.files[0];
     e.target.value = "";
@@ -78,6 +87,16 @@ function Fila({ c, solo }) {
       <div className="flex gap-2">
         <input className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} />
         <button type="button" onClick={guardar} disabled={pend || nombre.trim() === c.name} className="shrink-0 rounded-lg bg-forest px-3 py-2 text-sm text-cream disabled:opacity-40">{pend ? "..." : "Guardar"}</button>
+      </div>
+            <div className="mt-2 space-y-2">
+        <input className={campo} value={desc} maxLength={120} onChange={(e) => setDesc(e.target.value)} placeholder="Descripción corta para el inicio" />
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-coffee/70">Orden</span>
+          <div className="w-20 shrink-0">
+            <input type="number" min="0" max="999" className={campo} value={orden} onChange={(e) => setOrden(e.target.value)} />
+          </div>
+          <button type="button" onClick={guardarDetalles} disabled={pend || (desc.trim() === (c.description || "") && Number(orden) === (c.sort_order || 0))} className="shrink-0 rounded-lg bg-forest px-3 py-2 text-sm text-cream disabled:opacity-40">{pend ? "..." : "Guardar detalles"}</button>
+        </div>
       </div>
       <p className="mt-1 text-xs text-coffee/70">{c.productos} {c.productos === 1 ? "producto" : "productos"}</p>
       {c.productos > 0 ? (
