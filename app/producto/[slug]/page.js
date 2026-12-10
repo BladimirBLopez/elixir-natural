@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, MessageCircle, Snowflake, Star, Truck } from "lucide-react";
+import { ArrowLeft, Snowflake, Star, Truck } from "lucide-react";
 import ProductBuy from "../../../components/ProductBuy";
 import ProductCard from "../../../components/ProductCard";
 import GaleriaProducto from "../../../components/GaleriaProducto";
@@ -46,8 +46,6 @@ export default async function Producto({ params }) {
     })),
   };
   const desde = Math.min(...p.variants.map((v) => Number(v.price)));
-  const plazo = p.leadHoursMax && p.leadHoursMax > p.leadHours ? p.leadHours + "–" + p.leadHoursMax : String(p.leadHours || 24);
-  const etiquetaVenta = p.saleMode === "scheduled" ? "Entrega programada · sábado" : p.saleMode === "make_to_order" ? "Por pedido · " + plazo + " horas" : p.saleMode === "hybrid" ? "Disponible o por pedido" : null;
   const relacionados = todos
     .filter((x) => x.slug !== p.slug)
     .sort((a, b) => (b.categorySlug === p.categorySlug ? 1 : 0) - (a.categorySlug === p.categorySlug ? 1 : 0))
@@ -61,39 +59,32 @@ export default async function Producto({ params }) {
           <span>›</span>
           <span className="font-medium text-forest">{p.name}</span>
         </nav>
-        <div className="mt-4 grid gap-8 md:grid-cols-2">
-          <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-beige-dark bg-beige shadow-lg">
-            {p.image ? (
-              <GaleriaProducto nombre={p.name} principal={p.image} extras={p.images || []} />
-            ) : (
-              <span className="font-serif text-8xl text-honey-dark/60">{p.name[0]}</span>
-            )}
-            <div className="absolute left-3 top-3 flex flex-col items-start gap-1">
-              {p.featured ? (
-                <span className="flex items-center gap-1 rounded-full bg-honey px-3 py-1 text-xs font-semibold text-forest-dark"><Star size={12} /> Destacado</span>
-              ) : null}
-              {p.coldChain ? (
-                <span className="flex items-center gap-1 rounded-full bg-forest px-3 py-1 text-xs text-beige"><Snowflake size={12} /> Refrigerado</span>
-              ) : null}
-            </div>
-          </div>
+        <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-10">
+          <GaleriaProducto nombre={p.name} principal={p.image || null} extras={p.images || []}>
+            {p.featured ? (
+              <span className="flex items-center gap-1 rounded-full bg-honey px-3 py-1 text-xs font-semibold text-forest-dark"><Star size={12} /> Destacado</span>
+            ) : null}
+          </GaleriaProducto>
           <div>
             <div className="flex items-start justify-between gap-3">
               <h1 className="titulo-pagina text-forest">{p.name}</h1>
               <CompartirProducto nombre={p.name} precio={desde} url={base + "/producto/" + p.slug} />
             </div>
-            {etiquetaVenta ? <p className="mt-2 inline-block rounded-full bg-beige px-3 py-1 text-xs font-semibold text-forest">{etiquetaVenta}</p> : null}
             <ProductBuy name={p.name} image={p.image || null} variants={p.variants} />
-            {p.description ? <p className="mt-3 whitespace-pre-line text-coffee/80">{p.description}</p> : null}
-            <ul className="mt-5 grid gap-3 text-sm text-coffee/80">
-              <li className="flex items-start gap-3 rounded-xl bg-beige p-3"><Truck size={18} className="mt-0.5 shrink-0 text-forest" /> Entrega a domicilio en Samaipata. También puedes recoger tu pedido.</li>
+            <ul className="mt-5 space-y-2 text-sm text-coffee/80">
+              <li className="flex items-start gap-3"><Truck size={18} className="mt-0.5 shrink-0 text-forest" /> Entrega a domicilio en Samaipata o recojo.</li>
               {p.coldChain ? (
-                <li className="flex items-start gap-3 rounded-xl bg-beige p-3"><Snowflake size={18} className="mt-0.5 shrink-0 text-forest" /> Producto refrigerado: se entrega en frío y se coordina por WhatsApp.</li>
+                <li className="flex items-start gap-3"><Snowflake size={18} className="mt-0.5 shrink-0 text-forest" /> Producto refrigerado: se entrega en frío.</li>
               ) : null}
-              <li className="flex items-start gap-3 rounded-xl bg-beige p-3"><MessageCircle size={18} className="mt-0.5 shrink-0 text-forest" /> La entrega y el pago se coordinan por WhatsApp.</li>
             </ul>
           </div>
         </div>
+        {p.description ? (
+          <div className="mt-8 rounded-2xl border border-beige-dark bg-white p-5">
+            <h2 className="font-serif text-xl font-bold text-forest">Sobre este producto</h2>
+            <p className="mt-2 whitespace-pre-line text-coffee/80">{p.description}</p>
+          </div>
+        ) : null}
       </section>
       {relacionados.length > 0 ? (
         <section className="mx-auto max-w-5xl px-4 pb-4 pt-6">

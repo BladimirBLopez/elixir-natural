@@ -56,12 +56,12 @@ export default function ProductBuy({ name, image, variants }) {
           </div>
         </div>
       ) : (
-        <p className="text-sm text-coffee/70">Formato: <span className="font-semibold text-coffee">{v.label}</span></p>
+        v.label !== "Unidad" ? <p className="text-sm text-coffee/70">Presentación: <span className="font-semibold text-coffee">{v.label}</span></p> : null
       )}
-      {Number(v.unitsPerPack) > 1 && (
+      {Number(v.unitsPerPack) > 1 && qty > 1 && !agotado && (
         <p className="mt-2 text-sm text-coffee/80">
-          {v.unitsPerPack} piezas por paquete.
-          {!agotado && " Total: " + qty * v.unitsPerPack + " piezas."}
+          Total: {qty * v.unitsPerPack} piezas.
+          
         </p>
       )}
       <p className="mt-5 font-serif text-4xl font-bold text-forest">{money(total)}</p>
@@ -83,7 +83,7 @@ export default function ProductBuy({ name, image, variants }) {
       ) : stock <= 5 ? (
         <p className="mt-1 text-sm font-semibold text-honey-dark">Quedan pocas unidades ({stock})</p>
       ) : (
-        <p className="mt-1 text-sm font-semibold text-forest">En stock: {stock} unidades</p>
+        <p className="mt-1 text-sm font-semibold text-forest">Disponible</p>
       )}
       <div className="mt-4 flex items-center gap-4">
         <div className="flex items-center rounded-full border border-beige-dark bg-white">
