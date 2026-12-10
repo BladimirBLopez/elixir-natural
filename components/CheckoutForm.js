@@ -47,10 +47,9 @@ export default function CheckoutForm() {
       <div className="mt-8 rounded-3xl border border-beige-dark bg-white p-6 text-center">
         <CheckCircle2 size={48} className="mx-auto text-forest" />
         <p className="mt-3 font-serif text-2xl font-bold text-forest">¡Pedido {listo.code} recibido!</p>
-        <p className="mt-2 text-coffee/80">Total: {money(listo.total)}. El pago y la entrega los confirmamos contigo por WhatsApp.</p>
-        <p className="mt-2 text-sm font-medium text-forest">Si WhatsApp no se abrió solo, toca el botón verde para avisarnos.</p>
+        <p className="mt-2 text-coffee/80">Total: {money(listo.total)}. Para confirmar el pago y la entrega, envíanos tu pedido por WhatsApp.</p>
         <a href={listo.href} target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition hover:opacity-90 active:scale-95">
-          <WhatsAppIcon size={20} /> Avisar por WhatsApp
+          <WhatsAppIcon size={20} /> Enviar mi pedido por WhatsApp
         </a>
         <Link href="/tienda" className="btn-outline mt-3 w-full">Seguir comprando</Link>
       </div>
