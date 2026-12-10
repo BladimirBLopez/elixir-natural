@@ -38,7 +38,7 @@ export default function CheckoutForm({ qr = "" }) {
     clear();
     llave.current = null;
     try {
-      const w = window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(msg), "_blank");
+      const w = qr ? null : window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(msg), "_blank");
       if (w) w.opener = null;
     } catch (err) {}
   }
