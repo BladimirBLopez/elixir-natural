@@ -343,6 +343,7 @@ export default function ConfigForm({
 
       <ImagenAjuste clave="logo_url" titulo="Logo" ayuda="Mejor con fondo transparente o claro." url={inicial.logo_url} />
       <ImagenAjuste clave="portada_url" titulo="Imagen de portada" ayuda="Foto grande para la portada de la tienda. Mejor horizontal." url={inicial.portada_url} />
+      <ImagenAjuste clave="qr_pago_url" titulo="QR de pago" ayuda="Se muestra al cliente despues de hacer el pedido. Sube el QR nitido, sin recortar." url={inicial.qr_pago_url || ""} />
       <form onSubmit={guardar} className={caja}>
         <p className="text-sm font-semibold text-forest">Textos del inicio</p>
         <label className="block text-sm text-coffee">Titulo

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, useRef } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Download, Copy, Check, QrCode } from "lucide-react";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
 import { crearPedidoAccion } from "../app/checkout/actions";
@@ -10,13 +10,14 @@ const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 const campo = "mt-1 w-full rounded-xl border border-beige-dark bg-white px-4 py-3 text-coffee outline-none transition focus:border-honey";
 
-export default function CheckoutForm() {
+export default function CheckoutForm({ qr = "" }) {
   const { items, total, clear } = useCart();
   const [f, setF] = useState({ name: "", phone: "", email: "", address: "", method: "entrega", notes: "" });
   const [enviando, setEnviando] = useState(false);
   const llave = useRef(null);
   const [error, setError] = useState("");
   const [listo, setListo] = useState(null);
+  const [copiado, setCopiado] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   async function enviar(e) {
@@ -42,12 +43,50 @@ export default function CheckoutForm() {
     } catch (err) {}
   }
 
+  async function copiarMonto() {
+    try {
+      await navigator.clipboard.writeText(String(listo.total));
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2000);
+    } catch (err) {}
+  }
+
   if (listo) {
     return (
       <div className="mt-8 rounded-3xl border border-beige-dark bg-white p-6 text-center">
         <CheckCircle2 size={48} className="mx-auto text-forest" />
         <p className="mt-3 font-serif text-2xl font-bold text-forest">¡Pedido {listo.code} recibido!</p>
         <p className="mt-2 text-coffee/80">Total: {money(listo.total)}. Para confirmar el pago y la entrega, envíanos tu pedido por WhatsApp.</p>
+        {qr && (
+          <div className="mt-6 overflow-hidden rounded-2xl border border-beige-dark bg-beige text-left shadow-sm">
+            <div className="flex items-center gap-2 bg-forest px-4 py-3">
+              <QrCode size={20} className="text-honey" />
+              <p className="font-serif text-lg font-bold text-beige">Paga con QR</p>
+            </div>
+            <div className="p-4">
+              <div className="rounded-2xl border border-honey/60 bg-cream p-3 text-center">
+                <p className="text-xs font-semibold uppercase tracking-widest text-coffee/60">Monto a pagar</p>
+                <p className="mt-1 font-serif text-4xl font-bold text-honey-dark">{money(listo.total)}</p>
+              </div>
+              <div className="mx-auto mt-4 w-fit rounded-2xl border border-beige-dark bg-white p-3 shadow-sm">
+                <img src={qr} alt="QR de pago" className="h-56 w-56 max-w-full object-contain" />
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <a href={qr.replace("/upload/", "/upload/fl_attachment/")} className="btn-primary w-full">
+                  <Download size={18} /> Descargar QR
+                </a>
+                <button type="button" onClick={copiarMonto} className="btn-outline w-full">
+                  {copiado ? <Check size={18} /> : <Copy size={18} />} {copiado ? "¡Copiado!" : "Copiar monto"}
+                </button>
+              </div>
+              <ol className="mt-5 space-y-3 text-sm text-coffee/80">
+                <li className="flex items-start gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-beige">1</span><span>Descarga el QR o escanéalo desde otro celular con la app de tu banco.</span></li>
+                <li className="flex items-start gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-beige">2</span><span>Paga exactamente <strong className="text-forest">{money(listo.total)}</strong>.</span></li>
+                <li className="flex items-start gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-beige">3</span><span>Envíanos el comprobante por WhatsApp para confirmar tu pedido.</span></li>
+              </ol>
+            </div>
+          </div>
+        )}
         <a href={listo.href} target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition hover:opacity-90 active:scale-95">
           <WhatsAppIcon size={20} /> Enviar mi pedido por WhatsApp
         </a>

@@ -54,7 +54,7 @@ export async function guardarAjustesAccion(datos) {
   return { ok: true };
 }
 
-const CLAVES_IMG = ["logo_url", "portada_url"];
+const CLAVES_IMG = ["logo_url", "portada_url", "qr_pago_url"];
 const esqImg = z.object({ clave: z.string(), url: z.string().max(500) });
 
 export async function guardarImagenAjusteAccion(datos) {
@@ -67,7 +67,7 @@ export async function guardarImagenAjusteAccion(datos) {
     const base = "https://res.cloudinary.com/" + process.env.CLOUDINARY_CLOUD_NAME + "/image/upload/";
     if (!d.url.startsWith(base)) return { error: "La imagen no viene de tu Cloudinary" };
     const ancho = d.clave === "portada_url" ? "w_1600" : "w_600";
-    url = d.url.includes("/upload/f_auto") ? d.url : d.url.replace("/upload/", "/upload/f_auto,q_auto," + ancho + "/");
+    url = d.clave === "qr_pago_url" ? (d.url.includes("/upload/w_900") ? d.url : d.url.replace("/upload/", "/upload/w_900/")) : d.url.includes("/upload/f_auto") ? d.url : d.url.replace("/upload/", "/upload/f_auto,q_auto," + ancho + "/");
   }
   try {
     const sql = getSql();
