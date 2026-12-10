@@ -389,31 +389,13 @@ export default async function Home() {
       />
 
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20">
-        <h2 className="text-center font-serif text-3xl font-bold text-forest sm:text-4xl">Hecho con tiempo</h2>
-        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-coffee/80">Lo bueno no se apura. Así trabajamos cada producto.</p>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {[
-            { Icon: Leaf, t: "Pan fresco", d: "Lo preparamos con ingredientes simples y se vende por unidad." },
-            { Icon: Droplets, t: "Kéfir por encargo", d: "Si no hay en stock, lo preparamos: hasta 48 horas." },
-            { Icon: Snowflake, t: "Entrega refrigerada", d: "El kéfir llega en frío para que conserve todo." },
-          ].map(({ Icon, t, d }) => (
-            <div key={t} className="rounded-2xl border border-beige-dark bg-beige p-6 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-forest text-honey"><Icon size={22} /></span>
-              <h3 className="mt-3 font-serif text-lg font-bold text-forest">{t}</h3>
-              <p className="mt-1 text-sm text-coffee/80">{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20">
         <h2 className="text-center font-serif text-3xl font-bold text-forest sm:text-4xl">Cómo comprar</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {pasos.map((s) => (
-            <div key={s.n} className="rounded-2xl border border-beige-dark bg-white p-6 text-center">
-              <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-honey font-serif text-lg font-bold text-forest-dark">{s.n}</span>
-              <h3 className="mt-3 font-serif text-lg font-bold text-forest">{s.t}</h3>
-              <p className="mt-1 text-sm text-coffee/80">{s.d}</p>
+            <div key={s.n} className="flex items-start gap-4 rounded-2xl border border-beige-dark bg-white p-4 text-left md:flex-col md:items-center md:p-6 md:text-center">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-honey font-serif text-lg font-bold text-forest-dark">{s.n}</span>
+              <div><h3 className="font-serif text-lg font-bold text-forest md:mt-3">{s.t}</h3>
+              <p className="mt-1 text-sm text-coffee/80">{s.d}</p></div>
             </div>
           ))}
         </div>
