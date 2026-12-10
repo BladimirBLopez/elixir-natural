@@ -2,7 +2,7 @@ import Link from "next/link";
 import ProductCard from "../components/ProductCard";
 import { ArrowRight, Droplets, Leaf, ShoppingBag, Snowflake } from "lucide-react";
 import WhatsAppIcon from "../components/WhatsAppIcon";
-import { WHATSAPP, getHomeCategories, getProducts } from "../lib/catalog";
+import { WHATSAPP, getHomeGroups, getProducts } from "../lib/catalog";
 import { getAjustes } from "../lib/settings";
 import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../lib/textos-inicio";
 
@@ -134,7 +134,7 @@ export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const [cats, productos, aj] = await Promise.all([
-    getHomeCategories(),
+    getHomeGroups(),
     getProducts(),
     getAjustes(),
   ]);
@@ -260,7 +260,7 @@ export default async function Home() {
             {cats.map((c) => (
               <Link
                 key={c.id}
-                href={`/tienda?categoria=${c.slug}`}
+                href={c.href}
                 className="group relative isolate aspect-[4/5] overflow-hidden rounded-2xl bg-forest shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:aspect-[5/4]"
               >
                 {c.image ? (
@@ -287,7 +287,7 @@ export default async function Home() {
                     {c.name}
                   </h3>
                   <p className="mt-1 text-[11px] leading-relaxed text-white/80 sm:text-sm">
-                    {DESC_CAT[c.slug] || "Descubre esta categoría."}
+                    {c.desc || DESC_CAT[c.slug] || "Descubre esta categoría."}
                   </p>
                   <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-honey sm:text-sm">
                     Ver productos
