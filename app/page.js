@@ -2,7 +2,7 @@ import Link from "next/link";
 import ProductCard from "../components/ProductCard";
 import { ArrowRight, Droplets, Leaf, ShoppingBag, Snowflake } from "lucide-react";
 import WhatsAppIcon from "../components/WhatsAppIcon";
-import { WHATSAPP, getHomeGroups, getProducts } from "../lib/catalog";
+import { WHATSAPP, getHomeSections, getProducts } from "../lib/catalog";
 import { getAjustes } from "../lib/settings";
 import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../lib/textos-inicio";
 
@@ -134,7 +134,7 @@ export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const [cats, productos, aj] = await Promise.all([
-    getHomeGroups(),
+    getHomeSections(),
     getProducts(),
     getAjustes(),
   ]);
@@ -242,63 +242,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {cats.length > 0 ? (
-        <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20">
-          <div className="mb-6">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-honey-dark">
-              Elige lo que te gusta
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-bold text-forest sm:text-4xl">
-              Explora por categoría
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-coffee/75">
-              Productos naturales para acompañar tu día, preparados y seleccionados con cuidado.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
-            {cats.map((c) => (
-              <Link
-                key={c.id}
-                href={c.href}
-                className="group relative isolate aspect-[4/5] overflow-hidden rounded-2xl bg-forest shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:aspect-[5/4]"
-              >
-                {c.image ? (
-                  <img
-                    src={c.image}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                  />
-                ) : (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Leaf size={52} className="text-honey/50" />
-                  </div>
-                )}
-
-                <div className="absolute inset-0 bg-gradient-to-t from-forest-dark/95 via-forest-dark/25 to-transparent" />
-
-                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-honey sm:text-xs">
-                    Elixir Natural
-                  </span>
-                  <h3 className="mt-1 font-serif text-base font-bold leading-tight text-white sm:text-2xl">
-                    {c.name}
-                  </h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-white/80 sm:text-sm">
-                    {c.desc || DESC_CAT[c.slug] || "Descubre esta categoría."}
-                  </p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-honey sm:text-sm">
-                    Ver productos
-                    <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      
 
 
       {destacadosHome.length > 0 ? (
@@ -364,29 +308,16 @@ export default async function Home() {
         </div>
       </section>
 
-      <ColeccionProductos
-        eyebrow="Naturaleza en tu hogar"
-        titulo="Viveros y plantines"
-        descripcion="Descubre nuestras plantas y dale un toque natural a tus espacios."
-        href="/tienda?categoria=plantas"
-        productos={plantas}
-      />
-
-      <ColeccionProductos
-        eyebrow="De la naturaleza"
-        titulo="Café, miel y apícola"
-        descripcion="Café, miel, crema de miel y propóleo."
-        href="/tienda?categoria=miel-y-derivados"
-        productos={colmena.filter((p) => p.image)}
-      />
-
-      <ColeccionProductos
-        eyebrow="Más para disfrutar"
-        titulo="Lácteos y helados"
-        descripcion="Conoce otras opciones naturales y artesanales de nuestro catálogo."
-        href="/tienda"
-        productos={otros}
-      />
+      {cats.map((s) => (
+        <ColeccionProductos
+          key={s.id}
+          eyebrow="Elixir Natural"
+          titulo={s.name}
+          descripcion={s.desc || ""}
+          href={s.href}
+          productos={productos.filter((p) => p.categorySlug === s.slug)}
+        />
+      ))}
 
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20">
         <h2 className="text-center font-serif text-3xl font-bold text-forest sm:text-4xl">Hecho con tiempo</h2>
