@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { exigirAdmin } from "../../../../../lib/guard";
 import { getSql } from "../../../../../lib/db";
 import SeccionEditor from "../../../../../components/admin/SeccionEditor";
+import SeccionVisible from "../../../../../components/admin/SeccionVisible";
 import { PageHeader } from "../../../../../components/admin/ui";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export default async function SeccionPage({ params }) {
   const cid = Number(id);
   if (!Number.isInteger(cid) || cid <= 0) notFound();
   const sql = getSql();
-  const filas = await sql`select id, name, description, sort_order from categories where id = ${cid}::int`;
+  const filas = await sql`select id, name, description, sort_order, visible from categories where id = ${cid}::int`;
   if (!filas[0]) notFound();
   const otras = await sql`select id, name from categories where id <> ${cid}::int order by sort_order, id`;
   const prods = await sql`select id, name, status from products where category_id = ${cid}::int and status <> 'archived' order by sort_order, id`;
@@ -25,6 +26,7 @@ export default async function SeccionPage({ params }) {
     <div className="space-y-4">
       <Link href="/admin/productos/secciones" className="text-sm text-coffee">&larr; Secciones</Link>
       <PageHeader title={filas[0].name} subtitle="Edita la sección y gestiona sus productos." />
+      <SeccionVisible id={filas[0].id} visible={filas[0].visible} />
       <SeccionEditor seccion={filas[0]} productos={productos} otras={otras} candidatos={candidatos} solo={otras.length === 0} />
     </div>
   );

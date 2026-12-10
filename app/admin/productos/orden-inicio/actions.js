@@ -89,3 +89,19 @@ export async function asignarProductoSeccionAccion(datos) {
   refrescar();
   return { ok: true };
 }
+
+const esqVisible = z.object({ id: z.number().int().positive(), visible: z.boolean() });
+
+export async function mostrarSeccionAccion(datos) {
+  await exigirAdmin();
+  const ok = esqVisible.safeParse(datos);
+  if (!ok.success) return { error: "Datos no validos" };
+  try {
+    const sql = getSql();
+    await sql`update categories set visible = ${ok.data.visible} where id = ${ok.data.id}::int`;
+  } catch (e) {
+    return { error: "No se pudo cambiar. Intenta otra vez." };
+  }
+  refrescar();
+  return { ok: true };
+}
