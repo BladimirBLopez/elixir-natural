@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Escaner from "./Escaner";
-import { Package, Tag, Plus, Trash2, Check, Snowflake, ChevronDown, ScanLine, Boxes, Info, Lock, Layers } from "lucide-react";
+import { Package, Tag, Plus, Trash2, Check, Snowflake, ChevronDown, ScanLine, Boxes, Info, Lock, Layers, FolderOpen } from "lucide-react";
 import QuitarPresentacion from "./QuitarPresentacion";
 import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar-actions";
 import { guardarFotoAccion } from "../../app/admin/productos/foto-actions";
@@ -26,10 +26,10 @@ const vacio = () => ({ id: null, label: "", price: "", cost: "", minStock: "", b
 const esInterno = (s) => /^(P\d+-\d+|V\d+)$/.test(s || "");
 const UNIDADES = ["Unidad", "Litro", "Kilo", "Paquete"];
 const OPCIONES = [
-  { v: "stock", t: "Disponible con existencias", d: "Ya está preparado y lo vendes mientras haya. Las cantidades se cargan en Compras e Inventario." },
-  { v: "make_to_order", t: "Por pedido (48 horas)", d: "Lo preparas después del pedido. El cliente encarga con 48 horas de anticipación." },
+  { v: "stock", t: "Solo lo que tengo en stock", d: "Se vende mientras haya. Si se acaba, sale Agotado. Las cantidades se cargan en Compras e Inventario." },
+  { v: "make_to_order", t: "Solo por encargo (48 horas)", d: "Siempre se prepara después del pedido. El cliente pide con 48 horas de anticipación." },
   { v: "scheduled", t: "Entrega programada (sábado)", d: "Pan de horno de leña: se pide de lunes a viernes y se entrega el sábado, por paquetes." },
-  { v: "hybrid", t: "Uso stock y si falta lo preparo", d: "Vendo lo que hay y, si no, lo encargan." },
+  { v: "hybrid", t: "Stock y, si no hay, por encargo", d: "Si hay, se vende al momento. Si se acaba, el cliente lo puede encargar." },
 ];
 const SUGERENCIAS = ["Docena", "Media docena", "Bolsa", "Caja", "Frasco", "250 ml", "500 ml", "250 g", "500 g"];
 
@@ -231,7 +231,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
   /* --- Bloques reutilizables --- */
   const unidadBloque = (v, n) => (
     <div>
-      <p className="text-sm font-medium text-forest">¿Cómo se vende?</p>
+      <p className="text-sm font-medium text-forest">Se vende por</p>
       <div className="mt-1 grid grid-cols-4 gap-2">
         {UNIDADES.map((o) => (
           <button key={o} type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: o } : x)))} className={chip(v.label === o)}>{o}</button>
@@ -281,6 +281,15 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
           <Etiqueta texto="Información del producto">
             <textarea rows={3} className={campo} value={f.description} onChange={set("description")} placeholder="Ingredientes, tamaño, cómo conservarlo..." />
           </Etiqueta>
+      </Tarjeta>
+
+      {fotoSlot ? fotoSlot : (
+        <FotoNueva url={fotoNueva} onUrl={setFotoNueva} extras={fotosExtra} onExtras={setFotosExtra} />
+      )}
+
+      {/* ---------- Clasificación ---------- */}
+      <Tarjeta icon={FolderOpen} titulo="Dónde va" subtitulo="Para que el cliente lo encuentre en la tienda">
+        <div className="grid gap-4 sm:grid-cols-2">
         <Etiqueta texto="Sección de la tienda">
           <div className="relative mt-1">
             <select className={cls(false) + " appearance-none pr-10"} value={f.category} onChange={set("category")}>
@@ -289,7 +298,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
             <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-coffee/60" />
           </div>
         </Etiqueta>
-        <label className="block text-sm font-semibold text-forest-dark">
+        <label className="block text-sm font-medium text-forest">
           Proveedor
           <div className="relative mt-1">
             <select value={f.marca} onChange={(e) => setF((x) => ({ ...x, marca: e.target.value }))} className="min-h-[44px] w-full appearance-none rounded-xl border border-beige-dark bg-white px-3 pr-10 text-base font-normal text-coffee focus:outline-none focus:ring-2 focus:ring-forest/40 md:text-sm">
@@ -299,11 +308,67 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
             <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-coffee/60" />
           </div>
         </label>
+        </div>
       </Tarjeta>
 
-      {fotoSlot ? fotoSlot : (
-        <FotoNueva url={fotoNueva} onUrl={setFotoNueva} extras={fotosExtra} onExtras={setFotosExtra} />
-      )}
+      {/* ---------- Modalidad ---------- */}
+      <Tarjeta icon={Boxes} titulo="Modalidad de venta" subtitulo={producto?.sale_mode === "scheduled" ? "Definida al crear el producto" : "Elige cómo se vende este producto"}>
+        {producto?.sale_mode === "scheduled" ? (
+          <div className="flex gap-3 rounded-xl border border-forest bg-forest/5 p-3 ring-1 ring-forest">
+            <Lock size={18} className="mt-0.5 shrink-0 text-coffee/60" />
+            <div className="space-y-1">
+              <p className="font-semibold text-forest">{nombreModalidad(producto.sale_mode)}</p>
+              {producto.sale_mode === "scheduled" ? (
+                <p className="text-sm text-coffee/80">El calendario de producción todavía no está activo.</p>
+              ) : producto.sale_mode !== "stock" ? (
+                <p className="text-sm text-coffee/80">
+                  Preparación mínima: {producto.lead_hours} horas.
+                  {producto.lead_hours_max ? " Estimada hasta " + producto.lead_hours_max + " horas." : ""}
+                </p>
+              ) : (
+                <p className="text-sm text-coffee/80">Se vende según lo que hay en stock.</p>
+              )}
+              <p className="text-xs text-coffee/60">Esta configuración no se cambia desde aquí.</p>
+            </div>
+          </div>
+        ) : (
+          <div role="radiogroup" aria-label="¿Cómo lo vendes?" className="space-y-2">
+            {OPCIONES.filter((o) => !editando || o.v !== "scheduled").map((o) => {
+              const on = f.modalidad === o.v;
+              return (
+                <button
+                  key={o.v}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setF({ ...f, modalidad: o.v, leadHours: o.v === "make_to_order" ? "48" : o.v === "scheduled" ? "24" : f.leadHours })}
+                  className={"flex min-h-[44px] w-full items-start gap-3 rounded-xl border p-3 text-left transition active:scale-[0.99] " + (on ? "border-forest bg-forest/5 ring-1 ring-forest" : "border-beige-dark bg-white hover:border-forest/50")}
+                >
+                  <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 " + (on ? "border-forest" : "border-beige-dark")}>
+                    {on && <span className="h-2.5 w-2.5 rounded-full bg-forest" />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-forest">{o.t}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-coffee/70">{o.d}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {producto?.sale_mode !== "scheduled" && f.modalidad === "hybrid" && (
+          <Etiqueta texto="Tiempo de preparación">
+            <div className="relative mt-1">
+              <select className={cls(false) + " appearance-none pr-10"} value={f.leadHours} onChange={set("leadHours")}>
+                {Array.from(new Set([24, 48, 72, Number(f.leadHours) || 24])).sort((x, y) => x - y).map((o) => (
+                  <option key={o} value={String(o)}>{o} horas</option>
+                ))}
+              </select>
+              <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-coffee/60" />
+            </div>
+          </Etiqueta>
+        )}
+      </Tarjeta>
 
       {/* ---------- Precios ---------- */}
       <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Formatos y precios" : "Precio"} subtitulo={vs.length > 1 ? "Cada formato tiene su propio precio" : "Cuánto cuesta y cuánto ganas"}>
@@ -390,67 +455,8 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
         </button>
       </Tarjeta>
 
-      {/* ---------- Modalidad ---------- */}
-      <Tarjeta icon={Boxes} titulo="Modalidad de venta" subtitulo={producto?.sale_mode === "scheduled" ? "Definida al crear el producto" : "Elige cómo se vende este producto"}>
-        {producto?.sale_mode === "scheduled" ? (
-          <div className="flex gap-3 rounded-xl border border-forest bg-forest/5 p-3 ring-1 ring-forest">
-            <Lock size={18} className="mt-0.5 shrink-0 text-coffee/60" />
-            <div className="space-y-1">
-              <p className="font-semibold text-forest">{nombreModalidad(producto.sale_mode)}</p>
-              {producto.sale_mode === "scheduled" ? (
-                <p className="text-sm text-coffee/80">El calendario de producción todavía no está activo.</p>
-              ) : producto.sale_mode !== "stock" ? (
-                <p className="text-sm text-coffee/80">
-                  Preparación mínima: {producto.lead_hours} horas.
-                  {producto.lead_hours_max ? " Estimada hasta " + producto.lead_hours_max + " horas." : ""}
-                </p>
-              ) : (
-                <p className="text-sm text-coffee/80">Se vende según lo que hay en stock.</p>
-              )}
-              <p className="text-xs text-coffee/60">Esta configuración no se cambia desde aquí.</p>
-            </div>
-          </div>
-        ) : (
-          <div role="radiogroup" aria-label="¿Cómo lo vendes?" className="space-y-2">
-            {OPCIONES.filter((o) => !editando || o.v !== "scheduled").map((o) => {
-              const on = f.modalidad === o.v;
-              return (
-                <button
-                  key={o.v}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setF({ ...f, modalidad: o.v, leadHours: o.v === "make_to_order" ? "48" : o.v === "scheduled" ? "24" : f.leadHours })}
-                  className={"flex min-h-[44px] w-full items-start gap-3 rounded-xl border p-3 text-left transition active:scale-[0.99] " + (on ? "border-forest bg-forest/5 ring-1 ring-forest" : "border-beige-dark bg-white hover:border-forest/50")}
-                >
-                  <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 " + (on ? "border-forest" : "border-beige-dark")}>
-                    {on && <span className="h-2.5 w-2.5 rounded-full bg-forest" />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-forest">{o.t}</span>
-                    <span className="mt-0.5 block text-xs leading-snug text-coffee/70">{o.d}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-        {producto?.sale_mode !== "scheduled" && f.modalidad === "hybrid" && (
-          <Etiqueta texto="Tiempo de preparación">
-            <div className="relative mt-1">
-              <select className={cls(false) + " appearance-none pr-10"} value={f.leadHours} onChange={set("leadHours")}>
-                {Array.from(new Set([24, 48, 72, Number(f.leadHours) || 24])).sort((x, y) => x - y).map((o) => (
-                  <option key={o} value={String(o)}>{o} horas</option>
-                ))}
-              </select>
-              <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-coffee/60" />
-            </div>
-          </Etiqueta>
-        )}
-      </Tarjeta>
-
       {/* ---------- Más opciones ---------- */}
-      <details open className="rounded-2xl border border-beige-dark bg-white shadow-sm">
+      <details className="rounded-2xl border border-beige-dark bg-white shadow-sm">
         <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest"><Layers size={18} /></span>
           <div className="min-w-0 flex-1">
