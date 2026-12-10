@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Leaf, MessageCircle, Snowflake, Star } from "lucide-react";
+import { ArrowLeft, MessageCircle, Snowflake, Star, Truck } from "lucide-react";
 import ProductBuy from "../../../components/ProductBuy";
 import ProductCard from "../../../components/ProductCard";
 import GaleriaProducto from "../../../components/GaleriaProducto";
+import CompartirProducto from "../../../components/CompartirProducto";
 import { getProduct, getProducts } from "../../../lib/catalog";
 import { ogImagen } from "../../../lib/og";
 
@@ -44,6 +45,9 @@ export default async function Producto({ params }) {
       availability: v.stock > 0 ? "https://schema.org/InStock" : v.porPedido ? "https://schema.org/BackOrder" : "https://schema.org/OutOfStock",
     })),
   };
+  const desde = Math.min(...p.variants.map((v) => Number(v.price)));
+  const plazo = p.leadHoursMax && p.leadHoursMax > p.leadHours ? p.leadHours + "–" + p.leadHoursMax : String(p.leadHours || 24);
+  const etiquetaVenta = p.saleMode === "scheduled" ? "Entrega programada · sábado" : p.saleMode === "make_to_order" ? "Por pedido · " + plazo + " horas" : p.saleMode === "hybrid" ? "Disponible o por pedido" : null;
   const relacionados = todos
     .filter((x) => x.slug !== p.slug)
     .sort((a, b) => (b.categorySlug === p.categorySlug ? 1 : 0) - (a.categorySlug === p.categorySlug ? 1 : 0))
@@ -74,11 +78,15 @@ export default async function Producto({ params }) {
             </div>
           </div>
           <div>
-            <h1 className="titulo-pagina text-forest">{p.name}</h1>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="titulo-pagina text-forest">{p.name}</h1>
+              <CompartirProducto nombre={p.name} precio={desde} url={base + "/producto/" + p.slug} />
+            </div>
+            {etiquetaVenta ? <p className="mt-2 inline-block rounded-full bg-beige px-3 py-1 text-xs font-semibold text-forest">{etiquetaVenta}</p> : null}
             <ProductBuy name={p.name} image={p.image || null} variants={p.variants} />
             {p.description ? <p className="mt-3 whitespace-pre-line text-coffee/80">{p.description}</p> : null}
             <ul className="mt-5 grid gap-3 text-sm text-coffee/80">
-              <li className="flex items-start gap-3 rounded-xl bg-beige p-3"><Leaf size={18} className="mt-0.5 shrink-0 text-forest" /> Producto natural, hecho con cuidado.</li>
+              <li className="flex items-start gap-3 rounded-xl bg-beige p-3"><Truck size={18} className="mt-0.5 shrink-0 text-forest" /> Entrega a domicilio en Samaipata. También puedes recoger tu pedido.</li>
               {p.coldChain ? (
                 <li className="flex items-start gap-3 rounded-xl bg-beige p-3"><Snowflake size={18} className="mt-0.5 shrink-0 text-forest" /> Producto refrigerado: se entrega en frío y se coordina por WhatsApp.</li>
               ) : null}
