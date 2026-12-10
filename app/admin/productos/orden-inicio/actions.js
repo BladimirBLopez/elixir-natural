@@ -1,0 +1,70 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { getSql } from "../../../../lib/db";
+import { exigirAdmin } from "../../../../lib/guard";
+
+const esqMover = z.object({ id: z.number().int().positive(), dir: z.enum(["arriba", "abajo"]) });
+
+function refrescar() {
+  revalidatePath("/");
+  revalidatePath("/tienda");
+  revalidatePath("/admin/productos");
+  revalidatePath("/admin/productos/secciones");
+  revalidatePath("/admin/productos/orden-inicio");
+}
+
+function crecientes(vals) {
+  const out = [];
+  vals.forEach((v, i) => {
+    const n = Number(v) || 0;
+    out.push(i === 0 ? n : Math.max(n, out[i - 1] + 1));
+  });
+  return out;
+}
+
+export async function moverProductoSeccionAccion(datos) {
+  await exigirAdmin();
+  const ok = esqMover.safeParse(datos);
+  if (!ok.success) return { error: "Datos no validos" };
+  const d = ok.data;
+  try {
+    const sql = getSql();
+    const fila = await sql`select category_id from products where id = ${d.id}`;
+    if (!fila[0] || !fila[0].category_id) return { error: "Producto sin seccion" };
+    const lista = await sql`select id, sort_order from products where category_id = ${fila[0].category_id} and status <> 'archived' order by sort_order, id`;
+    const i = lista.findIndex((x) => x.id === d.id);
+    const j = d.dir === "arriba" ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= lista.length) return { ok: true };
+    const ids = lista.map((x) => x.id);
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    const vals = crecientes(lista.map((x) => x.sort_order));
+    await sql`update products p set sort_order = v.so from (select unnest(${ids}::int[]) as id, unnest(${vals}::int[]) as so) v where p.id = v.id`;
+  } catch (e) {
+    return { error: "ORD-530: no se pudo mover. Avisa al administrador." };
+  }
+  refrescar();
+  return { ok: true };
+}
+
+export async function moverSeccionAccion(datos) {
+  await exigirAdmin();
+  const ok = esqMover.safeParse(datos);
+  if (!ok.success) return { error: "Datos no validos" };
+  const d = ok.data;
+  try {
+    const sql = getSql();
+    const lista = await sql`select id from categories order by sort_order, id`;
+    const i = lista.findIndex((x) => x.id === d.id);
+    const j = d.dir === "arriba" ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= lista.length) return { ok: true };
+    const ids = lista.map((x) => x.id);
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    const vals = ids.map((_, k) => k + 1);
+    await sql`update categories c set sort_order = v.so from (select unnest(${ids}::int[]) as id, unnest(${vals}::int[]) as so) v where c.id = v.id`;
+  } catch (e) {
+    return { error: "ORD-531: no se pudo mover. Avisa al administrador." };
+  }
+  refrescar();
+  return { ok: true };
+}

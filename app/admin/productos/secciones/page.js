@@ -15,6 +15,7 @@ export default async function Secciones() {
     <div className="space-y-4">
       <Link href="/admin/productos" className="text-sm text-coffee">&larr; Productos</Link>
       <PageHeader title="Secciones" subtitle="Los grupos en que se ordena tu tienda." />
+      <Link href="/admin/productos/orden-inicio" className="inline-flex min-h-[44px] items-center rounded-lg bg-forest px-4 text-sm font-medium text-cream">Ordenar el inicio (secciones y productos)</Link>
       <SeccionesPanel secciones={f} />
     </div>
   );
