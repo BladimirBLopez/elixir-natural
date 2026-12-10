@@ -23,6 +23,17 @@ function Fila({ c, solo }) {
       toast.success("Cambios guardados");
     });
   }
+  function guardarTodo() {
+    start(async () => {
+      const r1 = await guardarDetallesSeccionAccion({ id: c.id, description: desc, sort_order: Number(orden) || 0 });
+      if (r1 && r1.error) return toast.error(r1.error);
+      if (nombre.trim() !== c.name) {
+        const r2 = await renombrarSeccionAccion({ id: c.id, name: nombre });
+        if (r2 && r2.error) return toast.error(r2.error);
+      }
+      toast.success("Cambios guardados");
+    });
+  }
   function guardarDetalles() {
     start(async () => {
       const r = await guardarDetallesSeccionAccion({ id: c.id, description: desc, sort_order: Number(orden) || 0 });
@@ -81,20 +92,6 @@ function Fila({ c, solo }) {
   }
   return (
     <div className="rounded-2xl border border-beige-dark bg-white p-3 shadow-sm">
-      <div className="mb-3 flex items-center gap-3">
-        {foto ? (
-          <img src={foto.replace("w_1000", "w_200")} alt={c.name} className="h-16 w-16 rounded-xl object-cover" />
-        ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-beige text-xs text-coffee/60">Sin foto</div>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg bg-forest px-3 text-sm text-cream">
-            {pend ? "Subiendo..." : foto ? "Cambiar foto" : "Subir foto"}
-            <input type="file" accept="image/*" onChange={subirFoto} disabled={pend} className="hidden" />
-          </label>
-          {foto && <button type="button" onClick={quitarFoto} disabled={pend} className="min-h-[44px] text-xs font-medium text-red-700 disabled:opacity-50">Quitar foto</button>}
-        </div>
-      </div>
       <div className="space-y-2">
         <div>
           <label className="mb-1 block text-xs font-semibold text-forest">Nombre</label>
