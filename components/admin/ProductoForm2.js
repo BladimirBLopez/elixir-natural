@@ -493,15 +493,19 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
       )}
 
       {/* ---------- Barra de guardado ---------- */}
-      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-beige-dark bg-cream/95 px-3 pb-3 pt-2 shadow-[0_-4px_14px_rgba(0,0,0,0.05)] backdrop-blur md:bottom-0 md:left-60">
-        <div className="mx-auto max-w-2xl">
-          {sucio && !pend && (
-            <p className="mb-1.5 flex items-center justify-center gap-1.5 text-xs font-medium text-coffee/80">
-              <span className="h-2 w-2 rounded-full bg-honey" /> Tienes cambios sin guardar
-            </p>
-          )}
-          <button type="button" onClick={guardar} disabled={pend} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-forest px-3 py-3 text-base font-semibold text-white shadow-sm transition hover:opacity-90 active:scale-[0.99] disabled:opacity-50">
-            {pend ? "Guardando..." : (<><Check size={18} /> {editando ? "Guardar cambios" : "Crear producto"}</>)}
+      <div className="fixed bottom-24 left-3 right-3 z-30 md:bottom-4 md:left-60 md:right-0 md:px-4">
+        <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border border-beige-dark bg-white/95 p-2 pl-4 shadow-lg backdrop-blur">
+          <div className="min-w-0 flex-1 truncate text-sm font-medium text-coffee/80">
+            {sucio ? (
+              <span className="flex items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-full bg-honey" />Cambios sin guardar</span>
+            ) : editando ? (
+              <span className="flex items-center gap-2"><Check size={16} className="shrink-0 text-forest" />Todo guardado</span>
+            ) : (
+              "Producto nuevo"
+            )}
+          </div>
+          <button type="button" onClick={guardar} disabled={pend} className="flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-forest px-5 text-sm font-semibold text-white transition hover:opacity-90 active:scale-[0.99] disabled:opacity-50">
+            {pend ? "Guardando..." : editando ? "Guardar" : "Crear"}
           </button>
         </div>
       </div>
