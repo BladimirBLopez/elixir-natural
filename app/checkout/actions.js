@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { crearPedido } from "../../lib/services/pedidos";
 import { getSql } from "../../lib/db";
+import { avisarPedidoNuevo } from "../../lib/services/correo-pedido";
 
 const esquema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -35,7 +36,7 @@ export async function crearPedidoAccion(datos) {
   } catch (e) {
     // si falla el control, no bloqueamos la venta
   }
-  return await crearPedido({
+  const res = await crearPedido({
     name: d.name,
     phone: d.phone,
     email: d.email || null,
@@ -45,4 +46,6 @@ export async function crearPedidoAccion(datos) {
     items: d.items,
     idempotencyKey: d.idempotencyKey || null,
   });
+  if (res.ok) await avisarPedidoNuevo(res, d);
+  return res;
 }
