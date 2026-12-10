@@ -278,7 +278,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
         <Etiqueta texto="Nombre">
           <input className={campo} value={f.name} onChange={set("name")} placeholder="Ej: Pan de molde integral" autoComplete="off" />
         </Etiqueta>
-          <Etiqueta texto="Descripción">
+          <Etiqueta texto="Información del producto">
             <textarea rows={3} className={campo} value={f.description} onChange={set("description")} placeholder="Ingredientes, tamaño, cómo conservarlo..." />
           </Etiqueta>
         <Etiqueta texto="Sección de la tienda">

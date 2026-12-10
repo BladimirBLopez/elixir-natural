@@ -40,12 +40,12 @@ export default function ProductoFila({ p, primero, ultimo, ordenar = true, prove
     <div className={"rounded-2xl border border-beige-dark bg-white p-3 shadow-sm" + (visible ? "" : " opacity-80")}>
       <div className="flex items-start gap-3">
         {p.image_url ? (
-          <img src={p.image_url} alt={p.name} className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+          <Link href={"/admin/productos/" + p.id} aria-label={"Editar " + p.name} className="shrink-0"><img src={p.image_url} alt={p.name} className="h-16 w-16 rounded-xl object-cover" /></Link>
         ) : (
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-beige text-[10px] text-coffee/60">Sin foto</div>
+          <Link href={"/admin/productos/" + p.id} aria-label={"Editar " + p.name} className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-beige text-[10px] text-coffee/60">Sin foto</Link>
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-forest">{p.name}</p>
+          <Link href={"/admin/productos/" + p.id} className="block truncate font-semibold text-forest hover:underline">{p.name}</Link>
           <p className="text-xs text-coffee/70">{p.categoria || "Sin categoria"}{proveedor ? " · " + proveedor : ""}</p>
           <div className="mt-1.5">
             {stock === 0 && p.por_pedido ? (
