@@ -30,10 +30,16 @@ export default function CheckoutForm() {
       setError(r.mensaje + " (" + r.codigo + ")");
       return;
     }
-    const msg = `Hola Elixir Natural, hice el pedido ${r.code} por ${money(r.total)}. Soy ${f.name}.`;
+    const detalle = items.map((x) => "- " + x.qty + " x " + x.name + " (" + x.label + ")").join("\n");
+    const entrega = f.method === "entrega" ? "Entrega a domicilio" + (f.address ? ": " + f.address : "") : "Recojo";
+    const msg = "Hola Elixir Natural, hice el pedido " + r.code + " por " + money(r.total) + ".\nSoy " + f.name + ".\n\n" + detalle + "\n\n" + entrega + (f.notes ? "\nNotas: " + f.notes : "");
     setListo({ code: r.code, total: r.total, href: `https://wa.me/${WA}?text=${encodeURIComponent(msg)}` });
     clear();
     llave.current = null;
+    try {
+      const w = window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(msg), "_blank");
+      if (w) w.opener = null;
+    } catch (err) {}
   }
 
   if (listo) {
@@ -42,6 +48,7 @@ export default function CheckoutForm() {
         <CheckCircle2 size={48} className="mx-auto text-forest" />
         <p className="mt-3 font-serif text-2xl font-bold text-forest">¡Pedido {listo.code} recibido!</p>
         <p className="mt-2 text-coffee/80">Total: {money(listo.total)}. El pago y la entrega los confirmamos contigo por WhatsApp.</p>
+        <p className="mt-2 text-sm font-medium text-forest">Si WhatsApp no se abrió solo, toca el botón verde para avisarnos.</p>
         <a href={listo.href} target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition hover:opacity-90 active:scale-95">
           <WhatsAppIcon size={20} /> Avisar por WhatsApp
         </a>
