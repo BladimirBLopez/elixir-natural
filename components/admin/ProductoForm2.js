@@ -423,7 +423,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
                 <Dinero texto="¿Cuánto te cuesta?" ayuda="Se actualiza con cada compra" value={v.cost} onChange={setV(n, "cost")} />
               </div>
 
-              {gana !== null && !Number.isNaN(gana) && (
+              {gana !== null && !Number.isNaN(gana) && c > 0 && (
                 <div className={"flex items-center justify-between rounded-xl px-3 py-2.5 " + (gana < 0 ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700")}>
                   <span className="text-sm font-medium">{gana < 0 ? "Pierdes" : "Ganas"}</span>
                   <span className="text-right text-base font-bold">
