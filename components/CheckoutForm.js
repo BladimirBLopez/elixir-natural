@@ -16,6 +16,7 @@ export default function CheckoutForm({ qr = "" }) {
   const [enviando, setEnviando] = useState(false);
   const llave = useRef(null);
   const [error, setError] = useState("");
+  const [campoError, setCampoError] = useState("");
   const [listo, setListo] = useState(null);
   const [copiado, setCopiado] = useState(false);
   useEffect(() => { try { const saved = localStorage.getItem("elixir-last-order"); if (saved && !listo && items.length === 0) setListo(JSON.parse(saved)); } catch (e) {} }, []);
@@ -24,7 +25,7 @@ export default function CheckoutForm({ qr = "" }) {
   async function enviar(e) {
     if (e) e.preventDefault();
     if (enviando) return;
-    setError("");
+    setError(""); setCampoError("");
     setEnviando(true);
     let r;
     try {
@@ -34,7 +35,7 @@ export default function CheckoutForm({ qr = "" }) {
     }
     setEnviando(false);
     if (!r.ok) {
-      setError(r.mensaje + " (" + r.codigo + ")");
+      setError(r.mensaje + " (" + r.codigo + ")"); setCampoError(r.campo || "");
       return;
     }
     const detalle = items.map((x) => "- " + x.qty + " x " + x.name + " (" + x.label + ")").join("\n");

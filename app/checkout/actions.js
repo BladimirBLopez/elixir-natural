@@ -14,7 +14,7 @@ async function registrarFallo(phone, name, code, msg, items) {
 const esquema = z.object({
   name: z.string().trim().min(2).max(80),
   phone: z.string().trim().min(7).max(20),
-  email: z.string().trim().max(120).optional().or(z.literal("")),
+  email: z.string().trim().max(120).email("Correo no válido").optional().or(z.literal("")),
   address: z.string().trim().max(200).optional().or(z.literal("")),
   method: z.enum(["entrega", "recojo"]),
   notes: z.string().trim().max(300).optional().or(z.literal("")),
@@ -25,8 +25,13 @@ const esquema = z.object({
 export async function crearPedidoAccion(datos) {
   const p = esquema.safeParse(datos);
   if (!p.success) {
-    await registrarFallo(raw?.phone, raw?.name, "PED-002", "Validacion fallida", raw?.items);
-    return { ok: false, codigo: "PED-002", mensaje: "Revisa los datos del formulario." };
+    const campos = p.error.flatten().fieldErrors;
+    const primerCampo = Object.keys(campos)[0];
+    const primerMsg = campos[primerCampo]?.[0] || "Dato inválido";
+    const nombres = { name: "Nombre", phone: "Celular", email: "Correo", address: "Dirección", method: "Método", items: "Productos" };
+    const msgFinal = (nombres[primerCampo] || primerCampo) + ": " + primerMsg;
+    await registrarFallo(raw?.phone, raw?.name, "PED-002", msgFinal, raw?.items);
+    return { ok: false, codigo: "PED-002", mensaje: msgFinal, campo: primerCampo };
   }
   const d = p.data;
   let tel = d.phone.replace(/[^0-9]/g, "");
