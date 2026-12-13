@@ -27,7 +27,7 @@ export default function CheckoutForm({ qr = "" }) {
     setEnviando(true);
     let r;
     try {
-      r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || crypto.randomUUID()), items: items.map((x) => ({ id: x.id, qty: x.qty })) });
+      r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || ((typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)))), items: items.map((x) => ({ id: x.id, qty: x.qty })) });
     } catch (err) {
       r = { ok: false, codigo: "RED-001", mensaje: "No hay conexión o el servidor no respondió. Intenta de nuevo o escríbenos por WhatsApp." };
     }
