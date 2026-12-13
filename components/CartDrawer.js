@@ -1,18 +1,13 @@
 "use client";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
-import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
 
-const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 
 export default function CartDrawer() {
   const { items, open, setOpen, setQty, remove, clear, total, count } = useCart();
   if (!open) return null;
-  const lines = items.map((x) => `- ${x.qty} x ${x.name} (${x.label}) = ${money(x.qty * x.price)}`);
-  const msg = ["Hola Elixir Natural, quiero hacer este pedido:", ...lines, `Total: ${money(total)}`].join("\n");
-  const href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Tu carrito">
       <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
@@ -61,9 +56,6 @@ export default function CartDrawer() {
               <Link href="/checkout" onClick={() => setOpen(false)} className="btn-primary mt-4 w-full">
                 Finalizar pedido
               </Link>
-              <a href={href} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 active:scale-95">
-                <WhatsAppIcon size={20} /> Pedir por WhatsApp
-              </a>
               <button onClick={clear} className="mt-1 min-h-[44px] w-full text-center text-sm text-coffee/60 transition hover:text-coffee">Vaciar carrito</button>
             </div>
           </>

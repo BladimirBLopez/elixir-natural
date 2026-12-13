@@ -25,7 +25,12 @@ export default function CheckoutForm({ qr = "" }) {
     if (enviando) return;
     setError("");
     setEnviando(true);
-    const r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || crypto.randomUUID()), items: items.map((x) => ({ id: x.id, qty: x.qty })) });
+    let r;
+    try {
+      r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || crypto.randomUUID()), items: items.map((x) => ({ id: x.id, qty: x.qty })) });
+    } catch (err) {
+      r = { ok: false, codigo: "RED-001", mensaje: "No hay conexión o el servidor no respondió. Intenta de nuevo o escríbenos por WhatsApp." };
+    }
     setEnviando(false);
     if (!r.ok) {
       setError(r.mensaje + " (" + r.codigo + ")");

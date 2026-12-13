@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
+import { useRouter } from "next/navigation";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
 import { disponibilidadVariante } from "../lib/comercial.mjs";
@@ -12,7 +13,8 @@ export default function ProductBuy({ name, image, variants }) {
   const primero = Math.max(0, variants.findIndex((x) => disponibilidadVariante(x).max > 0));
   const [i, setI] = useState(primero);
   const [qty, setQty] = useState(1);
-  const { add } = useCart();
+  const { add, setOpen } = useCart();
+  const router = useRouter();
   const v = variants[i];
   const disponibilidad = disponibilidadVariante(v);
   const { stock, max, tipo } = disponibilidad;
@@ -29,6 +31,11 @@ export default function ProductBuy({ name, image, variants }) {
     ? `Hola Elixir Natural, quisiera saber cuándo habrá disponible: ${name}`
     : `Hola Elixir Natural, quiero pedir: ${qty} x ${name} (${v.label}) = ${money(total)}`;
   const href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+  function comprarAhora() {
+    add({ id: v.id, name, label: v.label, price: v.price, image }, qty);
+    setOpen(false);
+    router.push("/checkout");
+  }
   function elegir(k) {
     setI(k);
     setQty(1);
@@ -100,9 +107,15 @@ export default function ProductBuy({ name, image, variants }) {
           <ShoppingBag size={20} /> {agotado ? "No disponible" : encargo ? "Encargar" : "Agregar al carrito"}
         </button>
       </div>
-      <a href={href} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-coffee/80 transition hover:text-honey-dark">
-        <WhatsAppIcon size={16} /> {agotado ? "Preguntar por disponibilidad en WhatsApp" : "Pedir solo este producto por WhatsApp"}
-      </a>
+      {agotado || calendarioInactivo ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-coffee/80 transition hover:text-honey-dark">
+          <WhatsAppIcon size={16} /> {agotado ? "Preguntar por disponibilidad en WhatsApp" : "Consultar por WhatsApp"}
+        </a>
+      ) : (
+        <button type="button" onClick={comprarAhora} className="btn-outline mt-4 w-full py-3">
+          Comprar ahora
+        </button>
+      )}
     </div>
   );
 }
