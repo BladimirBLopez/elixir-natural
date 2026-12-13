@@ -12,12 +12,13 @@ const campo = "mt-1 w-full rounded-xl border border-beige-dark bg-white px-4 py-
 
 export default function CheckoutForm({ qr = "" }) {
   const { items, total, clear } = useCart();
-  const [f, setF] = useState({ name: "", phone: "", email: "", address: "", method: "entrega", notes: "" });
+  const [f, setF] = useState({ name: "", phone: "", email: "", address: "", method: "entrega", notes: "", fecha: "" });
   const [enviando, setEnviando] = useState(false);
   const llave = useRef(null);
   const [error, setError] = useState("");
   const [campoError, setCampoError] = useState("");
   const [avisoCarrito, setAvisoCarrito] = useState(null);
+  const tieneEncargo = items.some(x => x.tipo === "encargo" || x.tipo === "programado");
   const [listo, setListo] = useState(null);
   const [copiado, setCopiado] = useState(false);
   useEffect(() => { if (items.length > 0) revalidarCarrito(items).then(r => { if (!r.ok) setAvisoCarrito(r.cambios); }).catch(() => {}); }, [items.length]);
@@ -31,7 +32,7 @@ export default function CheckoutForm({ qr = "" }) {
     setEnviando(true);
     let r;
     try {
-      r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || ((typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)))), items: items.map((x) => ({ id: x.id, qty: x.qty })) });
+      r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || ((typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)))), items: items.map((x) => ({ id: x.id, qty: x.qty })), fecha: f.fecha || null });
     } catch (err) {
       r = { ok: false, codigo: "RED-001", mensaje: "No hay conexión o el servidor no respondió. Intenta de nuevo o escríbenos por WhatsApp." };
     }
@@ -148,6 +149,7 @@ export default function CheckoutForm({ qr = "" }) {
           <input className={campo} value={f.address} onChange={set("address")} autoComplete="street-address" />
         </label>
       )}
+      {tieneEncargo && <label className="block text-sm font-medium text-forest">Fecha deseada de entrega <input type="date" className={campo} value={f.fecha} onChange={set("fecha")} min={new Date(Date.now() + 86400000).toISOString().split("T")[0]} required /></label>}
       <label className="block text-sm font-medium text-forest">Notas (opcional)
         <textarea className={campo} rows={2} value={f.notes} onChange={set("notes")} />
       </label>

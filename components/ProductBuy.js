@@ -32,7 +32,7 @@ export default function ProductBuy({ name, image, variants }) {
     : `Hola Elixir Natural, quiero pedir: ${qty} x ${name} (${v.label}) = ${money(total)}`;
   const href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   function comprarAhora() {
-    add({ id: v.id, name, label: v.label, price: v.price, image, max }, qty);
+    add({ id: v.id, name, label: v.label, price: v.price, image, max, tipo }, qty);
     setOpen(false);
     router.push("/checkout");
   }
@@ -101,7 +101,7 @@ export default function ProductBuy({ name, image, variants }) {
         <button
           type="button"
           disabled={agotado}
-          onClick={() => add({ id: v.id, name, label: v.label, price: v.price, image, max }, qty)}
+          onClick={() => add({ id: v.id, name, label: v.label, price: v.price, image, max, tipo }, qty)}
           className="btn-primary flex-1 py-4 text-base disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ShoppingBag size={20} /> {agotado ? "No disponible" : encargo ? "Encargar" : "Agregar al carrito"}

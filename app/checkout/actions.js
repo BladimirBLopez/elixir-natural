@@ -57,6 +57,7 @@ export async function crearPedidoAccion(datos) {
     address: d.address || null,
     method: d.method,
     notes: d.notes || null,
+    fecha: d.fecha || null,
     items: d.items,
     idempotencyKey: d.idempotencyKey || null,
   });
