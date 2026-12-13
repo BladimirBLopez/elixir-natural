@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { CheckCircle2, Download, Copy, Check, QrCode } from "lucide-react";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
@@ -18,6 +18,7 @@ export default function CheckoutForm({ qr = "" }) {
   const [error, setError] = useState("");
   const [listo, setListo] = useState(null);
   const [copiado, setCopiado] = useState(false);
+  useEffect(() => { try { const saved = localStorage.getItem("elixir-last-order"); if (saved && !listo && items.length === 0) setListo(JSON.parse(saved)); } catch (e) {} }, []);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   async function enviar(e) {
@@ -39,7 +40,9 @@ export default function CheckoutForm({ qr = "" }) {
     const detalle = items.map((x) => "- " + x.qty + " x " + x.name + " (" + x.label + ")").join("\n");
     const entrega = f.method === "entrega" ? "Entrega a domicilio" + (f.address ? ": " + f.address : "") : "Recojo";
     const msg = "Hola Elixir Natural, hice el pedido " + r.code + " por " + money(r.total) + ".\nSoy " + f.name + ".\n\n" + detalle + "\n\n" + entrega + (f.notes ? "\nNotas: " + f.notes : "");
-    setListo({ code: r.code, total: r.total, href: `https://wa.me/${WA}?text=${encodeURIComponent(msg)}` });
+    const confirmacion = { code: r.code, total: r.total, href: `https://wa.me/${WA}?text=${encodeURIComponent(msg)}` };
+    setListo(confirmacion);
+    try { localStorage.setItem("elixir-last-order", JSON.stringify(confirmacion)); } catch (e) {}
     clear();
     llave.current = null;
     try {
