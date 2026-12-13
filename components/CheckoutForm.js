@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { CheckCircle2, Download, Copy, Check, QrCode } from "lucide-react";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
-import { crearPedidoAccion } from "../app/checkout/actions";
+import { crearPedidoAccion, revalidarCarrito } from "../app/checkout/actions";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
@@ -17,8 +17,10 @@ export default function CheckoutForm({ qr = "" }) {
   const llave = useRef(null);
   const [error, setError] = useState("");
   const [campoError, setCampoError] = useState("");
+  const [avisoCarrito, setAvisoCarrito] = useState(null);
   const [listo, setListo] = useState(null);
   const [copiado, setCopiado] = useState(false);
+  useEffect(() => { if (items.length > 0) revalidarCarrito(items).then(r => { if (!r.ok) setAvisoCarrito(r.cambios); }).catch(() => {}); }, [items.length]);
   useEffect(() => { try { const saved = localStorage.getItem("elixir-last-order"); if (saved && !listo && items.length === 0) setListo(JSON.parse(saved)); } catch (e) {} }, []);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
@@ -149,6 +151,7 @@ export default function CheckoutForm({ qr = "" }) {
       <label className="block text-sm font-medium text-forest">Notas (opcional)
         <textarea className={campo} rows={2} value={f.notes} onChange={set("notes")} />
       </label>
+      {avisoCarrito && <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{avisoCarrito.map((c,i) => <p key={i}>{c.tipo === "no_disponible" ? c.name + " ya no está disponible" : c.tipo === "precio" ? c.name + ": precio cambió de Bs " + c.antes + " a Bs " + c.ahora : c.name + ": solo quedan " + c.disponible + " unidades"}</p>)}</div>}
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button type="submit" disabled={enviando} className="btn-primary w-full disabled:opacity-60">
         {enviando ? "Enviando..." : "Confirmar pedido"}

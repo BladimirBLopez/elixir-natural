@@ -64,3 +64,28 @@ export async function crearPedidoAccion(datos) {
   if (res.ok) await avisarPedidoNuevo(res, d);
   return res;
 }
+
+export async function revalidarCarrito(items) {
+  "use server";
+  const sql = getSql();
+  const ids = items.map(i => i.id);
+  const rows = await sql`
+    select v.id, v.price, v.stock, v.active, p.name, p.active as prod_active,
+           v.mode, v.production_date, v.schedule_active
+    from variants v join products p on p.id = v.product_id
+    where v.id = any(${ids})
+  `;
+  const map = Object.fromEntries(rows.map(r => [r.id, r]));
+  const cambios = [];
+  for (const item of items) {
+    const r = map[item.id];
+      cambios.push({ id: item.id, tipo: 'no_disponible', name: item.name });
+    } else if (Number(r.price) !== Number(item.price)) {
+      cambios.push({ id: item.id, tipo: 'precio', name: item.name, antes: item.price, ahora: Number(r.price) });
+    } else if (r.mode === 'stock' && r.stock < item.qty) {
+      cambios.push({ id: item.id, tipo: 'stock', name: item.name, disponible: r.stock });
+    }
+  }
+  return { ok: cambios.length === 0, cambios };
+}
+
