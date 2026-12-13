@@ -71,7 +71,6 @@ export default function CheckoutForm({ qr = "" }) {
         <CheckCircle2 size={48} className="mx-auto text-forest" />
         <p className="mt-3 font-serif text-2xl font-bold text-forest">¡Pedido {listo.code} recibido!</p>
         <a href={"/pedido/" + listo.code} className="mt-1 inline-block text-sm text-forest underline">Ver estado de mi pedido</a>
-        <p className="hidden</p>
         <p className="mt-2 text-coffee/80">Total: {money(listo.total)}. Para confirmar el pago y la entrega, envíanos tu pedido por WhatsApp.</p>
         {qr && (
           <div className="mt-6 overflow-hidden rounded-2xl border border-beige-dark bg-beige text-left shadow-sm">
