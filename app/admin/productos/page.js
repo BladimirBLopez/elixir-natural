@@ -31,6 +31,10 @@ export default async function AdminProductos({ searchParams }) {
     grupo === 0 ? productos
     : grupo === -1 ? productos.filter((p) => !marcaDe[p.id])
     : productos.filter((p) => marcaDe[p.id] === grupo);
+
+  const activos = productos.filter((p) => p.status === "published").length;
+  const ocultos = productos.length - activos;
+
   const chips = [
     { id: 0, name: "Todos", n: productos.length },
     ...marcas.map((m) => ({ id: m.id, name: m.name, n: conteo[m.id] || 0 })),
@@ -38,18 +42,23 @@ export default async function AdminProductos({ searchParams }) {
   ];
   return (
     <div className="space-y-4">
-      <PageHeader title="Productos" subtitle="Prende o apaga cada producto. Para ordenar con las flechas, usa 'Todos'.">
+      <PageHeader title="Productos" subtitle={activos + " activos" + (ocultos > 0 ? " · " + ocultos + " ocultos" : "")}>
         <Boton href="/admin/productos/secciones" variante="secundario">Secciones</Boton>
         <Boton href="/admin/productos/marcas" variante="secundario">Proveedores</Boton>
         <Boton href="/admin/productos/nuevo">
           <Plus size={18} />
-          Nuevo producto
+          Nuevo
         </Boton>
       </PageHeader>
+
       <FiltroProveedor opciones={chips} actual={grupo} />
-      <p className="text-sm text-coffee/60">
-        {visibles.length} {visibles.length === 1 ? "producto" : "productos"}
-      </p>
+
+      {grupo === 0 && productos.length > 1 && (
+        <p className="rounded-xl bg-beige p-3 text-xs text-coffee/70">
+          Usa las flechas para cambiar el orden en que aparecen en la tienda.
+        </p>
+      )}
+
       {productos.length === 0 && (
         <EmptyState
           icono={Package}
@@ -61,8 +70,8 @@ export default async function AdminProductos({ searchParams }) {
       {productos.length > 0 && visibles.length === 0 && (
         <EmptyState
           icono={Package}
-          title="Sin productos aquí"
-          text="Este proveedor todavía no tiene productos."
+          title="Sin productos aqui"
+          text="Este proveedor todavia no tiene productos."
           accion={<Boton href="/admin/productos" variante="secundario">Ver todos</Boton>}
         />
       )}

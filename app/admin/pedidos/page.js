@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, SearchX, ClipboardList, ChevronRight } from "lucide-react";
+import { Search, SearchX, ClipboardList, ChevronRight, Factory } from "lucide-react";
 import { usuarioActual } from "../../../lib/guard";
 import { listarPedidos, listarProduccion } from "../../../lib/services/pedidos-admin";
 import { fmt } from "../../../lib/catalog";
@@ -16,17 +16,10 @@ export default async function AdminPedidos({ searchParams }) {
     listarProduccion()
   ]);
 
-  const planificados = produccion.filter(
-    (x) => x.situacion === "planificado"
-  );
+  const totalPorPreparar = produccion.filter(
+    (x) => ["planificado", "pendiente"].includes(x.situacion)
+  ).reduce((n, x) => n + x.cantidad, 0);
 
-  const pendientes = produccion.filter(
-    (x) => x.situacion === "pendiente"
-  );
-
-  const revisar = produccion.filter(
-    (x) => ["historico", "sin_planificar"].includes(x.situacion)
-  );
   const sp = (await searchParams) || {};
   const estado = sp.estado ? String(sp.estado) : "";
   const q = sp.q ? String(sp.q).trim().toLowerCase().slice(0, 60) : "";
@@ -58,112 +51,16 @@ export default async function AdminPedidos({ searchParams }) {
     <div className="space-y-4">
       <PageHeader title="Pedidos" subtitle={todos.length + " en total"} />
 
-      <Card>
-        <details open>
-          <summary className="cursor-pointer font-semibold text-forest">
-            Planificacion de produccion
-          </summary>
-
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {[
-              ["Planificados", planificados],
-              ["Sin confirmar", pendientes],
-              ["Por revisar", revisar]
-            ].map(([titulo, datos]) => (
-              <div key={titulo} className="rounded-xl bg-beige p-3">
-                <p className="text-xs text-coffee/70">
-                  {titulo}
-                </p>
-                <p className="text-xl font-bold text-forest">
-                  {datos.reduce((n, x) => n + x.cantidad, 0)}
-                </p>
-              </div>
-            ))}
+      {totalPorPreparar > 0 && (
+        <Link href="/admin/pedidos/preparar" className="flex items-center gap-3 rounded-2xl border border-honey/30 bg-honey/10 p-4 transition-colors hover:bg-honey/20">
+          <Factory size={22} className="shrink-0 text-honey-dark" />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-forest">Tienes {totalPorPreparar} unidades por preparar</p>
+            <p className="text-xs text-coffee/70">Toca para ver la hoja de produccion</p>
           </div>
-
-          <p className="mt-2 text-xs text-coffee/60">
-            Cantidades expresadas en presentaciones de venta.
-          </p>
-
-          <Link href="/admin/pedidos/preparar" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-forest px-4 text-sm font-medium text-cream">
-            Ver e imprimir hoja Que preparar
-          </Link>
-
-          {produccion.length === 0 ? (
-            <p className="mt-4 text-sm text-coffee/70">
-              No hay encargos pendientes de planificacion.
-            </p>
-          ) : (
-            <div className="mt-4 space-y-4">
-              {[
-                ["Produccion planificada", planificados],
-                ["Pendientes de confirmar", pendientes],
-                ["Requieren revision", revisar]
-              ].map(([titulo, datos]) => (
-                datos.length > 0 && (
-                  <div key={titulo}>
-                    <h3 className="mb-2 text-sm font-semibold text-forest">
-                      {titulo}
-                    </h3>
-                    <ul className="divide-y divide-beige-dark">
-                      {datos.map((x, n) => (
-                        <li key={n} className="flex items-start gap-3 py-3">
-                          <div className="min-w-0 flex-1">
-                            <p className="font-medium text-forest">
-                              {x.producto}
-                            </p>
-                            <p className="text-xs text-coffee/70">
-                              {x.presentacion} · {x.modalidad}
-                              {x.piezasPorPaquete > 1 && (
-                                <span className="block font-medium text-forest">
-                                  {x.piezasPorPaquete} piezas por paquete
-                                </span>
-                              )}
-                            </p>
-                            {x.produccion && (
-                              <p className="text-xs text-coffee">
-                                Elaboracion: {x.produccion}
-                              </p>
-                            )}
-                            {x.desde && (
-                              <p className="text-xs text-coffee">
-                                Preparacion estimada desde: {x.desde}
-                              </p>
-                            )}
-                            {x.hasta && (
-                              <p className="text-xs text-coffee">
-                                Hasta: {x.hasta}
-                              </p>
-                            )}
-                            {x.situacion === "historico" && (
-                              <p className="text-xs text-honey-dark">
-                                Condiciones originales por revisar.
-                              </p>
-                            )}
-                          </div>
-                          <div className="shrink-0 text-right">
-                            <p className="font-bold text-forest">
-                              {x.cantidad}
-                            </p>
-                            {x.piezasPorPaquete > 1 && (
-                              <p className="text-xs font-semibold text-forest">
-                                {x.cantidad * x.piezasPorPaquete} piezas
-                              </p>
-                            )}
-                            <p className="text-xs text-coffee/60">
-                              {x.pedidos} pedido(s)
-                            </p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )
-              ))}
-            </div>
-          )}
-        </details>
-      </Card>
+          <ChevronRight size={18} className="shrink-0 text-coffee/40" />
+        </Link>
+      )}
 
       <form action="/admin/pedidos" method="get" className="flex gap-2">
         {estado && <input type="hidden" name="estado" value={estado} />}
