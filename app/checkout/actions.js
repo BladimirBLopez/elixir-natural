@@ -4,6 +4,13 @@ import { crearPedido } from "../../lib/services/pedidos";
 import { getSql } from "../../lib/db";
 import { avisarPedidoNuevo } from "../../lib/services/correo-pedido";
 
+async function registrarFallo(phone, name, code, msg, items) {
+  try {
+    const sql = getSql();
+    await sql`insert into failed_checkouts (phone, name, error_code, error_message, cart_json) values (${phone || null}, ${name || null}, ${code}, ${msg}, ${JSON.stringify(items || [])})`;
+  } catch (e) { /* no bloquear */ }
+}
+
 const esquema = z.object({
   name: z.string().trim().min(2).max(80),
   phone: z.string().trim().min(7).max(20),
@@ -18,6 +25,7 @@ const esquema = z.object({
 export async function crearPedidoAccion(datos) {
   const p = esquema.safeParse(datos);
   if (!p.success) {
+    await registrarFallo(raw?.phone, raw?.name, "PED-002", "Validacion fallida", raw?.items);
     return { ok: false, codigo: "PED-002", mensaje: "Revisa los datos del formulario." };
   }
   const d = p.data;
@@ -31,6 +39,7 @@ export async function crearPedidoAccion(datos) {
     const sql = getSql();
     const r = await sql`select count(*)::int as n from orders o join customers c on c.id = o.customer_id where c.phone = ${d.phone} and o.created_at > now() - interval '1 hour'`;
     if (r[0].n >= 3) {
+      await registrarFallo(d.phone, d.name, "PED-003", "Rate limit", d.items);
       return { ok: false, codigo: "PED-003", mensaje: "Hiciste varios pedidos seguidos. Intenta de nuevo en un rato o escríbenos por WhatsApp." };
     }
   } catch (e) {
@@ -46,6 +55,7 @@ export async function crearPedidoAccion(datos) {
     items: d.items,
     idempotencyKey: d.idempotencyKey || null,
   });
+  if (!res.ok) await registrarFallo(d.phone, d.name, res.codigo || "ERR", res.mensaje, d.items);
   if (res.ok) await avisarPedidoNuevo(res, d);
   return res;
 }
