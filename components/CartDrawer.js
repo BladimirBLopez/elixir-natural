@@ -41,7 +41,7 @@ export default function CartDrawer() {
                     <div className="flex items-center rounded-full border border-beige-dark bg-beige">
                       <button onClick={() => setQty(x.id, x.qty - 1)} className="flex h-11 w-11 items-center justify-center text-forest" aria-label="Menos"><Minus size={16} /></button>
                       <span className="w-8 text-center text-sm font-semibold">{x.qty}</span>
-                      <button onClick={() => setQty(x.id, x.qty + 1)} className="flex h-11 w-11 items-center justify-center text-forest" aria-label="Más"><Plus size={16} /></button>
+                      <button onClick={() => setQty(x.id, x.qty + 1)} disabled={x.qty >= (x.max || 50)} className="flex h-11 w-11 items-center justify-center text-forest" aria-label="Más"><Plus size={16} /></button>
                     </div>
                     <button onClick={() => remove(x.id)} className="flex h-11 w-11 items-center justify-center rounded-full text-coffee/60 transition hover:bg-red-50 hover:text-red-700" aria-label="Quitar"><Trash2 size={18} /></button>
                   </div>
