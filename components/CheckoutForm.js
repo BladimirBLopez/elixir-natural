@@ -38,7 +38,9 @@ export default function CheckoutForm({ qr = "" }) {
     }
     setEnviando(false);
     if (!r.ok) {
-      setError(r.mensaje + " (" + r.codigo + ")"); setCampoError(r.campo || "");
+      let msgErr = r.mensaje + " (" + r.codigo + ")";
+      if (r.variantId) { const item = items.find(x => x.id === r.variantId); if (item) msgErr = item.name + ": " + r.mensaje; }
+      setError(msgErr); setCampoError(r.campo || "");
       return;
     }
     const detalle = items.map((x) => "- " + x.qty + " x " + x.name + " (" + x.label + ")").join("\n");
