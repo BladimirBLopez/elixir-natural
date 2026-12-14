@@ -1,12 +1,10 @@
-import MermaForm from "../../../components/admin/MermaForm";
 import { usuarioActual } from "../../../lib/guard";
 import { cargarInventario, cargarMovimientos } from "../../../lib/services/inventario";
-import { nombreModalidad } from "../../../lib/comercial.mjs";
 import NuevoLoteForm from "../../../components/admin/NuevoLoteForm";
 import ContarStockForm from "../../../components/admin/ContarStockForm";
 import PerdidaForm from "../../../components/admin/PerdidaForm";
-import { Boxes, AlertTriangle, Package, ChevronRight } from "lucide-react";
-import { PageHeader, Card, EmptyState, Etiqueta, Boton } from "../../../components/admin/ui";
+import { Boxes, AlertTriangle, Package, ChevronRight, ArrowDownCircle, ArrowUpCircle, Clock } from "lucide-react";
+import { PageHeader, Card, EmptyState, Etiqueta, Boton, Section } from "../../../components/admin/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Inventario | Admin" };
@@ -22,7 +20,7 @@ function estadoLote(l) {
 }
 
 const NOMBRE_MOV = {
-  entrada: ["Entró", 1], salida: ["Salió", -1], merma: ["Pérdida", -1],
+  entrada: ["Entrada", 1], salida: ["Salida", -1], merma: ["Pérdida", -1],
   reserva: ["Apartado", -1], liberacion: ["Liberado", 1], ajuste: ["Conteo", 0],
 };
 
@@ -51,9 +49,7 @@ export default async function AdminInventario() {
     ["stock", "hybrid"].includes(v.modalidad) &&
     (v.stock === 0 || (v.min_stock > 0 && v.stock <= v.min_stock))
   );
-  const conProduccion = [...conStock, ...aEncargo].filter((v) => v.produccion_pendiente > 0);
 
-  /* Resumen rápido */
   const totalDisponible = conStock.reduce((s, v) => s + Number(v.stock || 0), 0);
   const totalReservado = conStock.reduce((s, v) => s + Number(v.reservado || 0), 0);
 
@@ -61,175 +57,169 @@ export default async function AdminInventario() {
     <div className="space-y-5">
       <PageHeader title="Inventario" subtitle={totalDisponible + " disponibles · " + totalReservado + " apartados"} />
 
-      {/* ── Alertas: solo si hay ── */}
+      {/* ── Alertas ── */}
       {alertas.length > 0 && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-3">
-          <p className="flex items-center gap-2 text-sm font-semibold text-red-800">
-            <AlertTriangle size={16} />
-            {alertas.length === 1 ? "1 producto sin stock" : alertas.length + " productos sin stock"}
-          </p>
-          <ul className="mt-1 space-y-0.5">
+        <div className="flex items-start gap-3 rounded-2xl border-2 border-red-200 bg-red-50 p-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
+            <AlertTriangle size={20} />
+          </span>
+          <div>
+            <p className="font-bold text-red-800">
+              {alertas.length === 1 ? "1 producto sin stock" : alertas.length + " productos sin stock"}
+            </p>
             {alertas.map((v) => (
-              <li key={v.id} className="text-xs text-red-700">
+              <p key={v.id} className="text-sm text-red-700">
                 {v.producto} ({v.label}) — {v.stock === 0 ? "agotado" : "quedan " + v.stock}
-              </li>
+              </p>
             ))}
-          </ul>
+          </div>
         </div>
       )}
 
-      {conProduccion.length > 0 && (
-        <div className="rounded-2xl border border-honey/30 bg-honey/10 p-3">
-          <p className="text-sm font-semibold text-forest">Por preparar:</p>
-          <ul className="mt-1 space-y-0.5">
-            {conProduccion.map((v) => (
-              <li key={v.id} className="text-xs text-coffee">
-                {v.producto} ({v.label}) — {v.produccion_pendiente}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* ── Stock por producto: simplificado ── */}
-      {conStock.length === 0 ? (
-        <EmptyState icono={Boxes} title="Sin productos con stock" text="Agrega productos con modalidad stock o híbrido." />
-      ) : (
-        <Card>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-coffee/60">Stock por producto</p>
-          <ul className="divide-y divide-beige-dark text-sm">
-            {conStock.map((v) => (
-              <li key={v.id} className="py-3">
-                <div className="flex items-center justify-between gap-2">
+      {/* ── 1. Stock por producto ── */}
+      <Section title="Stock por producto">
+        {conStock.length === 0 ? (
+          <EmptyState icono={Boxes} title="Sin productos con stock" text="Agrega productos con modalidad stock o híbrido." />
+        ) : (
+          <Card>
+            <ul className="divide-y divide-beige-dark">
+              {conStock.map((v) => (
+                <li key={v.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-forest">{v.producto}</p>
-                    <p className="text-xs text-coffee/70">{v.label}</p>
+                    <p className="font-bold text-forest-dark">{v.producto}</p>
+                    <p className="text-xs text-coffee/60">{v.label}</p>
+                    {(Number(v.reservado) > 0 || Number(v.no_vendible) > 0) && (
+                      <p className="mt-0.5 text-xs text-coffee/50">
+                        {Number(v.reservado) > 0 && v.reservado + " apartados"}
+                        {Number(v.reservado) > 0 && Number(v.no_vendible) > 0 && " · "}
+                        {Number(v.no_vendible) > 0 && v.no_vendible + " no vendibles"}
+                      </p>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-lg font-bold text-forest">{v.stock}</span>
+                    <span className="text-2xl font-bold text-forest">{v.stock}</span>
                     {v.stock === 0 ? (
                       <Etiqueta clase="bg-red-100 text-red-800" punto="bg-red-500">Agotado</Etiqueta>
                     ) : v.min_stock > 0 && v.stock <= v.min_stock ? (
                       <Etiqueta clase="bg-amber-100 text-amber-800" punto="bg-amber-500">Bajo</Etiqueta>
                     ) : null}
                   </div>
-                </div>
-                {(Number(v.reservado) > 0 || Number(v.no_vendible) > 0) && (
-                  <p className="mt-1 text-xs text-coffee/60">
-                    {Number(v.reservado) > 0 ? v.reservado + " apartados" : ""}
-                    {Number(v.reservado) > 0 && Number(v.no_vendible) > 0 ? " · " : ""}
-                    {Number(v.no_vendible) > 0 ? v.no_vendible + " no vendibles" : ""}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      {/* ── Encargos: colapsado ── */}
-      {aEncargo.length > 0 && (
-        <details className="rounded-2xl border border-beige-dark bg-white p-3 text-sm">
-          <summary className="min-h-[44px] cursor-pointer font-semibold text-forest flex items-center gap-2">
-            <Package size={16} /> Por encargo ({aEncargo.length})
-          </summary>
-          <ul className="mt-2 divide-y divide-beige-dark">
-            {aEncargo.map((v) => (
-              <li key={v.id} className="flex items-center justify-between py-2">
-                <div>
-                  <p className="font-medium text-forest">{v.producto}</p>
-                  <p className="text-xs text-coffee/70">{v.label}</p>
-                </div>
-                {v.produccion_pendiente > 0 && (
-                  <span className="rounded-full bg-honey/20 px-2 py-0.5 text-xs font-semibold text-honey-dark">{v.produccion_pendiente} pendientes</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      {/* ── Tandas: simplificadas a 3 datos ── */}
-      <details className="rounded-2xl border border-beige-dark bg-white p-3 text-sm" open>
-        <summary className="min-h-[44px] cursor-pointer font-semibold text-forest">Tandas activas ({lotesVivos.length})</summary>
-        {lotesVivos.length === 0 && lotes.length === 0 && (
-          <p className="mt-2 text-xs text-coffee/70">Agrega la primera tanda para controlar stock.</p>
+                </li>
+              ))}
+            </ul>
+          </Card>
         )}
-        <ul className="mt-2 divide-y divide-beige-dark">
-          {lotesVivos.map((l) => {
-            const e = estadoLote(l);
-            return (
-              <li key={l.id} className="py-3 space-y-2">
-                <div className="flex items-center justify-between gap-2">
+      </Section>
+
+      {/* ── 2. Por encargo ── */}
+      {aEncargo.length > 0 && (
+        <Section title={"Por encargo (" + aEncargo.length + ")"}>
+          <Card>
+            <ul className="divide-y divide-beige-dark">
+              {aEncargo.map((v) => (
+                <li key={v.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-forest">{l.producto} · {l.label}</p>
-                    <p className="text-xs text-coffee/70">Tanda {l.batch_code}{l.vence ? " · Vence " + l.vence : ""}</p>
+                    <p className="font-bold text-forest-dark">{v.producto}</p>
+                    <p className="text-xs text-coffee/60">{v.label}</p>
                   </div>
-                  <Etiqueta clase={e.c} punto={e.d}>{e.t}</Etiqueta>
-                </div>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  {[
-                    ["Disponible", l.disponible],
-                    ["Apartado", l.reservado],
-                    ["En estante", l.fisico_estimado],
-                  ].map(([t, v]) => (
-                    <div key={t} className="rounded-lg bg-beige/60 py-1">
-                      <p className="text-[11px] text-coffee/60">{t}</p>
-                      <p className="text-sm font-bold text-forest">{v}</p>
+                  {v.produccion_pendiente > 0 && (
+                    <Etiqueta clase="bg-honey/20 text-honey-dark" punto="bg-honey">{v.produccion_pendiente} pendientes</Etiqueta>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </Section>
+      )}
+
+      {/* ── 3. Tandas activas ── */}
+      <Section title={"Tandas activas (" + lotesVivos.length + ")"}>
+        {lotesVivos.length === 0 ? (
+          <Card><p className="py-4 text-center text-sm text-coffee/60">Agrega la primera tanda para controlar stock.</p></Card>
+        ) : (
+          <div className="space-y-3">
+            {lotesVivos.map((l) => {
+              const e = estadoLote(l);
+              return (
+                <Card key={l.id}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-forest-dark">{l.producto} · {l.label}</p>
+                      <p className="text-xs text-coffee/60">Tanda {l.batch_code}{l.vence ? " · Vence " + l.vence : ""}</p>
                     </div>
-                  ))}
-                </div>
-                {l.reserva_riesgo > 0 && (
-                  <p className="rounded-lg bg-red-50 p-2 text-xs text-red-700">Revisar apartados de esta tanda.</p>
-                )}
-                {l.qty_available > 0 && <MermaForm loteId={l.id} max={l.qty_available} />}
-              </li>
-            );
-          })}
-        </ul>
+                    <Etiqueta clase={e.c} punto={e.d}>{e.t}</Etiqueta>
+                  </div>
+                  <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                    {[
+                      ["Disponible", l.disponible],
+                      ["Apartado", l.reservado],
+                      ["En estante", l.fisico_estimado],
+                    ].map(([t, v]) => (
+                      <div key={t} className="rounded-xl bg-beige/60 py-2">
+                        <p className="text-[11px] font-medium text-coffee/50">{t}</p>
+                        <p className="text-lg font-bold text-forest">{v}</p>
+                      </div>
+                    ))}
+                  </div>
+                  {l.reserva_riesgo > 0 && (
+                    <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs font-medium text-red-700">⚠ Revisar apartados de esta tanda</p>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        )}
+
         {lotesVacios.length > 0 && (
-          <details className="mt-3 rounded-xl border border-beige-dark/50 p-2">
-            <summary className="min-h-[36px] cursor-pointer text-xs font-medium text-coffee/60">Tandas terminadas ({lotesVacios.length})</summary>
-            <ul className="mt-1 space-y-0.5 text-xs text-coffee/50">
+          <details className="mt-3 rounded-2xl border border-beige-dark bg-white p-3">
+            <summary className="min-h-[44px] cursor-pointer text-sm font-medium text-coffee/60">
+              Tandas terminadas ({lotesVacios.length})
+            </summary>
+            <ul className="mt-2 space-y-1 text-xs text-coffee/50">
               {lotesVacios.map((l) => (
                 <li key={l.id}>{l.producto} · {l.label} · {l.batch_code}</li>
               ))}
             </ul>
           </details>
         )}
-      </details>
+      </Section>
 
-      {/* ── Acciones admin: colapsadas ── */}
+      {/* ── 4. Acciones ── */}
       {u.role === "admin" && (
-        <details className="rounded-2xl border border-beige-dark bg-white p-3 text-sm">
-          <summary className="min-h-[44px] cursor-pointer font-semibold text-forest flex items-center gap-2">
-            Acciones de inventario <ChevronRight size={16} />
-          </summary>
-          <div className="mt-3 space-y-3">
+        <Section title="Acciones">
+          <div className="space-y-3">
             <NuevoLoteForm variantes={variantes} />
             <PerdidaForm lotes={lotesVivos.filter((l) => Number(l.qty_available) > 0).map((l) => ({ id: Number(l.id), producto: l.producto, label: l.label, codigo: l.batch_code, max: Number(l.qty_available) }))} />
             <ContarStockForm lotes={lotesVivos.filter((l) => l.status !== "blocked").map((l) => ({ id: Number(l.id), producto: l.producto, label: l.label, codigo: l.batch_code, fisico: Number(l.fisico_estimado) }))} />
-            <Boton href="/admin/compras" variante="secundario">Compré mercadería</Boton>
+            <Boton href="/admin/compras" variante="secundario" className="w-full">Compré mercadería</Boton>
           </div>
-        </details>
+        </Section>
       )}
 
-      {/* ── Movimientos: colapsados ── */}
-      <details className="rounded-2xl border border-beige-dark bg-white p-3 text-sm">
-        <summary className="min-h-[44px] cursor-pointer font-semibold text-forest">Movimientos recientes ({movimientos.length})</summary>
+      {/* ── 5. Movimientos recientes ── */}
+      <details className="rounded-2xl border-2 border-beige-dark bg-white p-4">
+        <summary className="min-h-[44px] cursor-pointer font-bold text-forest flex items-center gap-2">
+          <Clock size={18} /> Movimientos recientes ({movimientos.length})
+        </summary>
         {movimientos.length === 0 ? (
-          <p className="mt-2 text-xs text-coffee/70">Todavía no hay movimientos.</p>
+          <p className="mt-3 text-sm text-coffee/60">Todavía no hay movimientos.</p>
         ) : (
-          <ul className="mt-2 divide-y divide-beige-dark">
+          <ul className="mt-3 divide-y divide-beige-dark">
             {movimientos.map((m) => {
               const x = lineaMov(m);
+              const esNeg = x.n.startsWith("-");
               return (
-                <li key={m.id} className="flex items-center justify-between gap-2 py-2">
-                  <div className="min-w-0">
-                    <p className="font-medium text-forest">{m.producto} ({m.label})</p>
-                    <p className="text-xs text-coffee/60">{x.t} · {m.cuando}</p>
+                <li key={m.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="flex items-center gap-3">
+                    <span className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-lg " + (esNeg ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600")}>
+                      {esNeg ? <ArrowDownCircle size={16} /> : <ArrowUpCircle size={16} />}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-forest-dark">{m.producto} ({m.label})</p>
+                      <p className="text-xs text-coffee/50">{x.t} · {m.cuando}</p>
+                    </div>
                   </div>
-                  <span className={"shrink-0 font-bold " + (x.n.startsWith("-") ? "text-red-700" : "text-green-700")}>{x.n}</span>
+                  <span className={"text-base font-bold " + (esNeg ? "text-red-700" : "text-green-700")}>{x.n}</span>
                 </li>
               );
             })}
