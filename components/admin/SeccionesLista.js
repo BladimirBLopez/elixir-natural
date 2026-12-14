@@ -1,26 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { crearSeccionAccion } from "../../app/admin/productos/secciones/actions";
 import Ordenable from "./Ordenable";
 import { ordenarSeccionesAccion } from "../../app/admin/productos/orden-inicio/actions";
-
-const campo = "w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
-const flecha = "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-beige-dark bg-white text-lg text-forest disabled:opacity-30";
 
 export default function SeccionesLista({ secciones }) {
   const router = useRouter();
   const [pend, start] = useTransition();
-  const [nuevo, setNuevo] = useState("");
-  function crear() {
-    start(async () => {
-      const r = await crearSeccionAccion({ name: nuevo });
-      if (r && r.error) toast.error(r.error);
-      else { setNuevo(""); toast.success("Sección creada"); router.refresh(); }
-    });
-  }
   function ordenar(ids, deshacer) {
     start(async () => {
       const r = await ordenarSeccionesAccion({ ids });
@@ -40,13 +28,6 @@ export default function SeccionesLista({ secciones }) {
           </Link>
         </div>
       )} />
-      <div className="space-y-2 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
-        <p className="text-sm font-semibold text-forest">Nueva sección</p>
-        <div className="flex gap-2">
-          <input className={campo} value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="Ej: Cosméticos naturales" />
-          <button type="button" onClick={crear} disabled={pend || nuevo.trim().length < 2} className="shrink-0 rounded-lg bg-forest px-3 py-2 text-sm text-cream disabled:opacity-40">{pend ? "..." : "Crear"}</button>
-        </div>
-      </div>
     </div>
   );
 }

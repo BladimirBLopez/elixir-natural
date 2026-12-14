@@ -2,6 +2,7 @@ import Link from "next/link";
 import { exigirAdmin } from "../../../../lib/guard";
 import { getSql } from "../../../../lib/db";
 import SeccionesLista from "../../../../components/admin/SeccionesLista";
+import NuevaSeccion from "../../../../components/admin/NuevaSeccion";
 import { PageHeader } from "../../../../components/admin/ui";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,9 @@ export default async function Secciones() {
   return (
     <div className="space-y-4">
       <Link href="/admin/productos" className="text-sm text-coffee">&larr; Productos</Link>
-      <PageHeader title="Secciones" subtitle="Toca una sección para editarla. Con las flechas la ordenas en el inicio." />
+      <PageHeader title="Secciones" subtitle="Toca una sección para editarla. Con las flechas la ordenas en el inicio.">
+        <NuevaSeccion />
+      </PageHeader>
       <SeccionesLista secciones={f} />
     </div>
   );
