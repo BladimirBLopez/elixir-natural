@@ -20,9 +20,9 @@ export default async function SeccionPage({ params }) {
   if (!filas[0]) notFound();
   const otras = await sql`select id, name from categories where id <> ${cid}::int order by sort_order, id`;
   const prods = await sql`select id, name, status, image_url from products where category_id = ${cid}::int and status <> 'archived' order by sort_order, id`;
-  const cand = await sql`select p.id, p.name, p.image_url, c.name as seccion from products p left join categories c on c.id = p.category_id where p.status <> 'archived' and p.category_id is distinct from ${cid}::int order by c.sort_order nulls last, p.name`;
+  const cand = await sql`select p.id, p.name, p.image_url, c.name as seccion from products p left join categories c on c.id = p.category_id where p.status <> 'archived' and p.category_id is distinct from ${cid}::int order by (p.category_id is null) desc, c.sort_order, p.name`;
   const productos = prods.map((p) => ({ id: p.id, name: p.name, image: p.image_url || null, publicado: p.status === "published" }));
-  const candidatos = cand.map((p) => ({ id: p.id, name: p.name, image: p.image_url || null, seccion: p.seccion || "sin sección" }));
+  const candidatos = cand.map((p) => ({ id: p.id, name: p.name, image: p.image_url || null, seccion: p.seccion || "sin sección", sinSeccion: !p.seccion }));
   const s = filas[0];
   return (
     <div className="space-y-4">

@@ -113,7 +113,7 @@ export default function AgregarProductos({ seccionId, seccionNombre, candidatos 
                         <Foto url={p.image} nombre={p.name} tam="h-12 w-12" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium text-coffee">{p.name}</span>
-                          <span className="block truncate text-xs text-coffee/60">Ahora en: {p.seccion}</span>
+                          {p.sinSeccion ? (<span className="mt-0.5 inline-block rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">Sin sección</span>) : (<span className="block truncate text-xs text-coffee/60">Ahora en: {p.seccion}</span>)}
                         </span>
                         <span className={"flex h-6 w-6 shrink-0 items-center justify-center rounded-full border " + (on ? "border-forest bg-forest text-white" : "border-beige-dark bg-white")}>
                           {on ? <Check size={14} /> : null}
