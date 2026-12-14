@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { exigirAdmin } from "../../../../../lib/guard";
 import { getSql } from "../../../../../lib/db";
 import SeccionEditor from "../../../../../components/admin/SeccionEditor";
-import SeccionVisible from "../../../../../components/admin/SeccionVisible";
 import EditarSeccion from "../../../../../components/admin/EditarSeccion";
 import { PageHeader } from "../../../../../components/admin/ui";
 
@@ -30,7 +29,6 @@ export default async function SeccionPage({ params }) {
       <PageHeader title={s.name} subtitle={s.description || "Sin descripción. Toca el lápiz para agregarla."}>
         <EditarSeccion id={s.id} name={s.name} description={s.description || ""} sortOrder={s.sort_order} />
       </PageHeader>
-      <SeccionVisible id={s.id} visible={s.visible} />
       <SeccionEditor seccion={s} productos={productos} otras={otras} candidatos={candidatos} solo={otras.length === 0} />
     </div>
   );
