@@ -1,43 +1,26 @@
 "use client";
 import { useState } from "react";
 import { toast } from "sonner";
-import { firmarSubidaAccion } from "../../app/admin/productos/foto-actions";
+import { subirACloudinary, mini } from "./foto-utils";
 
 const MAX_EXTRAS = 5;
-
-async function subirImagen(file) {
-  if (!file.type.startsWith("image/")) return { error: "Elige una imagen" };
-  if (file.size > 10 * 1024 * 1024) return { error: "La foto pesa mas de 10 MB" };
-  const firma = await firmarSubidaAccion();
-  if (firma.error) return { error: firma.error };
-  const fd = new FormData();
-  fd.append("file", file);
-  fd.append("api_key", firma.apiKey);
-  fd.append("timestamp", String(firma.timestamp));
-  fd.append("signature", firma.signature);
-  fd.append("folder", firma.folder);
-  const res = await fetch("https://api.cloudinary.com/v1_1/" + firma.cloudName + "/image/upload", { method: "POST", body: fd });
-  const j = await res.json();
-  if (!res.ok || !j.secure_url) return { error: "FOT-502: Cloudinary rechazo la subida" + (j && j.error && j.error.message ? " (" + j.error.message + ")" : "") };
-  return { url: j.secure_url };
-}
-
-const mini = (u) => String(u).replace("/upload/", "/upload/f_auto,q_auto,w_300/");
 
 export default function FotoNueva({ url, onUrl, extras = [], onExtras }) {
   const [subiendo, setSubiendo] = useState(false);
 
   async function subirPrincipal(e) {
-    const file = e.target.files && e.target.files[0];
+    const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    if (!file.type.startsWith("image/")) return toast.error("Elige una imagen");
+    if (file.size > 10 * 1024 * 1024) return toast.error("La foto pesa más de 10 MB");
     setSubiendo(true);
     try {
-      const r = await subirImagen(file);
+      const r = await subirACloudinary(file);
       if (r.error) return toast.error(r.error);
       onUrl(r.url);
       toast.success("Foto lista. Se guarda cuando toques Crear producto.");
-    } catch (err) {
+    } catch {
       toast.error("FOT-503: no se pudo subir la foto");
     } finally {
       setSubiendo(false);
@@ -48,16 +31,18 @@ export default function FotoNueva({ url, onUrl, extras = [], onExtras }) {
     const archivos = Array.from(e.target.files || []);
     e.target.value = "";
     const cupo = MAX_EXTRAS - extras.length;
-    if (archivos.length === 0 || cupo <= 0) return;
-    if (archivos.length > cupo) toast.info("Solo caben " + cupo + " foto(s) mas");
+    if (!archivos.length || cupo <= 0) return;
+    if (archivos.length > cupo) toast.info("Solo caben " + cupo + " foto(s) más");
     setSubiendo(true);
     try {
       for (const file of archivos.slice(0, cupo)) {
-        const r = await subirImagen(file);
+        if (!file.type.startsWith("image/")) { toast.error("Elige solo imágenes"); continue; }
+        if (file.size > 10 * 1024 * 1024) { toast.error("Una foto pesa más de 10 MB"); continue; }
+        const r = await subirACloudinary(file);
         if (r.error) { toast.error(r.error); continue; }
         onExtras((cur) => (cur.length < MAX_EXTRAS ? [...cur, r.url] : cur));
       }
-    } catch (err) {
+    } catch {
       toast.error("FOT-503: no se pudo subir la foto");
     } finally {
       setSubiendo(false);
@@ -73,7 +58,7 @@ export default function FotoNueva({ url, onUrl, extras = [], onExtras }) {
         {vista ? (
           <img src={vista} alt="Foto elegida" className="h-48 w-48 rounded-xl object-cover" />
         ) : (
-          <p className="text-xs text-coffee/70">Sin foto todavia. Es opcional.</p>
+          <p className="text-xs text-coffee/70">Sin foto todavía. Es opcional.</p>
         )}
         <label className="block text-sm text-coffee">
           <span className="inline-block rounded-lg bg-forest px-3 py-2 text-cream">{subiendo ? "Subiendo..." : url ? "Cambiar foto" : "Elegir foto"}</span>
