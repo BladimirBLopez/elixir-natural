@@ -84,6 +84,7 @@ export async function revalidarCarrito(items) {
   const cambios = [];
   for (const item of items) {
     const r = map[item.id];
+    if (!r || !r.active || r.prod_status !== "published") {
       cambios.push({ id: item.id, tipo: 'no_disponible', name: item.name });
     } else if (Number(r.price) !== Number(item.price)) {
       cambios.push({ id: item.id, tipo: 'precio', name: item.name, antes: item.price, ahora: Number(r.price) });
