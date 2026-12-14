@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { eliminarSeccionAccion } from "../../app/admin/productos/secciones/actions";
 import Ordenable from "./Ordenable";
+import AgregarProductos from "./AgregarProductos";
+import { Foto } from "./miniatura";
 import { ordenarProductosSeccionAccion, asignarProductoSeccionAccion } from "../../app/admin/productos/orden-inicio/actions";
 
 const campo = "w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
@@ -14,7 +16,6 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
   const [conf, setConf] = useState(false);
   const [quitando, setQuitando] = useState(null);
   const [destino, setDestino] = useState("");
-  const [agregar, setAgregar] = useState("");
 
   function ordenar(ids, deshacer) {
     start(async () => {
@@ -23,14 +24,13 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
       else router.refresh();
     });
   }
-  function asignar(id, categoria, msg) {
+  function mover(id, categoria) {
     start(async () => {
       const r = await asignarProductoSeccionAccion({ id, categoria });
       if (r && r.error) return toast.error(r.error);
-      toast.success(msg);
+      toast.success("Producto movido");
       setQuitando(null);
       setDestino("");
-      setAgregar("");
       router.refresh();
     });
   }
@@ -45,7 +45,7 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
   return (
     <div className="max-w-2xl space-y-4">
       <div className="space-y-2 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
-        <p className="text-sm font-semibold text-forest">Productos de esta sección</p>
+        <p className="text-sm font-semibold text-forest">Productos de esta sección ({productos.length})</p>
         <p className="text-xs text-coffee/70">Los primeros 4 se ven en el inicio. Arrástralos desde ≡.</p>
         {productos.length === 0 ? (
           <p className="text-xs text-coffee/70">Esta sección no tiene productos. No se muestra en el inicio.</p>
@@ -54,8 +54,9 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
             const visible = p.publicado && lista.slice(0, i + 1).filter((x) => x.publicado).length <= 4;
             return (
               <div className={"rounded-xl border p-2 " + (visible ? "border-forest/40 bg-beige" : "border-beige-dark")}>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
                   {asa}
+                  <Foto url={p.image} nombre={p.name} tam="h-12 w-12" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm text-coffee">{p.name}</p>
                     {visible ? <p className="text-xs font-medium text-forest">Se ve en el inicio</p> : null}
@@ -70,7 +71,7 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
                       {otras.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                     </select>
                     <div className="flex gap-2">
-                      <button type="button" disabled={pend || !destino} onClick={() => asignar(p.id, Number(destino), "Producto movido")} className="min-h-[44px] flex-1 rounded-lg bg-forest px-3 text-sm font-medium text-cream disabled:opacity-40">{pend ? "..." : "Mover"}</button>
+                      <button type="button" disabled={pend || !destino} onClick={() => mover(p.id, Number(destino))} className="min-h-[44px] flex-1 rounded-lg bg-forest px-3 text-sm font-medium text-cream disabled:opacity-40">{pend ? "..." : "Mover"}</button>
                       <button type="button" disabled={pend} onClick={() => { setQuitando(null); setDestino(""); }} className="min-h-[44px] rounded-lg border border-beige-dark px-3 text-sm text-coffee">Cancelar</button>
                     </div>
                   </div>
@@ -85,13 +86,9 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
 
       {candidatos.length > 0 ? (
         <div className="space-y-2 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
-          <p className="text-sm font-semibold text-forest">Agregar un producto</p>
-          <p className="text-xs text-coffee/70">Se mueve desde su sección actual y queda al final de esta.</p>
-          <select className={campo} value={agregar} onChange={(e) => setAgregar(e.target.value)}>
-            <option value="">Elige un producto</option>
-            {candidatos.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.seccion})</option>)}
-          </select>
-          <button type="button" disabled={pend || !agregar} onClick={() => asignar(Number(agregar), seccion.id, "Producto agregado")} className="min-h-[44px] w-full rounded-lg bg-forest px-3 text-sm font-medium text-cream disabled:opacity-40">{pend ? "..." : "Agregar a esta sección"}</button>
+          <p className="text-sm font-semibold text-forest">Agregar productos</p>
+          <p className="text-xs text-coffee/70">Elige uno o varios con su foto. Se mueven desde su sección actual.</p>
+          <AgregarProductos seccionId={seccion.id} seccionNombre={seccion.name} candidatos={candidatos} />
         </div>
       ) : null}
 
