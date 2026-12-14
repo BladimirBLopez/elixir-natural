@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingBag, ClipboardList, Package, Boxes, Factory, ChevronRight, AlertTriangle } from "lucide-react";
+import { ShoppingBag, ClipboardList, Package, Boxes, Factory, ChevronRight, AlertTriangle, TrendingUp, DollarSign, Wallet } from "lucide-react";
 import { usuarioActual } from "../../lib/guard";
 import { cargarDashboard } from "../../lib/services/dashboard";
 import { cargarFinanzas } from "../../lib/services/finanzas";
@@ -13,15 +13,29 @@ export const metadata = { title: "Dashboard | Admin" };
 
 const bs = (n) => "Bs " + Number(n).toLocaleString("es-BO");
 
-function Atajo({ href, icono: Icon, titulo, detalle, alerta }) {
+function Tarea({ href, icono: Icon, titulo, detalle, alerta }) {
   return (
-    <Link href={href} className={"flex items-center gap-3 rounded-2xl border p-4 transition-colors hover:shadow-sm " + (alerta ? "border-honey/30 bg-honey/10 hover:bg-honey/20" : "border-beige-dark bg-white hover:border-honey")}>
-      <Icon size={22} className={"shrink-0 " + (alerta ? "text-honey-dark" : "text-forest")} />
+    <Link href={href} className={"flex items-center gap-3 rounded-2xl border-2 p-4 transition-all hover:shadow-md active:scale-[0.99] " + (alerta ? "border-honey/40 bg-honey/10 hover:border-honey" : "border-beige-dark bg-white hover:border-forest/30")}>
+      <span className={"flex h-10 w-10 shrink-0 items-center justify-center rounded-xl " + (alerta ? "bg-honey/20 text-honey-dark" : "bg-forest/10 text-forest")}>
+        <Icon size={20} />
+      </span>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-forest">{titulo}</p>
-        {detalle && <p className="text-xs text-coffee/70">{detalle}</p>}
+        <p className="font-bold text-forest-dark">{titulo}</p>
+        {detalle && <p className="text-xs text-coffee/60">{detalle}</p>}
       </div>
-      <ChevronRight size={18} className="shrink-0 text-coffee/40" />
+      <ChevronRight size={18} className="shrink-0 text-coffee/30" />
+    </Link>
+  );
+}
+
+function Rapido({ href, icono: Icon, titulo }) {
+  return (
+    <Link href={href} className="flex items-center gap-3 rounded-xl border border-beige-dark bg-white p-3 transition-all hover:border-forest/30 hover:shadow-sm active:scale-[0.99]">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-forest/10 text-forest">
+        <Icon size={16} />
+      </span>
+      <p className="text-sm font-semibold text-forest-dark">{titulo}</p>
+      <ChevronRight size={16} className="ml-auto shrink-0 text-coffee/30" />
     </Link>
   );
 }
@@ -50,52 +64,50 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Dashboard" subtitle={"Hola, " + u.name}>
+      <PageHeader title={"Hola, " + (u.name || "").split(" ")[0]} subtitle={new Date().toLocaleDateString("es-BO", { weekday: "long", day: "numeric", month: "long" })}>
         <Boton href="/admin/venta-rapida">
-          <ShoppingBag size={18} />
-          Nueva venta
+          <ShoppingBag size={18} /> Vender
         </Boton>
       </PageHeader>
 
+      {/* ── Métricas ── */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <StatCard label="Cobrado hoy" value={bs(d.hoy)} hint="Pagos verificados" />
-        <StatCard label="Cobrado del mes" value={bs(d.mes)} hint="Pagos verificados" />
-        <div className="col-span-2 lg:col-span-1">
-          <StatCard label="Ganancia del mes" value={fin ? bs(fin.ganancia) : u.role === "admin" ? "FIN-ERR" : "Solo admin"} hint={fin ? "Cobrado - lo que te costo - gastos" : u.role === "admin" ? "No se pudo calcular" : "Solo el administrador la ve"} tone={fin && fin.ganancia < 0 ? "alerta" : "forest"} />
-        </div>
+        <StatCard label="Hoy" value={bs(d.hoy)} hint="Cobrado" icon={DollarSign} />
+        <StatCard label="Este mes" value={bs(d.mes)} hint="Cobrado" icon={TrendingUp} />
+        {u.role === "admin" && (
+          <div className="col-span-2 lg:col-span-1">
+            <StatCard label="Ganancia" value={fin ? bs(fin.ganancia) : "—"} hint={fin ? "Cobrado − costo − gastos" : "No disponible"} tone={fin && fin.ganancia < 0 ? "alerta" : "forest"} icon={Wallet} />
+          </div>
+        )}
       </div>
 
+      {/* ── Tareas pendientes ── */}
       {hayTareas && (
-        <Section title="Que hacer ahora">
+        <Section title="Qué hacer ahora">
           <div className="space-y-2">
-            {pendientes > 0 && (
-              <Atajo href="/admin/pedidos?estado=pendiente" icono={AlertTriangle} titulo={pendientes + " pedido(s) por confirmar"} detalle="Revisa y confirma los pedidos nuevos" alerta />
-            )}
-            {porPreparar > 0 && (
-              <Atajo href="/admin/pedidos/preparar" icono={Factory} titulo={porPreparar + " unidades por preparar"} detalle="Mira la hoja de produccion" alerta />
-            )}
-            {sinPago > 0 && (
-              <Atajo href="/admin/pedidos?estado=preparando" icono={ClipboardList} titulo={sinPago + " pedido(s) sin pago"} detalle="Registra los pagos recibidos" />
-            )}
-            {preparando > 0 && (
-              <Atajo href="/admin/pedidos?estado=preparando" icono={ClipboardList} titulo={preparando + " en preparacion"} detalle="Marca los que ya estan listos" />
-            )}
+            {pendientes > 0 && <Tarea href="/admin/pedidos?estado=pendiente" icono={AlertTriangle} titulo={pendientes + " pedido(s) por confirmar"} detalle="Revisar y confirmar" alerta />}
+            {porPreparar > 0 && <Tarea href="/admin/pedidos/preparar" icono={Factory} titulo={porPreparar + " unidades por preparar"} detalle="Hoja de producción" alerta />}
+            {sinPago > 0 && <Tarea href="/admin/pedidos?estado=preparando" icono={ClipboardList} titulo={sinPago + " sin pago registrado"} detalle="Registrar pagos" />}
+            {preparando > 0 && <Tarea href="/admin/pedidos?estado=preparando" icono={ClipboardList} titulo={preparando + " en preparación"} detalle="Marcar como listos" />}
           </div>
         </Section>
       )}
 
-      <Section title="Accesos rapidos">
-        <div className="space-y-2">
-          <Atajo href="/admin/venta-rapida" icono={ShoppingBag} titulo="Registrar venta en mostrador" />
-          <Atajo href="/admin/productos" icono={Package} titulo="Ver productos" />
-          <Atajo href="/admin/inventario" icono={Boxes} titulo="Ver inventario" />
+      {/* ── Accesos rápidos ── */}
+      <Section title="Accesos rápidos">
+        <div className="space-y-1.5">
+          <Rapido href="/admin/venta-rapida" icono={ShoppingBag} titulo="Venta en mostrador" />
+          <Rapido href="/admin/productos" icono={Package} titulo="Productos" />
+          <Rapido href="/admin/inventario" icono={Boxes} titulo="Inventario" />
         </div>
       </Section>
 
-      <Section title="Cobrado en los ultimos 7 dias">
+      {/* ── Gráfica ── */}
+      <Section title="Últimos 7 días">
         <Card><SalesChart data={d.semana} /></Card>
       </Section>
 
+      {/* ── Stock ── */}
       <Section title="Stock disponible">
         <Card className="p-2">
           <StockPorMarca stock={d.stock} marcas={d.marcas} />

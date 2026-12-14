@@ -11,10 +11,7 @@ export const metadata = { title: "Pedidos | Admin" };
 
 export default async function AdminPedidos({ searchParams }) {
   await usuarioActual();
-  const [todos, produccion] = await Promise.all([
-    listarPedidos(),
-    listarProduccion()
-  ]);
+  const [todos, produccion] = await Promise.all([listarPedidos(), listarProduccion()]);
 
   const totalPorPreparar = produccion.filter(
     (x) => ["planificado", "pendiente"].includes(x.situacion)
@@ -39,11 +36,11 @@ export default async function AdminPedidos({ searchParams }) {
   };
   const limpiarHref = estado ? "/admin/pedidos?estado=" + encodeURIComponent(estado) : "/admin/pedidos";
 
-  const chip = (on) =>
-    "inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors " +
-    (on ? "border-forest bg-forest text-cream" : "border-beige-dark bg-white text-coffee hover:bg-beige");
-  const cuentaPill = (on) =>
-    "rounded-full px-1.5 text-xs font-semibold " + (on ? "bg-white/20 text-cream" : "bg-beige text-coffee");
+  const chipCls = (on) =>
+    "inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold transition-all active:scale-[0.97] " +
+    (on ? "border-forest bg-forest text-white shadow-sm" : "border-beige-dark bg-white text-coffee hover:border-forest/40");
+  const pillCls = (on) =>
+    "rounded-full px-1.5 text-xs font-bold " + (on ? "bg-white/20 text-white" : "bg-beige text-coffee/70");
 
   const hayFiltro = Boolean(estado || q);
 
@@ -52,71 +49,72 @@ export default async function AdminPedidos({ searchParams }) {
       <PageHeader title="Pedidos" subtitle={todos.length + " en total"} />
 
       {totalPorPreparar > 0 && (
-        <Link href="/admin/pedidos/preparar" className="flex items-center gap-3 rounded-2xl border border-honey/30 bg-honey/10 p-4 transition-colors hover:bg-honey/20">
-          <Factory size={22} className="shrink-0 text-honey-dark" />
+        <Link href="/admin/pedidos/preparar" className="flex items-center gap-3 rounded-2xl border-2 border-honey/40 bg-honey/10 p-4 transition-all hover:border-honey hover:shadow-md active:scale-[0.99]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-honey/20 text-honey-dark">
+            <Factory size={20} />
+          </span>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-forest">Tienes {totalPorPreparar} unidades por preparar</p>
-            <p className="text-xs text-coffee/70">Toca para ver la hoja de produccion</p>
+            <p className="font-bold text-forest-dark">{totalPorPreparar} unidades por preparar</p>
+            <p className="text-xs text-coffee/60">Toca para ver la hoja de producción</p>
           </div>
-          <ChevronRight size={18} className="shrink-0 text-coffee/40" />
+          <ChevronRight size={18} className="shrink-0 text-coffee/30" />
         </Link>
       )}
 
+      {/* ── Búsqueda ── */}
       <form action="/admin/pedidos" method="get" className="flex gap-2">
         {estado && <input type="hidden" name="estado" value={estado} />}
         <div className="relative flex-1">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-coffee/50" />
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="Buscar por codigo o cliente"
-            className="min-h-[44px] w-full rounded-xl border border-beige-dark bg-white py-2.5 pl-10 pr-3 text-base focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm"
-          />
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-coffee/40" />
+          <input name="q" defaultValue={q} placeholder="Buscar pedido o cliente"
+            className="min-h-[48px] w-full rounded-xl border-2 border-beige-dark bg-cream py-2.5 pl-10 pr-3 text-base font-medium focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm" />
         </div>
         <Boton type="submit">Buscar</Boton>
         {q && <Boton href={limpiarHref} variante="secundario">Limpiar</Boton>}
       </form>
 
+      {/* ── Filtros ── */}
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-        <Link href={href("")} className={chip(!estado)}>
-          Todos <span className={cuentaPill(!estado)}>{porBusqueda.length}</span>
+        <Link href={href("")} className={chipCls(!estado)}>
+          Todos <span className={pillCls(!estado)}>{porBusqueda.length}</span>
         </Link>
         {ESTADOS.filter((e) => !["confirmado", "enviado"].includes(e.k) || cuenta(e.k) > 0 || estado === e.k).map((e) => (
-          <Link key={e.k} href={href(e.k)} className={chip(estado === e.k)}>
-            {e.t} <span className={cuentaPill(estado === e.k)}>{cuenta(e.k)}</span>
+          <Link key={e.k} href={href(e.k)} className={chipCls(estado === e.k)}>
+            {e.t} <span className={pillCls(estado === e.k)}>{cuenta(e.k)}</span>
           </Link>
         ))}
       </div>
 
+      {/* ── Lista ── */}
       {lista.length === 0 && todos.length === 0 && (
-        <EmptyState icono={ClipboardList} title="Aun no hay pedidos" text="Cuando un cliente compre en la tienda, el pedido aparece aqui." />
+        <EmptyState icono={ClipboardList} title="Aún no hay pedidos" text="Cuando un cliente compre, el pedido aparece aquí." />
       )}
       {lista.length === 0 && todos.length > 0 && hayFiltro && (
-        <EmptyState
-          icono={SearchX}
-          title="Sin resultados"
-          text="No hay pedidos con esa busqueda o estado."
-          accion={<Boton href="/admin/pedidos" variante="secundario">Ver todos</Boton>}
-        />
+        <EmptyState icono={SearchX} title="Sin resultados" text="No hay pedidos con esa búsqueda."
+          accion={<Boton href="/admin/pedidos" variante="secundario">Ver todos</Boton>} />
       )}
 
       <ul className="space-y-3">
         {lista.map((p) => (
           <li key={p.id}>
             <Link href={"/admin/pedidos/" + p.id} className="block">
-              <Card className="transition hover:border-honey">
+              <Card className="transition-all hover:border-forest/30 hover:shadow-lg active:scale-[0.995]">
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs text-coffee/60">{p.id} · {p.fecha}</p>
-                    <p className="mt-0.5 truncate font-semibold text-forest">{p.cliente}</p>
-                    <p className="mt-0.5 truncate text-xs text-coffee/70">{p.entrega}</p>
+                    <p className="text-xs font-medium text-coffee/50">{p.id} · {p.fecha}</p>
+                    <p className="mt-0.5 truncate text-base font-bold text-forest-dark">{p.cliente}</p>
+                    <p className="mt-0.5 truncate text-xs text-coffee/60">{p.entrega}</p>
                   </div>
-                  <p className="shrink-0 text-lg font-bold text-forest">{fmt(totalPedido(p))}</p>
-                  <ChevronRight size={18} className="mt-1 shrink-0 text-coffee/40" />
+                  <div className="text-right">
+                    <p className="text-lg font-bold text-forest">{fmt(totalPedido(p))}</p>
+                  </div>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <EstadoBadge estado={p.estado} />
-                  <PagoBadge pago={p.pago} />
+                <div className="mt-3 flex items-center justify-between">
+                  <div className="flex flex-wrap gap-2">
+                    <EstadoBadge estado={p.estado} />
+                    <PagoBadge pago={p.pago} />
+                  </div>
+                  <ChevronRight size={16} className="shrink-0 text-coffee/30" />
                 </div>
               </Card>
             </Link>
