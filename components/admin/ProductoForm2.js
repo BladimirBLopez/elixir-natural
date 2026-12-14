@@ -20,7 +20,6 @@ const OPCIONES = [
   { v: "stock", t: "Solo stock", d: "Se vende mientras haya." },
   { v: "make_to_order", t: "Por encargo (48h)", d: "Se prepara despues del pedido." },
   { v: "scheduled", t: "Programada (sabado)", d: "Se pide en la semana, se entrega el sabado." },
-  { v: "hybrid", t: "Stock + encargo", d: "Si hay, al momento. Si no, se encarga." },
 ];
 const SUGERENCIAS = ["Docena", "Media docena", "Bolsa", "Caja", "Frasco", "250 ml", "500 ml", "250 g", "500 g"];
 
@@ -144,7 +143,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
               })}
             </div>
           )}
-          {producto?.sale_mode !== "scheduled" && f.modalidad === "hybrid" && (<Select texto="Tiempo de preparacion" value={f.leadHours} onChange={set("leadHours")}>{[24, 48, 72].map((o) => <option key={o} value={String(o)}>{o} horas</option>)}</Select>)}
+          
         </div>
       </details>
       <Tarjeta icon={Tag} titulo="Presentaciones" subtitulo={editando ? (activas + " activa" + (activas !== 1 ? "s" : "") + (resumenPrecio ? " . " + resumenPrecio : "")) : undefined}>
@@ -173,7 +172,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
               </div>
               {orig && !sinAviso && orig.stock !== undefined && (<div className={"flex items-center justify-between rounded-lg p-2.5 text-sm " + (Number(orig.stock) <= 0 ? "bg-red-50" : Number(orig.stock) <= Number(v.minStock || 0) ? "bg-honey/10" : "bg-forest/5")}><span className="text-coffee/70">En estante</span><span className={"font-bold " + (Number(orig.stock) <= 0 ? "text-red-600" : Number(orig.stock) <= Number(v.minStock || 0) ? "text-honey-dark" : "text-forest")}>{Number(orig.stock) + Number(orig.apartado || 0)}{Number(orig.apartado) > 0 ? " (" + orig.apartado + " apartados)" : ""}</span></div>)}
               {!(modoVenta === "scheduled" && !multi) && (<div><p className="text-sm font-medium text-forest">Se vende por</p><div className="mt-1 grid grid-cols-4 gap-2">{UNIDADES.map((o) => (<button key={o} type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: o } : x)))} className={chip(v.label === o)}>{o}</button>))}</div>{UNIDADES.includes(v.label) ? (<button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: "" } : x)))} className="mt-1 min-h-[44px] text-sm font-medium text-forest underline underline-offset-2">Otra unidad...</button>) : (<><input className={campo} list={"u-" + n} placeholder="Ej: Docena, 1 litro" value={v.label} onChange={setV(n, "label")} /><datalist id={"u-" + n}>{SUGERENCIAS.map((o) => <option key={o} value={o} />)}</datalist></>)}</div>)}
-              <CampoTexto texto="Piezas por paquete" ayuda="Si se vende en paquete de varias unidades"><input className={campo} value={v.pack} onChange={(e) => { const p = e.target.value.replace(/\D/g, ""); setVs(vs.map((x, i) => (i === n ? { ...x, pack: p } : x))); }} inputMode="numeric" placeholder="1 (individual)" /></CampoTexto>
+              {(v.label === "Paquete" || Number(v.pack) > 1) && <CampoTexto texto="Piezas por paquete" ayuda="Cuantas unidades trae cada paquete"><input className={campo} value={v.pack} onChange={(e) => { const p = e.target.value.replace(/\D/g, ""); setVs(vs.map((x, i) => (i === n ? { ...x, pack: p } : x))); }} inputMode="numeric" placeholder="Ej: 4" /></CampoTexto>}
               <div className="grid grid-cols-2 gap-3"><Dinero texto="Precio" ayuda="Lo que paga el cliente" value={v.price} onChange={setV(n, "price")} /><Dinero texto="Costo" ayuda="Tu costo" value={v.cost} onChange={setV(n, "cost")} /></div>
               {gana !== null && !Number.isNaN(gana) && c > 0 && (<div className={"flex items-center justify-between rounded-xl px-3 py-2 " + (gana < 0 ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700")}><span className="text-sm">{gana < 0 ? "Pierdes" : "Ganas"}</span><span className="font-bold">Bs {Math.abs(gana).toFixed(2).replace(/\.00$/, "")}{gana >= 0 && p > 0 ? " . " + Math.round((gana / p) * 100) + "%" : ""}</span></div>)}
               {!sinAviso && (<CampoTexto texto="Alerta stock bajo"><input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" placeholder="0" /></CampoTexto>)}
