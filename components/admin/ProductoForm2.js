@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Escaner from "./Escaner";
-import { Package, Tag, Plus, Trash2, Check, Snowflake, ChevronDown, ScanLine, Boxes, Info, Lock, Layers, FolderOpen } from "lucide-react";
+import { Package, Tag, Plus, Trash2, Check, Snowflake, ChevronDown, ScanLine, Boxes, Info, Lock, FolderOpen } from "lucide-react";
 import QuitarPresentacion from "./QuitarPresentacion";
 import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar-actions";
 import { guardarFotoAccion } from "../../app/admin/productos/foto-actions";
@@ -12,20 +12,18 @@ import { agregarFotoExtraAccion } from "../../app/admin/productos/fotos-extra-ac
 import { nombreModalidad } from "../../lib/comercial.mjs";
 import { cls, campo, chip, Tarjeta, CampoTexto, Dinero, Interruptor, Select } from "./form-ui";
 
-/* ---------- Datos y utilidades ---------- */
 const num = (x) => Number(String(x).replace(",", "."));
 const vacio = () => ({ id: null, label: "", price: "", cost: "", minStock: "", barcode: "", active: true, pack: "" });
 const esInterno = (s) => /^(P\d+-\d+|V\d+)$/.test(s || "");
 const UNIDADES = ["Unidad", "Litro", "Kilo", "Paquete"];
 const OPCIONES = [
-  { v: "stock", t: "Solo lo que tengo en stock", d: "Se vende mientras haya. Si se acaba, sale Agotado." },
-  { v: "make_to_order", t: "Solo por encargo (48 horas)", d: "Siempre se prepara despues del pedido." },
-  { v: "scheduled", t: "Entrega programada (sabado)", d: "Se pide de lunes a viernes y se entrega el sabado." },
-  { v: "hybrid", t: "Stock y, si no hay, por encargo", d: "Si hay, se vende al momento. Si se acaba, el cliente lo encarga." },
+  { v: "stock", t: "Solo stock", d: "Se vende mientras haya." },
+  { v: "make_to_order", t: "Por encargo (48h)", d: "Se prepara después del pedido." },
+  { v: "scheduled", t: "Programada (sábado)", d: "Se pide en la semana, se entrega el sábado." },
+  { v: "hybrid", t: "Stock + encargo", d: "Si hay, al momento. Si no, se encarga." },
 ];
 const SUGERENCIAS = ["Docena", "Media docena", "Bolsa", "Caja", "Frasco", "250 ml", "500 ml", "250 g", "500 g"];
 
-/* ---------- Formulario ---------- */
 export default function ProductoForm2({ producto, categories, fotoSlot, marcas = [], marcaActual = "" }) {
   const router = useRouter();
   const [pend, start] = useTransition();
@@ -35,12 +33,11 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
   const editando = !!producto;
   const [f, setF] = useState({
     name: producto ? producto.name : "",
-    category: producto && producto.category_id ? String(producto.category_id) : categories[0] ? String(categories[0].id) : "",
+    category: producto?.category_id ? String(producto.category_id) : categories[0] ? String(categories[0].id) : "",
     description: producto ? producto.description || "" : "",
     cold: producto ? !!producto.requires_cold_chain : false,
-    porPedido: producto ? !!producto.por_pedido : false,
     modalidad: producto ? producto.sale_mode || (producto.por_pedido ? "hybrid" : "stock") : "stock",
-    leadHours: producto && producto.lead_hours ? String(producto.lead_hours) : "24",
+    leadHours: producto?.lead_hours ? String(producto.lead_hours) : "24",
     marca: producto ? marcaActual : "",
   });
   const [vs, setVs] = useState(
@@ -51,7 +48,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const setV = (n, k) => (e) => setVs(vs.map((v, i) => (i === n ? { ...v, [k]: e.target.value } : v)));
 
-  /* --- Proteccion contra salir con cambios sin guardar --- */
+  /* --- Protección contra salir sin guardar --- */
   const base = useRef(JSON.stringify({ f, vs }));
   const ult = useRef({ f, vs });
   ult.current = { f, vs };
@@ -67,9 +64,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
       }
     }
     const t = setInterval(() => { if (sucio()) armar(); }, 400);
-    function antes(e) {
-      if (sucio()) { e.preventDefault(); e.returnValue = ""; }
-    }
+    function antes(e) { if (sucio()) { e.preventDefault(); e.returnValue = ""; } }
     function atras() {
       if (sucio()) {
         window.history.pushState({ pf: 1 }, "", window.location.href);
@@ -81,24 +76,18 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
     }
     function clic(e) {
       if (!sucio()) return;
-      const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      const a = e.target?.closest?.("a[href]");
       if (!a || a.target === "_blank") return;
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin || url.href === window.location.href) return;
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       destino.current = url.href;
       setAviso(true);
     }
     window.addEventListener("beforeunload", antes);
     window.addEventListener("popstate", atras);
     document.addEventListener("click", clic, true);
-    return () => {
-      clearInterval(t);
-      window.removeEventListener("beforeunload", antes);
-      window.removeEventListener("popstate", atras);
-      document.removeEventListener("click", clic, true);
-    };
+    return () => { clearInterval(t); window.removeEventListener("beforeunload", antes); window.removeEventListener("popstate", atras); document.removeEventListener("click", clic, true); };
   }, []);
 
   function salirSinGuardar() {
@@ -127,29 +116,29 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
         featured: producto ? !!producto.featured : false,
         variants: vs.map((v) => ({ id: v.id || undefined, label: v.label, price: num(v.price), cost: num(v.cost || 0), minStock: num(v.minStock || 0), barcode: v.barcode, active: v.active, ...(num(v.pack) > 0 ? { unitsPerPack: num(v.pack) } : {}) })),
       });
-      if (r && r.error) { toast.error(r.error); return; }
+      if (r?.error) { toast.error(r.error); return; }
       base.current = JSON.stringify({ f, vs });
       if (editando) { toast.success("Producto guardado"); router.refresh(); }
       else {
         if (fotoNueva) {
           const rf = await guardarFotoAccion({ id: r.id, url: fotoNueva });
-          if (rf && rf.error) toast.error(rf.error + " Sube la foto desde la edicion del producto.");
+          if (rf?.error) toast.error(rf.error + " Sube la foto desde la edición.");
         }
         if (fotosExtra.length > 0) {
           let fallos = 0;
           for (const u of fotosExtra) {
             const re = await agregarFotoExtraAccion({ id: r.id, url: u });
-            if (re && re.error) fallos += 1;
+            if (re?.error) fallos += 1;
           }
           if (fallos > 0) toast.error(fallos + " foto(s) extra no se guardaron.");
         }
-        toast.success("Producto creado. Activalo en la lista cuando este listo.");
+        toast.success("Producto creado");
         router.push("/admin/productos/" + r.id);
       }
     });
   }
 
-  /* --- Bloques --- */
+  /* --- Bloques de UI --- */
   const unidadBloque = (v, n) => (
     <div>
       <p className="text-sm font-medium text-forest">Se vende por</p>
@@ -162,8 +151,8 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
         <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: "" } : x)))} className="mt-1 min-h-[44px] text-sm font-medium text-forest underline underline-offset-2">Otra unidad...</button>
       ) : (
         <>
-          <input className={campo} list={"unidades-" + n} placeholder="Escribe o elige (ej: Docena, 1 litro)" value={v.label} onChange={setV(n, "label")} />
-          <datalist id={"unidades-" + n}>{SUGERENCIAS.map((o) => <option key={o} value={o} />)}</datalist>
+          <input className={campo} list={"u-" + n} placeholder="Ej: Docena, 1 litro" value={v.label} onChange={setV(n, "label")} />
+          <datalist id={"u-" + n}>{SUGERENCIAS.map((o) => <option key={o} value={o} />)}</datalist>
         </>
       )}
     </div>
@@ -171,12 +160,12 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
 
   const barrasBloque = (v, n) => (
     <div className="space-y-2">
-      <CampoTexto texto="Codigo de barras (opcional)">
+      <CampoTexto texto="Código de barras">
         <input className={campo} value={v.barcode} onChange={setV(n, "barcode")} />
       </CampoTexto>
       <div className="flex gap-2">
-        <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, barcode: "EN" + String(Math.floor(Math.random() * 9000000000) + 1000000000) } : x)))} className="min-h-[44px] flex-1 rounded-xl border border-beige-dark bg-white px-3 text-sm font-medium text-coffee transition hover:bg-beige">Generar</button>
-        <button type="button" onClick={() => setEscN(n)} className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-forest px-3 text-sm font-medium text-white transition hover:opacity-90"><ScanLine size={16} /> Escanear</button>
+        <button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, barcode: "EN" + String(Math.floor(Math.random() * 9000000000) + 1000000000) } : x)))} className="min-h-[44px] flex-1 rounded-xl border border-beige-dark bg-white px-3 text-sm font-medium text-coffee">Generar</button>
+        <button type="button" onClick={() => setEscN(n)} className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-forest px-3 text-sm font-medium text-white"><ScanLine size={16} /> Escanear</button>
       </div>
     </div>
   );
@@ -185,98 +174,108 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
   const sinAviso = ["make_to_order", "scheduled"].includes(modoVenta);
   const sucio = JSON.stringify({ f, vs }) !== base.current;
 
+  /* Resumen para secciones colapsadas */
+  const catNombre = categories.find((c) => String(c.id) === f.category)?.name || "";
+  const marcaNombre = marcas.find((m) => String(m.id) === f.marca)?.name || "";
+  const clasifResumen = [catNombre, marcaNombre].filter(Boolean).join(" · ") || "Sin asignar";
+  const modResumen = OPCIONES.find((o) => o.v === f.modalidad)?.t || nombreModalidad(modoVenta);
+
   return (
     <div className="max-w-2xl space-y-4 pb-40">
       {!producto && (
         <div className="flex gap-2.5 rounded-xl border border-honey/40 bg-honey/10 p-3 text-sm text-coffee-dark">
           <Info size={18} className="mt-0.5 shrink-0 text-honey-dark" />
-          <p>Nada se guarda hasta que toques <b>Crear producto</b>. El stock se carga despues en Compras o Inventario.</p>
+          <p>Nada se guarda hasta que toques <b>Crear</b>.</p>
         </div>
       )}
 
-      {/* --- Datos --- */}
-      <Tarjeta icon={Package} titulo="Datos del producto" subtitulo="Como lo vera el cliente">
+      {/* ── Nombre y descripción (siempre abierto) ── */}
+      <Tarjeta icon={Package} titulo="Producto">
         <CampoTexto texto="Nombre">
           <input className={campo} value={f.name} onChange={set("name")} placeholder="Ej: Pan de molde integral" autoComplete="off" />
         </CampoTexto>
-        <CampoTexto texto="Informacion del producto">
-          <textarea rows={3} className={campo} value={f.description} onChange={set("description")} placeholder="Ingredientes, tamano, como conservarlo..." />
+        <CampoTexto texto="Descripción">
+          <textarea rows={2} className={campo} value={f.description} onChange={set("description")} placeholder="Ingredientes, tamaño, cómo conservarlo..." />
         </CampoTexto>
+        <Interruptor icon={Snowflake} on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Refrigerado" ayuda="Muestra etiqueta al cliente" />
       </Tarjeta>
 
       {fotoSlot ? fotoSlot : (
         <FotoNueva url={fotoNueva} onUrl={setFotoNueva} extras={fotosExtra} onExtras={setFotosExtra} />
       )}
 
-      {/* --- Clasificacion --- */}
-      <Tarjeta icon={FolderOpen} titulo="Donde va" subtitulo="Para que el cliente lo encuentre">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Select texto="Seccion de la tienda" value={f.category} onChange={set("category")}>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </Select>
-          <Select texto="Proveedor" value={f.marca} onChange={(e) => setF((x) => ({ ...x, marca: e.target.value }))}>
-            <option value="">Sin proveedor</option>
-            {marcas.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-          </Select>
+      {/* ── Clasificación (colapsada si ya tiene datos) ── */}
+      <details className="rounded-2xl border border-beige-dark bg-white shadow-sm" open={!editando}>
+        <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest"><FolderOpen size={18} /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-semibold leading-tight text-forest-dark">Categoría</h2>
+            <p className="text-xs text-coffee/70">{clasifResumen}</p>
+          </div>
+          <ChevronDown size={18} className="shrink-0 text-coffee/60" />
+        </summary>
+        <div className="space-y-4 border-t border-beige-dark/70 p-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Select texto="Sección" value={f.category} onChange={set("category")}>
+              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </Select>
+            <Select texto="Proveedor" value={f.marca} onChange={(e) => setF((x) => ({ ...x, marca: e.target.value }))}>
+              <option value="">Sin proveedor</option>
+              {marcas.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </Select>
+          </div>
         </div>
-      </Tarjeta>
+      </details>
 
-      {/* --- Modalidad --- */}
-      <Tarjeta icon={Boxes} titulo="Modalidad de venta" subtitulo={producto?.sale_mode === "scheduled" ? "Definida al crear el producto" : "Como se vende"}>
-        {producto?.sale_mode === "scheduled" ? (
-          <div className="flex gap-3 rounded-xl border border-forest bg-forest/5 p-3 ring-1 ring-forest">
-            <Lock size={18} className="mt-0.5 shrink-0 text-coffee/60" />
-            <div className="space-y-1">
-              <p className="font-semibold text-forest">{nombreModalidad(producto.sale_mode)}</p>
-              {producto.sale_mode === "scheduled" ? (
-                <p className="text-sm text-coffee/80">El calendario de produccion todavia no esta activo.</p>
-              ) : producto.sale_mode !== "stock" ? (
-                <p className="text-sm text-coffee/80">
-                  Preparacion minima: {producto.lead_hours} horas.
-                  {producto.lead_hours_max ? " Estimada hasta " + producto.lead_hours_max + " horas." : ""}
-                </p>
-              ) : (
-                <p className="text-sm text-coffee/80">Se vende segun lo que hay en stock.</p>
-              )}
-              <p className="text-xs text-coffee/60">Esta configuracion no se cambia desde aqui.</p>
+      {/* ── Modalidad (colapsada si editando, muestra resumen) ── */}
+      <details className="rounded-2xl border border-beige-dark bg-white shadow-sm" open={!editando}>
+        <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest"><Boxes size={18} /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-semibold leading-tight text-forest-dark">Modalidad</h2>
+            <p className="text-xs text-coffee/70">{modResumen}</p>
+          </div>
+          <ChevronDown size={18} className="shrink-0 text-coffee/60" />
+        </summary>
+        <div className="space-y-4 border-t border-beige-dark/70 p-4">
+          {producto?.sale_mode === "scheduled" ? (
+            <div className="flex gap-3 rounded-xl border border-forest bg-forest/5 p-3">
+              <Lock size={18} className="mt-0.5 shrink-0 text-coffee/60" />
+              <div>
+                <p className="font-semibold text-forest">{nombreModalidad(producto.sale_mode)}</p>
+                <p className="text-xs text-coffee/60">No se cambia desde aquí.</p>
+              </div>
             </div>
-          </div>
-        ) : (
-          <div role="radiogroup" aria-label="Como lo vendes?" className="space-y-2">
-            {OPCIONES.filter((o) => !editando || o.v !== "scheduled").map((o) => {
-              const on = f.modalidad === o.v;
-              return (
-                <button
-                  key={o.v}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setF({ ...f, modalidad: o.v, leadHours: o.v === "make_to_order" ? "48" : o.v === "scheduled" ? "24" : f.leadHours })}
-                  className={"flex min-h-[44px] w-full items-start gap-3 rounded-xl border p-3 text-left transition active:scale-[0.99] " + (on ? "border-forest bg-forest/5 ring-1 ring-forest" : "border-beige-dark bg-white hover:border-forest/50")}
-                >
-                  <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 " + (on ? "border-forest" : "border-beige-dark")}>
-                    {on && <span className="h-2.5 w-2.5 rounded-full bg-forest" />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-forest">{o.t}</span>
-                    <span className="mt-0.5 block text-xs leading-snug text-coffee/70">{o.d}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-        {producto?.sale_mode !== "scheduled" && f.modalidad === "hybrid" && (
-          <Select texto="Tiempo de preparacion" value={f.leadHours} onChange={set("leadHours")}>
-            {Array.from(new Set([24, 48, 72, Number(f.leadHours) || 24])).sort((x, y) => x - y).map((o) => (
-              <option key={o} value={String(o)}>{o} horas</option>
-            ))}
-          </Select>
-        )}
-      </Tarjeta>
+          ) : (
+            <div role="radiogroup" className="space-y-2">
+              {OPCIONES.filter((o) => !editando || o.v !== "scheduled").map((o) => {
+                const on = f.modalidad === o.v;
+                return (
+                  <button key={o.v} type="button" role="radio" aria-checked={on}
+                    onClick={() => setF({ ...f, modalidad: o.v, leadHours: o.v === "make_to_order" ? "48" : o.v === "scheduled" ? "24" : f.leadHours })}
+                    className={"flex min-h-[44px] w-full items-start gap-3 rounded-xl border p-3 text-left " + (on ? "border-forest bg-forest/5 ring-1 ring-forest" : "border-beige-dark bg-white")}>
+                    <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 " + (on ? "border-forest" : "border-beige-dark")}>
+                      {on && <span className="h-2.5 w-2.5 rounded-full bg-forest" />}
+                    </span>
+                    <span>
+                      <span className="block text-sm font-semibold text-forest">{o.t}</span>
+                      <span className="block text-xs text-coffee/70">{o.d}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {producto?.sale_mode !== "scheduled" && f.modalidad === "hybrid" && (
+            <Select texto="Tiempo de preparación" value={f.leadHours} onChange={set("leadHours")}>
+              {[24, 48, 72].map((o) => <option key={o} value={String(o)}>{o} horas</option>)}
+            </Select>
+          )}
+        </div>
+      </details>
 
-      {/* --- Precios --- */}
-      <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Formatos y precios" : "Precio"} subtitulo={vs.length > 1 ? "Cada formato tiene su propio precio" : "Cuanto cuesta y cuanto ganas"}>
+      {/* ── Precios y presentaciones (siempre abierto) ── */}
+      <Tarjeta icon={Tag} titulo={vs.length > 1 ? "Presentaciones" : "Precio"}>
         {vs.map((v, n) => {
           const p = num(v.price);
           const c = num(v.cost || 0);
@@ -288,14 +287,10 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
             <div key={v.id || "n" + n} className={(multi ? "space-y-3 rounded-xl border border-beige-dark bg-beige/30 p-3" : "space-y-3") + (v.active ? "" : " opacity-60")}>
               {multi && (
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="truncate text-sm font-semibold text-forest-dark">{v.label || "Nueva presentacion"}</span>
-                    {!v.active && <span className="shrink-0 rounded-full bg-beige-dark px-2 py-0.5 text-xs font-medium text-coffee">Oculta</span>}
-                  </div>
-                  {v.id && <QuitarPresentacion productoId={producto.id} id={v.id} nombre={v.label} />}
-                  {!v.id && (
-                    <button type="button" aria-label="Quitar presentacion" onClick={() => setVs(vs.filter((_, i) => i !== n))} className="flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-red-700 hover:bg-red-50">
-                      <Trash2 size={16} /> Quitar
+                  <span className="text-sm font-semibold text-forest-dark">{v.label || "Nueva"}</span>
+                  {v.id ? <QuitarPresentacion productoId={producto.id} id={v.id} nombre={v.label} /> : (
+                    <button type="button" onClick={() => setVs(vs.filter((_, i) => i !== n))} className="flex min-h-[44px] items-center gap-1 text-sm text-red-700">
+                      <Trash2 size={14} /> Quitar
                     </button>
                   )}
                 </div>
@@ -303,113 +298,80 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
 
               {!(modoVenta === "scheduled" && !multi) && unidadBloque(v, n)}
 
-              {piezas > 1 && (
-                <p className="rounded-lg bg-beige p-2.5 text-sm font-medium text-forest">Piezas por paquete: {piezas}</p>
-              )}
+              {piezas > 1 && <p className="rounded-lg bg-beige p-2 text-sm font-medium text-forest">Piezas: {piezas}</p>}
 
               {modoVenta === "scheduled" && !v.id && (
-                <CampoTexto texto="Cuantas unidades trae cada paquete?" ayuda="El precio de abajo es por paquete completo.">
-                  <input className={campo} value={v.pack} onChange={(e) => { const p = e.target.value.replace(/\D/g, ""); setVs(vs.map((x, i) => (i === n ? { ...x, pack: p, label: p ? "Paquete de " + p + " unidades" : "" } : x))); }} inputMode="numeric" placeholder="Ej: 4" />
+                <CampoTexto texto="Unidades por paquete">
+                  <input className={campo} value={v.pack} onChange={(e) => { const p = e.target.value.replace(/\D/g, ""); setVs(vs.map((x, i) => (i === n ? { ...x, pack: p, label: p ? "Paquete de " + p : "" } : x))); }} inputMode="numeric" placeholder="Ej: 4" />
                 </CampoTexto>
               )}
 
               {orig && !sinAviso && orig.stock !== undefined && (
-                <div className="flex items-center justify-between gap-3 rounded-lg bg-beige p-2.5 text-sm">
-                  <span className="font-medium text-forest">En estante</span>
-                  <span className="text-right text-coffee">
-                    <b className="text-forest">{Number(orig.stock) + Number(orig.apartado || 0)}</b>
-                    {Number(orig.apartado) > 0 ? " (" + orig.apartado + " apartados)" : ""}
-                  </span>
+                <div className="flex items-center justify-between rounded-lg bg-beige p-2 text-sm">
+                  <span className="text-coffee/70">En estante</span>
+                  <span className="font-bold text-forest">{Number(orig.stock) + Number(orig.apartado || 0)}{Number(orig.apartado) > 0 ? " (" + orig.apartado + " apt.)" : ""}</span>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-3">
-                <Dinero texto="A cuanto lo vendes?" ayuda="Lo que paga el cliente" value={v.price} onChange={setV(n, "price")} />
-                <Dinero texto="Cuanto te cuesta?" ayuda="Se actualiza con cada compra" value={v.cost} onChange={setV(n, "cost")} />
+                <Dinero texto="Precio" ayuda="Lo que paga el cliente" value={v.price} onChange={setV(n, "price")} />
+                <Dinero texto="Costo" ayuda="Tu costo" value={v.cost} onChange={setV(n, "cost")} />
               </div>
 
               {gana !== null && !Number.isNaN(gana) && c > 0 && (
-                <div className={"flex items-center justify-between rounded-xl px-3 py-2.5 " + (gana < 0 ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700")}>
-                  <span className="text-sm font-medium">{gana < 0 ? "Pierdes" : "Ganas"}</span>
-                  <span className="text-right text-base font-bold">
-                    Bs {Math.abs(gana).toFixed(2).replace(/\.00$/, "")}
-                    {gana >= 0 && p > 0 && <span className="ml-2 text-sm font-semibold opacity-80">{Math.round((gana / p) * 100)} %</span>}
-                  </span>
+                <div className={"flex items-center justify-between rounded-xl px-3 py-2 " + (gana < 0 ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700")}>
+                  <span className="text-sm">{gana < 0 ? "Pierdes" : "Ganas"}</span>
+                  <span className="font-bold">Bs {Math.abs(gana).toFixed(2).replace(/\.00$/, "")}{gana >= 0 && p > 0 ? " · " + Math.round((gana / p) * 100) + "%" : ""}</span>
                 </div>
               )}
 
               {!sinAviso && (
-                <CampoTexto texto="Aviso de poco stock" ayuda="Avisame cuando queden este numero o menos">
+                <CampoTexto texto="Alerta stock bajo">
                   <input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" placeholder="0" />
                 </CampoTexto>
               )}
 
-              {multi && (
-                <details className="rounded-xl border border-beige-dark bg-white px-3">
-                  <summary className="flex min-h-[44px] cursor-pointer items-center justify-between text-sm font-medium text-coffee/80">
-                    Agregar codigo de barras <ChevronDown size={16} />
-                  </summary>
-                  <div className="pb-3">{barrasBloque(v, n)}</div>
-                </details>
-              )}
+              {/* Código de barras dentro de cada presentación */}
+              <details className="rounded-xl border border-beige-dark/50 px-3">
+                <summary className="flex min-h-[40px] cursor-pointer items-center justify-between text-xs font-medium text-coffee/60">
+                  Código de barras {v.barcode ? "· " + v.barcode : ""} <ChevronDown size={14} />
+                </summary>
+                <div className="pb-3">{barrasBloque(v, n)}</div>
+              </details>
             </div>
           );
         })}
-        <button type="button" onClick={() => setVs([...vs, vacio()])} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-forest/40 bg-forest/5 text-sm font-semibold text-forest transition hover:bg-forest/10">
-          <Plus size={16} /> Agregar otra presentacion
+        <button type="button" onClick={() => setVs([...vs, vacio()])} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-forest/40 bg-forest/5 text-sm font-semibold text-forest">
+          <Plus size={16} /> Otra presentación
         </button>
       </Tarjeta>
 
-      {/* --- Mas opciones --- */}
-      <details className="rounded-2xl border border-beige-dark bg-white shadow-sm">
-        <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest"><Layers size={18} /></span>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-base font-semibold leading-tight text-forest-dark">Mas opciones</h2>
-            <p className="text-xs text-coffee/70">Se pueden llenar despues</p>
-          </div>
-          <ChevronDown size={18} className="shrink-0 text-coffee/60" />
-        </summary>
-        <div className="space-y-4 border-t border-beige-dark/70 p-4">
-          <Interruptor icon={Snowflake} on={f.cold} onChange={(val) => setF({ ...f, cold: val })} titulo="Se entrega refrigerado" ayuda="Muestra la etiqueta Refrigerado" />
-          {vs.length === 1 && barrasBloque(vs[0], 0)}
-        </div>
-      </details>
-
       {escN !== null && (
-        <Escaner
-          titulo="Escanear codigo de barras"
-          onCodigo={(c) => { setVs((cur) => cur.map((x, i) => (i === escN ? { ...x, barcode: c } : x))); return "cerrar"; }}
-          onCerrar={() => setEscN(null)}
-        />
+        <Escaner titulo="Escanear código" onCodigo={(c) => { setVs((cur) => cur.map((x, i) => (i === escN ? { ...x, barcode: c } : x))); return "cerrar"; }} onCerrar={() => setEscN(null)} />
       )}
 
       {aviso && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-4 backdrop-blur-sm sm:items-center">
           <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-5 shadow-xl">
-            <div>
-              <p className="text-base font-semibold text-forest-dark">Tienes cambios sin guardar</p>
-              <p className="mt-1 text-sm text-coffee/80">Si sales ahora, se pierde lo que cambiaste.</p>
-            </div>
-            <button type="button" onClick={() => setAviso(false)} className="min-h-[48px] w-full rounded-xl bg-forest px-3 py-3 text-sm font-semibold text-white hover:opacity-90">Seguir editando</button>
-            <button type="button" onClick={salirSinGuardar} className="min-h-[48px] w-full rounded-xl border border-beige-dark px-3 py-3 text-sm font-medium text-red-700 hover:bg-red-50">Salir sin guardar</button>
+            <p className="text-base font-semibold text-forest-dark">Cambios sin guardar</p>
+            <p className="text-sm text-coffee/80">Si sales, se pierde lo que cambiaste.</p>
+            <button type="button" onClick={() => setAviso(false)} className="min-h-[48px] w-full rounded-xl bg-forest px-3 py-3 text-sm font-semibold text-white">Seguir editando</button>
+            <button type="button" onClick={salirSinGuardar} className="min-h-[48px] w-full rounded-xl border border-beige-dark px-3 py-3 text-sm text-red-700">Salir sin guardar</button>
           </div>
         </div>
       )}
 
-      {/* --- Barra de guardado --- */}
+      {/* ── Barra de guardado ── */}
       <div className="fixed bottom-24 left-3 right-3 z-30 md:bottom-4 md:left-60 md:right-0 md:px-4">
         <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border border-beige-dark bg-white/95 p-2 pl-4 shadow-lg backdrop-blur">
           <div className="min-w-0 flex-1 truncate text-sm font-medium text-coffee/80">
             {sucio ? (
-              <span className="flex items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-full bg-honey" />Cambios sin guardar</span>
+              <span className="flex items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-full bg-honey" />Sin guardar</span>
             ) : editando ? (
-              <span className="flex items-center gap-2"><Check size={16} className="shrink-0 text-forest" />Todo guardado</span>
-            ) : (
-              "Producto nuevo"
-            )}
+              <span className="flex items-center gap-2"><Check size={16} className="shrink-0 text-forest" />Guardado</span>
+            ) : "Nuevo producto"}
           </div>
-          <button type="button" onClick={guardar} disabled={pend} className="flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-forest px-5 text-sm font-semibold text-white transition hover:opacity-90 active:scale-[0.99] disabled:opacity-50">
+          <button type="button" onClick={guardar} disabled={pend} className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-forest px-5 text-sm font-semibold text-white disabled:opacity-50">
             {pend ? "Guardando..." : editando ? "Guardar" : "Crear"}
           </button>
         </div>
