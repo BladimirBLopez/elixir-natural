@@ -148,7 +148,7 @@ export default function VentaRapida({ productos }) {
       )}
 
       {lineas.length > 0 && !hecho ? (
-        <div className="sticky bottom-3 z-30 flex items-center gap-3 rounded-2xl border border-forest/20 bg-white p-3 shadow-xl">
+        <div className="sticky bottom-[4.5rem] z-30 md:bottom-3 flex items-center gap-3 rounded-2xl border border-forest/20 bg-white p-3 shadow-xl">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest"><ShoppingBag size={22} /></span>
           <div className="min-w-0 flex-1">
             <p className="text-xs text-coffee/70">{unidades} {unidades === 1 ? "unidad" : "unidades"}</p>
