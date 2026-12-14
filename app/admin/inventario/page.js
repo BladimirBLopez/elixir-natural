@@ -41,7 +41,7 @@ export default async function InventarioPage() {
       )}
 
       <InventarioFiltro productos={productos} />
-      <NuevoLoteForm productos={productos} />
+      <NuevoLoteForm variantes={productos} />
     </div>
   );
 }
