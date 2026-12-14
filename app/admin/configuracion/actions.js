@@ -3,7 +3,8 @@ import { createHash } from "crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSql } from "../../../lib/db";
-import { exigirAdmin } from "../../../lib/guard";
+import { exigirAdmin, usuarioActual } from "../../../lib/guard";
+import { hashClave, claveCorrecta } from "../../../lib/password";
 
 const CARPETA = "elixir-natural/marca";
 
@@ -80,49 +81,26 @@ export async function guardarImagenAjusteAccion(datos) {
   return { ok: true, url };
 }
 
-
 const esqCalendario = z.object({
   id: z.number().int().positive(),
   weekday: z.number().int().min(1).max(7),
   cutoffDays: z.number().int().min(0).max(6).nullable(),
-  cutoffTime: z.string()
-    .regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)
-    .nullable(),
+  cutoffTime: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/).nullable(),
   active: z.boolean()
 });
 
 export async function guardarCalendarioAccion(datos) {
   const yo = await exigirAdmin();
-
   const validacion = esqCalendario.safeParse(datos);
-
-  if (!validacion.success) {
-    return { error: "Configuracion de calendario invalida." };
-  }
-
+  if (!validacion.success) return { error: "Configuracion de calendario invalida." };
   const d = validacion.data;
-
-  if ((d.cutoffDays === null) !== (d.cutoffTime === null)) {
-    return {
-      error: "Completa el dia y la hora de cierre."
-    };
-  }
-
-  if (d.active && (
-    d.cutoffDays === null || d.cutoffTime === null
-  )) {
-    return {
-      error: "Configura el cierre antes de activar."
-    };
-  }
-
+  if ((d.cutoffDays === null) !== (d.cutoffTime === null)) return { error: "Completa el dia y la hora de cierre." };
+  if (d.active && (d.cutoffDays === null || d.cutoffTime === null)) return { error: "Configura el cierre antes de activar." };
   try {
     const sql = getSql();
-
     const filas = await sql`
       WITH cambiado AS (
-        UPDATE public.production_schedules
-        SET
+        UPDATE public.production_schedules SET
           production_weekday = ${d.weekday},
           cutoff_days_before = ${d.cutoffDays},
           cutoff_time = ${d.cutoffTime}::time,
@@ -131,41 +109,64 @@ export async function guardarCalendarioAccion(datos) {
         RETURNING *
       ),
       registro AS (
-        INSERT INTO public.audit_log (
-          user_id,
-          action,
-          entity,
-          entity_id,
-          detail
-        )
-        SELECT
-          ${yo.id},
-          'configurar_calendario',
-          'production_schedules',
-          id::text,
-          jsonb_build_object(
-            'dia', production_weekday,
-            'anticipacion', cutoff_days_before,
-            'hora_cierre', cutoff_time,
-            'activo', active
-          )
+        INSERT INTO public.audit_log (user_id, action, entity, entity_id, detail)
+        SELECT ${yo.id}, 'configurar_calendario', 'production_schedules', id::text,
+          jsonb_build_object('dia', production_weekday, 'anticipacion', cutoff_days_before, 'hora_cierre', cutoff_time, 'activo', active)
         FROM cambiado
         RETURNING entity_id
       )
       SELECT entity_id FROM registro
     `;
-
-    if (!filas[0]) {
-      return { error: "Calendario no encontrado." };
-    }
-
+    if (!filas[0]) return { error: "Calendario no encontrado." };
   } catch (e) {
-    return {
-      error: "CFG-510: no se pudo guardar el calendario."
-    };
+    return { error: "CFG-510: no se pudo guardar el calendario." };
   }
-
   revalidatePath("/", "layout");
+  return { ok: true };
+}
 
+/* ── Mi cuenta ── */
+
+const esqDatos = z.object({
+  nombre: z.string().trim().min(2).max(80),
+  email: z.string().trim().min(3).max(200).email(),
+});
+
+export async function cambiarMisDatosAccion(datos) {
+  const yo = await usuarioActual();
+  const ok = esqDatos.safeParse(datos);
+  if (!ok.success) return { error: "Revisa nombre y correo" };
+  try {
+    const sql = getSql();
+    const correo = ok.data.email.toLowerCase();
+    const dup = await sql`SELECT id FROM users WHERE email = ${correo} AND id != ${yo.id} LIMIT 1`;
+    if (dup[0]) return { error: "Ese correo ya lo usa otra cuenta" };
+    await sql`UPDATE users SET name = ${ok.data.nombre}, email = ${correo} WHERE id = ${yo.id}`;
+    await sql`INSERT INTO audit_log (user_id, action, entity, entity_id, detail) VALUES (${yo.id}, 'editar_mi_cuenta', 'users', ${String(yo.id)}, ${JSON.stringify({ nombre: ok.data.nombre })}::jsonb)`;
+  } catch (e) {
+    return { error: "No se pudo guardar" };
+  }
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+export async function cambiarMiClaveAccion(datos) {
+  const yo = await usuarioActual();
+  if (!datos.claveActual || !datos.claveNueva) return { error: "Faltan datos" };
+  if (datos.claveNueva.length < 10) return { error: "Minimo 10 caracteres" };
+  if (datos.claveNueva.length > 72) return { error: "Maximo 72 caracteres" };
+  try {
+    const sql = getSql();
+    const filas = await sql`SELECT password_hash FROM users WHERE id = ${yo.id}`;
+    if (!filas[0]) return { error: "Usuario no encontrado" };
+    const valida = await claveCorrecta(datos.claveActual, filas[0].password_hash);
+    if (!valida) return { error: "La clave actual no es correcta" };
+    const h = await hashClave(datos.claveNueva);
+    await sql`UPDATE users SET password_hash = ${h}, must_change_password = false WHERE id = ${yo.id}`;
+    await sql`INSERT INTO audit_log (user_id, action, entity, entity_id, detail) VALUES (${yo.id}, 'cambiar_mi_clave', 'users', ${String(yo.id)}, null)`;
+  } catch (e) {
+    return { error: "No se pudo cambiar la clave" };
+  }
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
