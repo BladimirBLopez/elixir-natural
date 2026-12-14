@@ -2,20 +2,18 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Trash2 } from "lucide-react";
 import { eliminarSeccionAccion } from "../../app/admin/productos/secciones/actions";
 import Ordenable from "./Ordenable";
 import AgregarProductos from "./AgregarProductos";
 import { Foto } from "./miniatura";
-import { ordenarProductosSeccionAccion, asignarProductoSeccionAccion } from "../../app/admin/productos/orden-inicio/actions";
+import { ordenarProductosSeccionAccion, quitarProductoSeccionAccion } from "../../app/admin/productos/orden-inicio/actions";
 
-const campo = "w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
-
-export default function SeccionEditor({ seccion, productos, otras, candidatos, solo }) {
+export default function SeccionEditor({ seccion, productos, candidatos, solo }) {
   const router = useRouter();
   const [pend, start] = useTransition();
   const [conf, setConf] = useState(false);
   const [quitando, setQuitando] = useState(null);
-  const [destino, setDestino] = useState("");
 
   function ordenar(ids, deshacer) {
     start(async () => {
@@ -24,13 +22,12 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
       else router.refresh();
     });
   }
-  function mover(id, categoria) {
+  function quitar(id) {
     start(async () => {
-      const r = await asignarProductoSeccionAccion({ id, categoria });
+      const r = await quitarProductoSeccionAccion({ id });
       if (r && r.error) return toast.error(r.error);
-      toast.success("Producto movido");
+      toast.success("Producto quitado y oculto de la tienda");
       setQuitando(null);
-      setDestino("");
       router.refresh();
     });
   }
@@ -62,21 +59,20 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
                     {visible ? <p className="text-xs font-medium text-forest">Se ve en el inicio</p> : null}
                     {!p.publicado ? <p className="text-xs text-coffee/60">Oculto</p> : null}
                   </div>
+                  {quitando !== p.id ? (
+                    <button type="button" onClick={() => setQuitando(p.id)} disabled={pend} aria-label={"Quitar " + p.name + " de esta sección"} title="Quitar de la sección y ocultar de la tienda" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-red-700 transition hover:bg-red-50 disabled:opacity-40">
+                      <Trash2 size={18} />
+                    </button>
+                  ) : null}
                 </div>
                 {quitando === p.id ? (
-                  <div className="mt-2 space-y-2">
-                    <label className="block text-xs font-semibold text-forest">Mover este producto a:</label>
-                    <select className={campo} value={destino} onChange={(e) => setDestino(e.target.value)}>
-                      <option value="">Elige una sección</option>
-                      {otras.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-                    </select>
+                  <div className="mt-2 space-y-2 rounded-lg bg-red-50 p-3">
+                    <p className="text-sm text-red-800">Se quita de esta sección y se oculta de la tienda. No se borra: queda en borrador sin sección.</p>
                     <div className="flex gap-2">
-                      <button type="button" disabled={pend || !destino} onClick={() => mover(p.id, Number(destino))} className="min-h-[44px] flex-1 rounded-lg bg-forest px-3 text-sm font-medium text-cream disabled:opacity-40">{pend ? "..." : "Mover"}</button>
-                      <button type="button" disabled={pend} onClick={() => { setQuitando(null); setDestino(""); }} className="min-h-[44px] rounded-lg border border-beige-dark px-3 text-sm text-coffee">Cancelar</button>
+                      <button type="button" disabled={pend} onClick={() => quitar(p.id)} className="min-h-[44px] flex-1 rounded-lg bg-red-700 px-3 text-sm font-medium text-white disabled:opacity-40">{pend ? "..." : "Quitar y ocultar"}</button>
+                      <button type="button" disabled={pend} onClick={() => setQuitando(null)} className="min-h-[44px] rounded-lg border border-beige-dark bg-white px-3 text-sm text-coffee">Cancelar</button>
                     </div>
                   </div>
-                ) : otras.length > 0 ? (
-                  <button type="button" onClick={() => { setQuitando(p.id); setDestino(""); }} className="mt-1 min-h-[44px] text-xs font-medium text-red-700">Quitar de esta sección</button>
                 ) : null}
               </div>
             );
@@ -105,7 +101,7 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
           )}
         </div>
       ) : (
-        <p className="text-xs text-coffee/70">Para eliminar una sección, primero mueve sus productos a otra.</p>
+        <p className="text-xs text-coffee/70">Para eliminar una sección, primero quita o mueve sus productos.</p>
       )}
     </div>
   );

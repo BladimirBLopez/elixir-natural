@@ -142,3 +142,23 @@ export async function ordenarProductosSeccionAccion(datos) {
   refrescar();
   return { ok: true };
 }
+
+const esqQuitar = z.object({ id: z.number().int().positive() });
+
+export async function quitarProductoSeccionAccion(datos) {
+  const yo = await exigirAdmin();
+  const ok = esqQuitar.safeParse(datos);
+  if (!ok.success) return { error: "Datos no validos" };
+  const d = ok.data;
+  try {
+    const sql = getSql();
+    const r = await sql`update products set category_id = null, status = 'draft' where id = ${d.id}::int and status <> 'archived' returning id, name`;
+    if (!r[0]) return { error: "Producto no encontrado" };
+    await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'quitar_producto_seccion', 'products', ${String(d.id)}, ${JSON.stringify({ nombre: r[0].name, estado: "draft" })}::jsonb)`;
+  } catch (e) {
+    return { error: "ORD-533: no se pudo quitar. Avisa al administrador." };
+  }
+  refrescar();
+  revalidatePath("/producto/[slug]", "page");
+  return { ok: true };
+}
