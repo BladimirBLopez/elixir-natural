@@ -9,31 +9,39 @@ export const metadata = { title: "Inventario – Elixir Natural" };
 export default async function InventarioPage() {
   const { variantes } = await cargarInventario();
   const productos = variantes || [];
-  const bajos = productos.filter(p => p.min_stock > 0 && p.stock <= p.min_stock && !["make_to_order","scheduled"].includes(p.modalidad));
+  const bajos = productos.filter(
+    (p) =>
+      p.min_stock > 0 &&
+      p.stock <= p.min_stock &&
+      !["make_to_order", "scheduled"].includes(p.modalidad)
+  );
 
   return (
-    <div className="space-y-4">
-      <PageHeader icon={Package} title="Inventario" />
+    <div className="space-y-6">
+      <PageHeader
+        icon={Package}
+        title="Inventario"
+        subtitle={`${productos.length} productos`}
+      />
 
       {bajos.length > 0 && (
-        <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-3">
-          <div className="flex items-center gap-2 mb-1">
-            <AlertTriangle size={16} className="text-amber-600" />
-            <span className="text-sm font-bold text-amber-800">Reponer</span>
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+          <div className="flex items-center gap-2 font-semibold text-amber-800 mb-2">
+            <AlertTriangle className="h-5 w-5" />
+            Stock bajo ({bajos.length})
           </div>
-          <p className="text-xs text-amber-700">
-            {bajos.map(p => p.producto).join(", ")}
-          </p>
+          <ul className="text-sm text-amber-700 space-y-1">
+            {bajos.map((p) => (
+              <li key={p.id}>
+                {p.producto} – {p.label}: quedan {p.stock} (mín {p.min_stock})
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
-      <div className="rounded-2xl border-2 border-beige-dark bg-white overflow-hidden">
-        <InventarioFiltro productos={productos} />
-      </div>
-
-      <div className="rounded-2xl border-2 border-beige-dark bg-white overflow-hidden">
-        <NuevoLoteForm productos={productos} />
-      </div>
+      <InventarioFiltro productos={productos} />
+      <NuevoLoteForm productos={productos} />
     </div>
   );
 }
