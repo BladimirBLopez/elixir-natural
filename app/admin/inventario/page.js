@@ -7,8 +7,9 @@ import { Package, AlertTriangle } from "lucide-react";
 export const metadata = { title: "Inventario – Elixir Natural" };
 
 export default async function InventarioPage() {
-  const { productos } = await cargarInventario();
-  const bajos = productos.filter(p => p.minStock > 0 && p.stock <= p.minStock && !["make_to_order","scheduled"].includes(p.modalidad));
+  const { variantes } = await cargarInventario();
+  const productos = variantes || [];
+  const bajos = productos.filter(p => p.min_stock > 0 && p.stock <= p.min_stock && !["make_to_order","scheduled"].includes(p.modalidad));
 
   return (
     <div className="space-y-4">

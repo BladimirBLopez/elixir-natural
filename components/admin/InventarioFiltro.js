@@ -30,7 +30,7 @@ export default function InventarioFiltro({ productos }) {
         )}
         {filtrados.map((p) => {
           const agotado = p.stock === 0 && !["make_to_order","scheduled"].includes(p.modalidad);
-          const bajo = p.minStock > 0 && p.stock <= p.minStock;
+          const bajo = p.min_stock > 0 && p.stock <= p.min_stock;
           return (
             <div key={p.id} className="flex items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
