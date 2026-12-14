@@ -14,7 +14,7 @@ const FILTROS = [
   { id: "agotado", label: "Agotados" },
   { id: "bajo", label: "Bajos" },
   { id: "ok", label: "OK" },
-  { id: "encargo", label: "Encargo" },
+  
 ];
 
 function estado(p) {
@@ -73,7 +73,8 @@ export default function InventarioPanel({ productos }) {
   });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  const filtrados = productos.filter((p) => {
+  const soloStock = productos.filter((p) => !["make_to_order", "scheduled"].includes(p.modalidad));
+  const filtrados = soloStock.filter((p) => {
     const e = estado(p);
     if (filtro !== "todos" && e !== filtro) return false;
     if (!q) return true;
