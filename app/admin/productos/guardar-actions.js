@@ -23,7 +23,7 @@ const esquema = z.object({
   brandId: z.number().int().positive().nullable().optional(),
   featured: z.boolean(),
   porPedido: z.boolean().optional(),
-  modalidad: z.enum(["stock", "make_to_order", "scheduled", "hybrid"]).optional(),
+  modalidad: z.enum(["stock", "make_to_order", "scheduled"]).optional(),
   leadHours: z.number().int().min(1).max(720).optional(),
   variants: z.array(variante).min(1).max(20),
 });

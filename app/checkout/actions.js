@@ -30,7 +30,7 @@ export async function crearPedidoAccion(datos) {
     const primerMsg = campos[primerCampo]?.[0] || "Dato inválido";
     const nombres = { name: "Nombre", phone: "Celular", email: "Correo", address: "Dirección", method: "Método", items: "Productos" };
     const msgFinal = (nombres[primerCampo] || primerCampo) + ": " + primerMsg;
-    await registrarFallo(raw?.phone, raw?.name, "PED-002", msgFinal, raw?.items);
+    await registrarFallo(datos?.phone, datos?.name, "PED-002", msgFinal, datos?.items);
     return { ok: false, codigo: "PED-002", mensaje: msgFinal, campo: primerCampo };
   }
   const d = p.data;
@@ -71,23 +71,25 @@ export async function revalidarCarrito(items) {
   const sql = getSql();
   const ids = items.map(i => i.id);
   const rows = await sql`
-    select v.id, v.price, v.stock, v.active, p.name, p.active as prod_active,
-           v.mode, v.production_date, v.schedule_active
-    from variants v join products p on p.id = v.product_id
+    select v.id, v.price, v.active, p.name, p.status as prod_status, p.sale_mode,
+           coalesce(sum(b.qty_available) filter (where b.status = 'active'
+             and (b.expires_on is null or b.expires_on >= (now() at time zone 'America/La_Paz')::date)), 0)::int as stock
+    from variants v
+    join products p on p.id = v.product_id
+    left join batches b on b.variant_id = v.id
     where v.id = any(${ids})
+    group by v.id, v.price, v.active, p.name, p.status, p.sale_mode
   `;
   const map = Object.fromEntries(rows.map(r => [r.id, r]));
   const cambios = [];
   for (const item of items) {
     const r = map[item.id];
-    if (!r || !r.active || !r.prod_active) {
       cambios.push({ id: item.id, tipo: 'no_disponible', name: item.name });
     } else if (Number(r.price) !== Number(item.price)) {
       cambios.push({ id: item.id, tipo: 'precio', name: item.name, antes: item.price, ahora: Number(r.price) });
-    } else if (r.mode === 'stock' && r.stock < item.qty) {
+    } else if (r.sale_mode === 'stock' && r.stock < item.qty) {
       cambios.push({ id: item.id, tipo: 'stock', name: item.name, disponible: r.stock });
     }
   }
   return { ok: cambios.length === 0, cambios };
 }
-
