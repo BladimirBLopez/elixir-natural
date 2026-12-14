@@ -198,9 +198,9 @@ export default async function Home() {
             eyebrow="Un momento especial"
             titulo="Postres por encargo"
             descripcion="Preparaciones frescas y deliciosas. Solicita tu postre con 48 horas de anticipación."
-            href="/tienda?categoria=helados"
+            href="/tienda?categoria=postres"
             cta="Encargar postre"
-            image={imagenBanner("helados")}
+            image={imagenBanner("postres")}
             alt="Postre artesanal de Elixir Natural"
           />
         </div>
