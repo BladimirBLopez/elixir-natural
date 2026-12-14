@@ -1,47 +1,46 @@
 import { cargarInventario } from "@/lib/services/inventario";
 import { PageHeader } from "@/components/admin/ui";
-import InventarioFiltro from "@/components/admin/InventarioFiltro";
-import NuevoLoteForm from "@/components/admin/NuevoLoteForm";
-import { Package, AlertTriangle } from "lucide-react";
+import InventarioPanel from "@/components/admin/InventarioPanel";
+import { Boxes } from "lucide-react";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Inventario – Elixir Natural" };
 
 export default async function InventarioPage() {
   const { variantes } = await cargarInventario();
   const productos = variantes || [];
-  const bajos = productos.filter(
-    (p) =>
-      p.min_stock > 0 &&
-      p.stock <= p.min_stock &&
-      !["make_to_order", "scheduled"].includes(p.modalidad)
+
+  const soloStock = productos.filter(
+    (p) => !["make_to_order", "scheduled"].includes(p.modalidad)
   );
+  const agotados = soloStock.filter((p) => p.stock === 0).length;
+  const bajos = soloStock.filter(
+    (p) => p.min_stock > 0 && p.stock > 0 && p.stock <= p.min_stock
+  ).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
-        icon={Package}
         title="Inventario"
-        subtitle={`${productos.length} productos`}
+        subtitle={soloStock.length + " productos con stock"}
       />
 
-      {bajos.length > 0 && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
-          <div className="flex items-center gap-2 font-semibold text-amber-800 mb-2">
-            <AlertTriangle className="h-5 w-5" />
-            Stock bajo ({bajos.length})
-          </div>
-          <ul className="text-sm text-amber-700 space-y-1">
-            {bajos.map((p) => (
-              <li key={p.id}>
-                {p.producto} – {p.label}: quedan {p.stock} (mín {p.min_stock})
-              </li>
-            ))}
-          </ul>
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-2xl border border-beige-dark bg-white p-3 text-center">
+          <p className="text-2xl font-bold text-forest">{soloStock.length}</p>
+          <p className="text-[11px] text-coffee/50">Total</p>
         </div>
-      )}
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-center">
+          <p className="text-2xl font-bold text-red-600">{agotados}</p>
+          <p className="text-[11px] text-red-600/70">Agotados</p>
+        </div>
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-center">
+          <p className="text-2xl font-bold text-amber-600">{bajos}</p>
+          <p className="text-[11px] text-amber-600/70">Stock bajo</p>
+        </div>
+      </div>
 
-      <InventarioFiltro productos={productos} />
-      <NuevoLoteForm variantes={productos} />
+      <InventarioPanel productos={productos} />
     </div>
   );
 }
