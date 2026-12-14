@@ -5,6 +5,7 @@ import ProductBuy from "../../../components/ProductBuy";
 import ProductCard from "../../../components/ProductCard";
 import GaleriaProducto from "../../../components/GaleriaProducto";
 import CompartirProducto from "../../../components/CompartirProducto";
+import FichaProducto from "../../../components/FichaProducto";
 import { getProduct, getProducts } from "../../../lib/catalog";
 import { ogImagen } from "../../../lib/og";
 
@@ -71,12 +72,7 @@ export default async function Producto({ params }) {
               <CompartirProducto nombre={p.name} precio={desde} url={base + "/producto/" + p.slug} />
             </div>
             <ProductBuy name={p.name} image={p.image || null} variants={p.variants} />
-            <ul className="mt-5 space-y-2 text-sm text-coffee/80">
-              <li className="flex items-start gap-3"><Truck size={18} className="mt-0.5 shrink-0 text-forest" /> Entrega a domicilio en Samaipata o recojo.</li>
-              {p.coldChain ? (
-                <li className="flex items-start gap-3"><Snowflake size={18} className="mt-0.5 shrink-0 text-forest" /> Producto refrigerado: se entrega en frío.</li>
-              ) : null}
-            </ul>
+            <FichaProducto saleMode={p.saleMode} brandOrigin={p.brandOrigin} categorySlug={p.categorySlug} />
           </div>
         </div>
         {p.description ? (

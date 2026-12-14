@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Snowflake, Star } from "lucide-react";
+import { Snowflake, Star, MapPin } from "lucide-react";
 import { fmt, minPrice } from "../lib/catalog";
 import AddToCartButton from "./AddToCartButton";
 import { disponibilidadVariante, etiquetaPreparacion } from "../lib/comercial.mjs";
@@ -44,6 +44,9 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
         <Link href={href}>
           <h3 className="min-h-[2.8rem] overflow-hidden font-serif text-[15px] font-bold leading-snug text-forest transition group-hover:text-honey-dark [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] sm:text-lg">{p.name}</h3>
         </Link>
+        {p.brandOrigin ? (
+          <p className="mt-1 flex items-center gap-1 text-[11px] text-coffee/60 sm:text-xs"><MapPin size={12} className="shrink-0" />{p.brandOrigin}</p>
+        ) : null}
         <p className="mt-2 flex min-h-[2.4rem] flex-wrap items-baseline gap-x-1 text-xs leading-snug text-coffee/70 sm:text-sm">
           {multi ? "Desde " : v0.label + " · "}
           <span className="text-lg font-bold tracking-tight text-forest sm:text-xl">{fmt(minPrice(p))}</span>
