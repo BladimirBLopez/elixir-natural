@@ -48,7 +48,7 @@ export default function ProductoFila({ p, primero, ultimo, ordenar = true, prove
           <Link href={"/admin/productos/" + p.id} className="block truncate font-semibold text-forest hover:underline">{p.name}</Link>
           <p className="text-xs text-coffee/70">{p.categoria || "Sin categoria"}{proveedor ? " · " + proveedor : ""}</p>
           <div className="mt-1.5">
-            {stock === 0 && p.por_pedido ? (
+            {stock === 0 && p.sale_mode !== "stock" ? (
               <Etiqueta clase="bg-amber-100 text-amber-800" punto="bg-amber-500">Por encargo</Etiqueta>
             ) : stock === 0 ? (
               <Etiqueta clase="bg-red-100 text-red-800" punto="bg-red-500">Agotado</Etiqueta>

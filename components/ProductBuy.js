@@ -19,9 +19,7 @@ export default function ProductBuy({ name, image, variants }) {
   const disponibilidad = disponibilidadVariante(v);
   const { stock, max, tipo } = disponibilidad;
   const agotado = max === 0;
-  const encargo = tipo === "encargo" ||
-    tipo === "programado" ||
-    (tipo === "encargo" && qty > stock);
+  const encargo = tipo === "encargo" || tipo === "programado";
   const calendarioInactivo = tipo === "calendario_inactivo";
   const plazo = v.leadHoursMax && v.leadHoursMax > v.leadHours
     ? v.leadHours + "–" + v.leadHoursMax

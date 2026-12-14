@@ -42,7 +42,7 @@ export default async function Producto({ params }) {
       price: Number(v.price),
       priceCurrency: "BOB",
       url: base + "/producto/" + p.slug,
-      availability: v.stock > 0 ? "https://schema.org/InStock" : v.porPedido ? "https://schema.org/BackOrder" : "https://schema.org/OutOfStock",
+      availability: v.stock > 0 ? "https://schema.org/InStock" : v.saleMode !== "stock" ? "https://schema.org/BackOrder" : "https://schema.org/OutOfStock",
     })),
   };
   const desde = Math.min(...p.variants.map((v) => Number(v.price)));
