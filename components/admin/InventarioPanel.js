@@ -1,211 +1,241 @@
 "use client";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import { Search, Plus, X } from "lucide-react";
 import { crearLoteAccion } from "../../app/admin/inventario/actions";
-import { Boton } from "./ui";
+import { Search, X, Plus, ChevronDown } from "lucide-react";
 
-const campo =
-  "mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm";
-
-const FILTROS = [
-  { id: "todos", label: "Todos" },
-  { id: "agotado", label: "Agotados" },
-  { id: "bajo", label: "Bajos" },
-  { id: "ok", label: "OK" },
-];
-
-function estado(p) {
-  if (p.stock === 0) return "agotado";
-  if (p.min_stock > 0 && p.stock <= p.min_stock) return "bajo";
-  return "ok";
+function claseBadge(stock, min) {
+  if (stock <= 0) return "bg-red-100 text-red-700";
+  if (stock <= (min || 0)) return "bg-amber-100 text-amber-700";
+  return "bg-emerald-100 text-emerald-700";
 }
 
-function Badge({ tipo }) {
-  const estilos = {
-    agotado: "bg-red-100 text-red-700",
-    bajo: "bg-amber-100 text-amber-700",
-    ok: "bg-emerald-100 text-emerald-700",
-  };
-  const textos = { agotado: "Sin stock", bajo: "Bajo", ok: "OK" };
-  return (
-    <span className={"rounded-full px-2 py-0.5 text-[10px] font-bold " + estilos[tipo]}>
-      {textos[tipo]}
-    </span>
-  );
-}
-
-function colorPunto(tipo) {
-  return { agotado: "bg-red-500", bajo: "bg-amber-500", ok: "bg-emerald-500" }[tipo];
-}
-
-export default function InventarioPanel({ productos }) {
-  const router = useRouter();
-  const [q, setQ] = useState("");
+export default function InventarioPanel({ variantes = [] }) {
+  const [buscar, setBuscar] = useState("");
   const [filtro, setFiltro] = useState("todos");
   const [modal, setModal] = useState(false);
-  const [pend, start] = useTransition();
+  const [selProd, setSelProd] = useState("");
+  const [cantidad, setCantidad] = useState("");
+  const [notas, setNotas] = useState("");
+  const [msg, setMsg] = useState(null);
+  const [pending, startT] = useTransition();
 
-  const soloStock = productos.filter(
-    (p) => !["make_to_order", "scheduled"].includes(p.modalidad)
+  const soloStock = variantes.filter(
+    (v) => v.modalidad === "stock" || v.modalidad === "hybrid"
   );
 
-  const [f, setF] = useState({
-    variantId: soloStock[0] ? String(soloStock[0].id) : "",
-    cantidad: "",
-    elaboracion: "",
-    vence: "",
-    notas: "",
-  });
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-
-  const filtrados = soloStock.filter((p) => {
-    const e = estado(p);
-    if (filtro !== "todos" && e !== filtro) return false;
-    if (!q) return true;
-    return (p.producto + " " + p.label).toLowerCase().includes(q.toLowerCase());
+  const filtrados = soloStock.filter((v) => {
+    const texto = `${v.producto} ${v.label}`.toLowerCase();
+    if (buscar && !texto.includes(buscar.toLowerCase())) return false;
+    if (filtro === "agotados") return v.stock <= 0;
+    if (filtro === "bajos") return v.stock > 0 && v.stock <= (v.min_stock || 0);
+    if (filtro === "ok") return v.stock > (v.min_stock || 0);
+    return true;
   });
 
-  const orden = { agotado: 0, bajo: 1, ok: 2 };
-  const ordenados = [...filtrados].sort((a, b) => orden[estado(a)] - orden[estado(b)]);
+  const ordenados = [...filtrados].sort((a, b) => {
+    if (a.stock <= 0 && b.stock > 0) return -1;
+    if (a.stock > 0 && b.stock <= 0) return 1;
+    if (a.stock <= (a.min_stock || 0) && b.stock > (b.min_stock || 0)) return -1;
+    if (a.stock > (a.min_stock || 0) && b.stock <= (b.min_stock || 0)) return 1;
+    return (a.producto || "").localeCompare(b.producto || "");
+  });
+
+  const filtros = [
+    { key: "todos", label: "Todos", count: soloStock.length },
+    { key: "agotados", label: "Agotados", count: soloStock.filter((v) => v.stock <= 0).length },
+    { key: "bajos", label: "Bajos", count: soloStock.filter((v) => v.stock > 0 && v.stock <= (v.min_stock || 0)).length },
+    { key: "ok", label: "OK", count: soloStock.filter((v) => v.stock > (v.min_stock || 0)).length },
+  ];
+
+  function abrirModal() {
+    setSelProd("");
+    setCantidad("");
+    setNotas("");
+    setMsg(null);
+    setModal(true);
+  }
 
   function guardar() {
-    if (!f.cantidad || Number(f.cantidad) < 1) {
-      toast.error("Escribe la cantidad");
+    const vid = Number(selProd);
+    const cant = Number(cantidad);
+    if (!vid || !cant || cant < 1) {
+      setMsg({ error: "Elige producto y cantidad." });
       return;
     }
-    start(async () => {
+    startT(async () => {
       const r = await crearLoteAccion({
-        variantId: Number(f.variantId),
+        variantId: vid,
         codigo: "",
-        cantidad: Number(f.cantidad),
-        elaboracion: f.elaboracion,
-        vence: f.vence,
-        notas: f.notas,
+        cantidad: cant,
+        notas: notas || "",
       });
-      if (r && r.error) toast.error(r.error);
-      else {
-        toast.success("Stock agregado");
-        setModal(false);
-        setF({ ...f, cantidad: "", elaboracion: "", vence: "", notas: "" });
-        router.refresh();
+      if (r?.error) {
+        setMsg(r);
+      } else {
+        setMsg({ ok: "Stock agregado" });
+        setTimeout(() => setModal(false), 800);
       }
     });
   }
 
   return (
-    <div className="space-y-3">
-      {/* Búsqueda */}
-      <div className="relative">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-coffee/30" />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar producto..."
-          className="min-h-[44px] w-full rounded-xl border border-beige-dark bg-white pl-9 pr-3 text-sm focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
-        />
+    <div>
+      {/* Barra de búsqueda y botón */}
+      <div className="flex gap-2 mb-4">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Buscar producto..."
+            value={buscar}
+            onChange={(e) => setBuscar(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-400"
+          />
+        </div>
+        <button
+          onClick={abrirModal}
+          className="flex items-center gap-1.5 px-4 py-2.5 bg-teal-600 text-white rounded-xl text-sm font-medium hover:bg-teal-700 transition-colors"
+        >
+          <Plus className="w-4 h-4" />
+          <span className="hidden sm:inline">Agregar stock</span>
+        </button>
       </div>
 
       {/* Filtros */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {FILTROS.map((fi) => {
-          const activo = filtro === fi.id;
-          const cant = soloStock.filter((p) => fi.id === "todos" || estado(p) === fi.id).length;
-          return (
-            <button
-              key={fi.id}
-              onClick={() => setFiltro(fi.id)}
-              className={"shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors " +
-                (activo
-                  ? "border-forest bg-forest text-white"
-                  : "border-beige-dark bg-white text-coffee/60 hover:border-forest/30")}
-            >
-              {fi.label} ({cant})
-            </button>
-          );
-        })}
+      <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
+        {filtros.map((f) => (
+          <button
+            key={f.key}
+            onClick={() => setFiltro(f.key)}
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+              filtro === f.key
+                ? "bg-teal-600 text-white"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            }`}
+          >
+            {f.label} ({f.count})
+          </button>
+        ))}
       </div>
 
-      {/* Botón agregar */}
-      <Boton onClick={() => setModal(true)} className="w-full">
-        <Plus size={18} /> Agregar stock
-      </Boton>
-
       {/* Lista */}
-      <div className="rounded-2xl border border-beige-dark bg-white overflow-hidden">
+      <div className="space-y-2">
         {ordenados.length === 0 && (
-          <p className="px-4 py-8 text-center text-sm text-coffee/40">No se encontró nada</p>
+          <p className="text-center text-gray-400 py-8 text-sm">Sin resultados</p>
         )}
-        {ordenados.map((p, i) => {
-          const e = estado(p);
-          return (
-            <div
-              key={p.id}
-              className={"flex items-center gap-3 px-4 py-3 " + (i > 0 ? "border-t border-beige-dark/60" : "")}
-            >
-              <span className={"h-2.5 w-2.5 shrink-0 rounded-full " + colorPunto(e)} />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-forest-dark truncate">{p.producto}</p>
-                <p className="text-xs text-coffee/40">{p.label}</p>
-              </div>
-              <span className={"text-lg font-bold " + (e === "agotado" ? "text-red-600" : e === "bajo" ? "text-amber-600" : "text-forest")}>
-                {p.stock}
-              </span>
-              <Badge tipo={e} />
+        {ordenados.map((v) => (
+          <div
+            key={v.id}
+            className="flex items-center justify-between p-3 bg-white rounded-xl border border-gray-100"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-gray-800 truncate">{v.producto}</p>
+              {v.label && v.label !== v.producto && (
+                <p className="text-xs text-gray-500 truncate">{v.label}</p>
+              )}
             </div>
-          );
-        })}
+            <div className="flex items-center gap-2 ml-3">
+              <span
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${claseBadge(
+                  v.stock,
+                  v.min_stock
+                )}`}
+              >
+                {v.stock}
+              </span>
+              {v.min_stock > 0 && (
+                <span className="text-xs text-gray-400">min {v.min_stock}</span>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Modal */}
       {modal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setModal(false)} />
-          <div className="relative w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-white p-5 shadow-2xl space-y-4 animate-in slide-in-from-bottom"
-            style={{ maxHeight: "90vh", overflowY: "auto" }}>
-            <div className="flex items-center justify-between">
-              <p className="text-lg font-bold text-forest">Agregar stock</p>
-              <button onClick={() => setModal(false)} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-beige text-coffee/50">
-                <X size={20} />
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+            onClick={() => !pending && setModal(false)}
+          />
+          <div className="relative bg-white rounded-2xl w-full max-w-md p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-lg font-semibold text-gray-800">Agregar stock</h3>
+              <button
+                onClick={() => !pending && setModal(false)}
+                className="p-1 rounded-lg hover:bg-gray-100"
+              >
+                <X className="w-5 h-5 text-gray-400" />
               </button>
             </div>
 
-            <label className="block text-sm font-medium text-coffee">
-              Producto
-              <select className={campo} value={f.variantId} onChange={set("variantId")}>
-                {soloStock.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.producto} ({v.label})
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="space-y-4">
+              {/* Producto */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Producto</label>
+                <div className="relative">
+                  <select
+                    value={selProd}
+                    onChange={(e) => setSelProd(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                  >
+                    <option value="">Seleccionar...</option>
+                    {soloStock.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.producto} {v.label !== v.producto ? `- ${v.label}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                </div>
+              </div>
 
-            <label className="block text-sm font-medium text-coffee">
-              Cantidad *
-              <input className={campo} value={f.cantidad} onChange={set("cantidad")} inputMode="numeric" placeholder="Ej: 20" />
-            </label>
+              {/* Cantidad */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
+                <input
+                  type="number"
+                  min="1"
+                  inputMode="numeric"
+                  value={cantidad}
+                  onChange={(e) => setCantidad(e.target.value)}
+                  placeholder="Ej: 10"
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                />
+              </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <label className="block text-sm font-medium text-coffee">
-                Elaboración
-                <input type="date" className={campo} value={f.elaboracion} onChange={set("elaboracion")} />
-              </label>
-              <label className="block text-sm font-medium text-coffee">
-                Vencimiento
-                <input type="date" className={campo} value={f.vence} onChange={set("vence")} />
-              </label>
+              {/* Notas */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Notas <span className="text-gray-400 font-normal">(opcional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={notas}
+                  onChange={(e) => setNotas(e.target.value)}
+                  placeholder="Ej: Lote de proveedor Juan"
+                  maxLength={200}
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                />
+              </div>
+
+              {/* Mensaje */}
+              {msg?.error && (
+                <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{msg.error}</p>
+              )}
+              {msg?.ok && (
+                <p className="text-sm text-emerald-600 bg-emerald-50 rounded-xl px-3 py-2">{msg.ok}</p>
+              )}
+
+              {/* Botón guardar */}
+              <button
+                onClick={guardar}
+                disabled={pending}
+                className="w-full py-3 bg-teal-600 text-white rounded-xl text-sm font-semibold hover:bg-teal-700 transition-colors disabled:opacity-50"
+              >
+                {pending ? "Guardando..." : "Agregar stock"}
+              </button>
             </div>
-
-            <label className="block text-sm font-medium text-coffee">
-              Notas
-              <input className={campo} value={f.notas} onChange={set("notas")} placeholder="Opcional" />
-            </label>
-
-            <Boton className="w-full" onClick={guardar} disabled={pend}>
-              {pend ? "Guardando..." : "Guardar"}
-            </Boton>
           </div>
         </div>
       )}
