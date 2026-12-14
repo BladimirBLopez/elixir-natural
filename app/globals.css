@@ -92,3 +92,32 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   }
   .area-imprimir li, .area-imprimir section { break-inside: avoid; }
 }
+
+/* — Animaciones scroll reveal — */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* — Hover suave tarjetas producto — */
+.card-producto {
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.card-producto:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(31,61,43,0.10), 0 4px 12px rgba(31,61,43,0.06);
+}
+
+/* — Badge glassmorphism — */
+.badge-glass {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}

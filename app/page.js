@@ -1,22 +1,23 @@
 import Link from "next/link";
 import ProductCard from "../components/ProductCard";
-import { ArrowRight, Droplets, Leaf, ShoppingBag, Snowflake } from "lucide-react";
+import ScrollReveal from "../components/ScrollReveal";
+import { ArrowRight, Droplets, Leaf, ShoppingBag, Snowflake, MessageCircle, Truck, ChevronDown } from "lucide-react";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import { WHATSAPP, getHomeSections, getProducts, getFeatured } from "../lib/catalog";
 import { getAjustes } from "../lib/settings";
 import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../lib/textos-inicio";
 
 const beneficios = [
-  { Icon: Leaf, t: "Productos naturales", d: "Hechos con ingredientes simples." },
-  { Icon: Snowflake, t: "Kéfir refrigerado", d: "Cuidamos la cadena de frío." },
-  { Icon: WhatsAppIcon, t: "Pedidos por WhatsApp", d: "Atención directa y cercana." },
-  { Icon: ShoppingBag, t: "Pedidos por encargo", d: "Panadería y postres con anticipación." },
+  { Icon: Leaf, t: "100% Natural", d: "Ingredientes simples y reales" },
+  { Icon: Snowflake, t: "Cadena de frío", d: "Kéfir siempre refrigerado" },
+  { Icon: Truck, t: "Delivery", d: "Coordinamos tu entrega" },
+  { Icon: MessageCircle, t: "WhatsApp", d: "Atención directa" },
 ];
 
 const pasos = [
-  { n: "1", t: "Elige tus productos", d: "Mira la tienda y agrega al carrito lo que quieras." },
-  { n: "2", t: "Finaliza tu pedido", d: "Completa tus datos o pide directo por WhatsApp." },
-  { n: "3", t: "Coordinamos la entrega", d: "Escríbenos por WhatsApp para acordar los detalles." },
+  { n: "01", t: "Elegí tus productos", d: "Explorá la tienda y sumá al carrito." },
+  { n: "02", t: "Hacé tu pedido", d: "Completá tus datos o pedí por WhatsApp." },
+  { n: "03", t: "Recibí en casa", d: "Coordinamos la entrega por WhatsApp." },
 ];
 
 function ColeccionProductos({ eyebrow, titulo, descripcion, href, productos, limite = 4 }) {
@@ -24,24 +25,25 @@ function ColeccionProductos({ eyebrow, titulo, descripcion, href, productos, lim
   if (!visibles.length) return null;
 
   return (
-    <section className="mx-auto max-w-6xl border-t border-beige-dark/70 px-4 pt-12 sm:pt-16">
-      <div className="mb-7 flex flex-col gap-5 border-b border-beige-dark/70 pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-2xl">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-8 bg-honey-dark" />
+    <section className="mx-auto max-w-6xl px-4 pt-14 sm:pt-20">
+      <ScrollReveal>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-honey-dark sm:text-xs">{eyebrow}</p>
+            <h2 className="mt-2 font-serif text-2xl font-bold leading-tight text-forest sm:text-3xl lg:text-4xl">{titulo}</h2>
+            {descripcion && <p className="mt-2 max-w-xl text-sm leading-relaxed text-coffee/70">{descripcion}</p>}
           </div>
-          <h2 className="mt-3 font-serif text-[1.75rem] font-bold leading-tight text-forest sm:text-3xl lg:text-4xl">{titulo}</h2>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-coffee/75 sm:text-base">{descripcion}</p>
+          <Link href={href} className="group inline-flex w-fit shrink-0 items-center gap-2 text-sm font-semibold text-forest transition hover:text-honey-dark">
+            Ver colección
+            <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
+          </Link>
         </div>
-        <Link href={href} className="group inline-flex min-h-[42px] w-fit shrink-0 items-center gap-2 rounded-full border border-forest/20 bg-white px-4 py-2 text-sm font-semibold text-forest transition duration-300 hover:border-honey hover:bg-beige">
-          Ver colección
-          <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
-        </Link>
-      </div>
+      </ScrollReveal>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-        {visibles.map((p) => (
-          <ProductCard key={p.id} p={p} />
+        {visibles.map((p, i) => (
+          <ScrollReveal key={p.id} delay={Math.min(i + 1, 3)}>
+            <ProductCard p={p} />
+          </ScrollReveal>
         ))}
       </div>
     </section>
@@ -50,24 +52,29 @@ function ColeccionProductos({ eyebrow, titulo, descripcion, href, productos, lim
 
 function BannerPromocional({ eyebrow, titulo, descripcion, href, cta, image, alt }) {
   return (
-    <article className="group grid overflow-hidden rounded-3xl border border-beige-dark bg-beige shadow-sm transition duration-300 hover:shadow-lg md:grid-cols-[0.9fr_1.1fr]">
-      <div className="relative aspect-[16/9] overflow-hidden bg-forest/10 md:aspect-auto md:min-h-[250px]">
+    <article className="group relative overflow-hidden rounded-2xl bg-forest-dark shadow-md transition duration-500 hover:shadow-xl sm:rounded-3xl">
+      <div className="relative aspect-[4/3] overflow-hidden sm:aspect-[16/9] md:aspect-[2/1]">
         {image ? (
-          <img src={image} alt={alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+          <>
+            <img src={image} alt={alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+            <div className="absolute inset-0 bg-gradient-to-t from-forest-dark/90 via-forest-dark/40 to-transparent" />
+          </>
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Leaf size={64} className="text-honey/60" />
+          <div className="absolute inset-0 bg-gradient-to-br from-forest-dark via-forest to-forest-light">
+            <div className="absolute inset-0 flex items-center justify-center opacity-20">
+              <Leaf size={120} className="text-honey" />
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-forest-dark/80 to-transparent" />
           </div>
         )}
-      </div>
-      <div className="flex flex-col items-start justify-center p-5 sm:p-7">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-honey-dark">{eyebrow}</p>
-        <h3 className="mt-2 font-serif text-2xl font-bold leading-tight text-forest sm:text-3xl">{titulo}</h3>
-        <p className="mt-3 text-sm leading-relaxed text-coffee/80">{descripcion}</p>
-        <Link href={href} className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-honey px-5 py-3 text-sm font-semibold text-forest-dark transition hover:bg-honey-light active:scale-95">
-          {cta}
-          <ArrowRight size={16} />
-        </Link>
+        <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-honey sm:text-xs">{eyebrow}</p>
+          <h3 className="mt-1.5 font-serif text-xl font-bold leading-tight text-white sm:text-2xl md:text-3xl">{titulo}</h3>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-beige-dark/90">{descripcion}</p>
+          <Link href={href} className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-honey px-5 py-2.5 text-sm font-semibold text-forest-dark transition hover:bg-honey-light active:scale-95">
+            {cta} <ArrowRight size={15} />
+          </Link>
+        </div>
       </div>
     </article>
   );
@@ -82,18 +89,12 @@ export default async function Home() {
     getAjustes(),
   ]);
 
-  // Destacados: usa lo que el admin marcó, sin filtrar por slug
-  const destacados = productos.filter((p) => p.featured).slice(0, 4);
-
-  // Para las colecciones, no repetir los que ya están en destacados
+  const destacados = productos.filter((p) => p.featured).slice(0, 6);
   const slugsDestacados = new Set(destacados.map((p) => p.slug));
   const sinDestacados = (lista) => lista.filter((p) => !slugsDestacados.has(p.slug));
-
-  // Ordenar poniendo los que tienen foto primero
   const ordenarConFoto = (lista) =>
     [...lista].sort((a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image)));
 
-  // Buscar imagenes para los banners desde las categorías
   const imagenBanner = (catSlug) => {
     const prod = productos.find((p) => p.categorySlug === catSlug && p.image);
     return prod ? prod.image : null;
@@ -103,7 +104,7 @@ export default async function Home() {
 
   return (
     <>
-      {/* Hero */}
+      {/* Hero — SIN CAMBIOS */}
       <section className="relative overflow-hidden bg-gradient-to-br from-forest-dark via-forest to-forest-light text-beige">
         {aj.portada_url ? (
           <>
@@ -141,68 +142,78 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Beneficios */}
-      <section className="border-b border-beige-dark bg-beige">
-        <div className="mx-auto grid max-w-6xl gap-4 px-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Beneficios — rediseñado */}
+      <section className="border-b border-beige-dark/50 bg-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-beige-dark/30 px-0 sm:px-4 lg:grid-cols-4">
           {beneficios.map(({ Icon, t, d }) => (
-            <div key={t} className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-forest text-honey"><Icon size={20} /></span>
-              <div>
-                <p className="text-sm font-semibold text-forest">{t}</p>
-                <p className="text-xs text-coffee/70">{d}</p>
+            <div key={t} className="flex flex-col items-center gap-1.5 px-3 py-5 text-center sm:flex-row sm:gap-3 sm:text-left">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-forest/[0.07] text-forest">
+                <Icon size={20} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-forest sm:text-sm">{t}</p>
+                <p className="text-[10px] text-coffee/60 sm:text-xs">{d}</p>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Destacados */}
+      {/* Destacados — rediseñado */}
       {destacados.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-honey-dark">Selección de la casa</p>
-              <h2 className="mt-2 font-serif text-3xl font-bold text-forest sm:text-4xl">Productos destacados</h2>
-              <p className="mt-2 text-sm text-coffee/75">Descubre nuestros productos favoritos y elige los tuyos.</p>
+        <section className="mx-auto max-w-6xl px-4 pt-14 sm:pt-20">
+          <ScrollReveal>
+            <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-honey-dark sm:text-xs">Selección de la casa</p>
+                <h2 className="mt-2 font-serif text-2xl font-bold text-forest sm:text-3xl lg:text-4xl">Productos destacados</h2>
+              </div>
+              <Link href="/tienda" className="group inline-flex items-center gap-2 text-sm font-semibold text-forest transition hover:text-honey-dark">
+                Ver toda la tienda <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+              </Link>
             </div>
-            <Link href="/tienda" className="inline-flex items-center gap-2 text-sm font-semibold text-forest hover:text-honey-dark">
-              Ver toda la tienda <ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3">
-            {destacados.map((p) => (
-              <ProductCard key={p.id} p={p} ocultarDestacado />
+          </ScrollReveal>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:gap-5">
+            {destacados.map((p, i) => (
+              <ScrollReveal key={p.id} delay={Math.min(i + 1, 3)}>
+                <ProductCard p={p} ocultarDestacado />
+              </ScrollReveal>
             ))}
           </div>
         </section>
       )}
 
-      {/* Banners de especialidades */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20">
-        <div className="mb-7 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-honey-dark">Especialidades de la casa</p>
-          <h2 className="mt-2 font-serif text-3xl font-bold text-forest sm:text-4xl">Hecho artesanalmente para disfrutar</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-coffee/75">Sabores preparados con dedicación, para compartir momentos especiales.</p>
-        </div>
-        <div className="grid gap-5 lg:grid-cols-2">
-          <BannerPromocional
-            eyebrow="Horneado artesanal"
-            titulo="Panadería para compartir"
-            descripcion="Roscas, chimas y empanadas elaboradas artesanalmente. Coordinamos las entregas para los sábados."
-            href="/tienda?categoria=panaderia-y-reposteria"
-            cta="Ver panadería"
-            image={imagenBanner("panaderia-y-reposteria")}
-            alt="Panadería artesanal de Elixir Natural"
-          />
-          <BannerPromocional
-            eyebrow="Un momento especial"
-            titulo="Postres por encargo"
-            descripcion="Preparaciones frescas y deliciosas. Solicita tu postre con 48 horas de anticipación."
-            href="/tienda?categoria=postres"
-            cta="Encargar postre"
-            image={imagenBanner("postres")}
-            alt="Postre artesanal de Elixir Natural"
-          />
+      {/* Banners especialidades — rediseñado */}
+      <section className="mx-auto max-w-6xl px-4 pt-14 sm:pt-20">
+        <ScrollReveal>
+          <div className="mb-8 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-honey-dark sm:text-xs">Especialidades</p>
+            <h2 className="mt-2 font-serif text-2xl font-bold text-forest sm:text-3xl lg:text-4xl">Hecho artesanalmente</h2>
+          </div>
+        </ScrollReveal>
+        <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+          <ScrollReveal delay={1}>
+            <BannerPromocional
+              eyebrow="Horneado a leña"
+              titulo="Panadería artesanal"
+              descripcion="Roscas, chimas y empanadas desde Samaipata. Entregas los sábados."
+              href="/tienda?categoria=panaderia-y-reposteria"
+              cta="Ver panadería"
+              image={imagenBanner("panaderia-y-reposteria")}
+              alt="Panadería artesanal de Elixir Natural"
+            />
+          </ScrollReveal>
+          <ScrollReveal delay={2}>
+            <BannerPromocional
+              eyebrow="Por encargo"
+              titulo="Postres frescos"
+              descripcion="Cheesecakes y helados preparados con 48 horas de anticipación."
+              href="/tienda?categoria=postres"
+              cta="Encargar postre"
+              image={imagenBanner("postres")}
+              alt="Postre artesanal de Elixir Natural"
+            />
+          </ScrollReveal>
         </div>
       </section>
 
@@ -218,67 +229,67 @@ export default async function Home() {
         />
       ))}
 
-      {/* Proceso */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20">
-        <h2 className="text-center font-serif text-3xl font-bold text-forest sm:text-4xl">Hecho con tiempo</h2>
-        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-coffee/80">Lo bueno no se apura. Así trabajamos cada producto.</p>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {[
-            { Icon: Leaf, t: "Pan fresco", d: "Lo preparamos con ingredientes simples y se vende por unidad." },
-            { Icon: Droplets, t: "Kéfir por encargo", d: "Si no hay en stock, lo preparamos: hasta 48 horas." },
-            { Icon: Snowflake, t: "Entrega refrigerada", d: "El kéfir llega en frío para que conserve todo." },
-          ].map(({ Icon, t, d }) => (
-            <div key={t} className="rounded-2xl border border-beige-dark bg-beige p-6 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-forest text-honey"><Icon size={22} /></span>
-              <h3 className="mt-3 font-serif text-lg font-bold text-forest">{t}</h3>
-              <p className="mt-1 text-sm text-coffee/80">{d}</p>
-            </div>
+      {/* Cómo comprar — rediseñado */}
+      <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-24">
+        <ScrollReveal>
+          <div className="text-center">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-honey-dark sm:text-xs">Simple y directo</p>
+            <h2 className="mt-2 font-serif text-2xl font-bold text-forest sm:text-3xl lg:text-4xl">Cómo comprar</h2>
+          </div>
+        </ScrollReveal>
+        <div className="mt-8 grid gap-4 sm:mt-10 md:grid-cols-3 md:gap-6">
+          {pasos.map((s, i) => (
+            <ScrollReveal key={s.n} delay={i + 1}>
+              <div className="relative rounded-2xl border border-beige-dark/60 bg-white p-6 text-center transition hover:border-honey/50 hover:shadow-sm">
+                <span className="font-serif text-3xl font-bold text-honey/40">{s.n}</span>
+                <h3 className="mt-2 font-serif text-lg font-bold text-forest">{s.t}</h3>
+                <p className="mt-1.5 text-sm text-coffee/70">{s.d}</p>
+              </div>
+            </ScrollReveal>
           ))}
         </div>
       </section>
 
-      {/* Cómo comprar */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20">
-        <h2 className="text-center font-serif text-3xl font-bold text-forest sm:text-4xl">Cómo comprar</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {pasos.map((s) => (
-            <div key={s.n} className="rounded-2xl border border-beige-dark bg-white p-6 text-center">
-              <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-honey font-serif text-lg font-bold text-forest-dark">{s.n}</span>
-              <h3 className="mt-3 font-serif text-lg font-bold text-forest">{s.t}</h3>
-              <p className="mt-1 text-sm text-coffee/80">{s.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="mx-auto max-w-3xl px-4 pt-16 sm:pt-20">
-        <h2 className="text-center font-serif text-3xl font-bold text-forest sm:text-4xl">Preguntas frecuentes</h2>
-        <div className="mt-6 space-y-3">
+      {/* FAQ — rediseñado */}
+      <section className="mx-auto max-w-2xl px-4 pt-16 sm:pt-24">
+        <ScrollReveal>
+          <h2 className="text-center font-serif text-2xl font-bold text-forest sm:text-3xl">Preguntas frecuentes</h2>
+        </ScrollReveal>
+        <div className="mt-8 divide-y divide-beige-dark/60 rounded-2xl border border-beige-dark/60 bg-white">
           {[
-            { q: "¿Cómo hago un pedido?", a: "Agrega lo que quieras al carrito y finaliza tu pedido, o escríbenos por WhatsApp." },
-            { q: "¿Cuánto tarda el kéfir?", a: "Si hay en stock, se entrega normal. Si no, se prepara por encargo en hasta 48 horas." },
-            { q: "¿Cómo se coordina la entrega?", a: "Después de tu pedido te escribimos por WhatsApp para acordar los detalles." },
+            { q: "¿Cómo hago un pedido?", a: "Agregá lo que quieras al carrito y finalizá tu pedido, o escribinos por WhatsApp." },
+            { q: "¿Cuánto tarda el kéfir por encargo?", a: "Si hay en stock, se entrega normal. Si no, lo preparamos en hasta 48 horas." },
+            { q: "¿Cómo se coordina la entrega?", a: "Después de tu pedido te escribimos por WhatsApp para acordar día, hora y lugar." },
+            { q: "¿La panadería se puede pedir cualquier día?", a: "Los pedidos de panadería se reciben de lunes a viernes y se entregan los sábados." },
           ].map((f) => (
-            <details key={f.q} className="group rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
-              <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 font-semibold text-forest">{f.q}<span className="text-honey-dark transition group-open:rotate-45">+</span></summary>
-              <p className="mt-2 text-sm text-coffee/80">{f.a}</p>
+            <details key={f.q} className="group px-5 py-4">
+              <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-forest sm:text-base">
+                {f.q}
+                <ChevronDown size={18} className="shrink-0 text-coffee/40 transition-transform duration-300 group-open:rotate-180" />
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-coffee/70">{f.a}</p>
             </details>
           ))}
         </div>
       </section>
 
-      {/* CTA WhatsApp */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:pt-20">
-        <div className="flex flex-col items-center gap-4 rounded-3xl bg-forest px-6 py-10 text-center text-beige md:flex-row md:justify-between md:text-left">
-          <div>
-            <h2 className="font-serif text-3xl font-bold sm:text-4xl">¿Tienes dudas sobre un producto?</h2>
-            <p className="mt-1 text-sm text-beige-dark">Escríbenos por WhatsApp y te ayudamos con tu pedido.</p>
+      {/* CTA WhatsApp — rediseñado */}
+      <section className="mx-auto max-w-6xl px-4 pb-10 pt-16 sm:pt-24">
+        <ScrollReveal>
+          <div className="relative overflow-hidden rounded-2xl bg-forest px-6 py-10 text-center sm:rounded-3xl sm:px-10 sm:py-14">
+            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-honey/10" />
+            <div className="absolute -bottom-6 -left-6 h-28 w-28 rounded-full bg-honey/5" />
+            <div className="relative">
+              <h2 className="font-serif text-2xl font-bold text-beige sm:text-3xl lg:text-4xl">¿Tenés dudas?</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm text-beige-dark/80">
+                Escribinos por WhatsApp y te ayudamos a elegir o coordinar tu pedido.
+              </p>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-7 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:shadow-xl hover:brightness-110 active:scale-95">
+                <WhatsAppIcon size={20} /> Escribir por WhatsApp
+              </a>
+            </div>
           </div>
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 active:scale-95">
-            <WhatsAppIcon size={20} /> Escribir por WhatsApp
-          </a>
-        </div>
+        </ScrollReveal>
       </section>
     </>
   );
