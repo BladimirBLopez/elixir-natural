@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Toaster } from "sonner";
@@ -8,7 +7,7 @@ import { salirAccion } from "../../app/admin/cambiar-clave/actions";
 import Campana from "./Campana";
 import {
   LayoutDashboard, Package, Boxes, ClipboardList, Users, ShoppingCart,
-  Wallet, UserCog, KeyRound, LogOut, Menu as IconoMenu, X, ShoppingBag, Settings, ExternalLink,
+  Wallet, LogOut, Menu as IconoMenu, X, ShoppingBag, Settings, ExternalLink,
 } from "lucide-react";
 
 const GRUPOS = [
@@ -80,10 +79,9 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
   }
 
   const sistema = [
-    ...(rol === "admin" ? [{ href: "/admin/usuarios", label: "Usuarios", icon: UserCog }, { href: "/admin/configuracion", label: "Configuración", icon: Settings }] : []),
-    { href: "/admin/cuenta", label: "Mi cuenta", icon: KeyRound },
+    ...(rol === "admin" ? [{ href: "/admin/configuracion", label: "Configuración", icon: Settings }] : []),
   ];
-  const grupos = [...GRUPOS, { t: "Sistema", items: sistema }];
+  const grupos = [...GRUPOS, ...(sistema.length ? [{ t: "Sistema", items: sistema }] : [])];
   const inicial = (nombre || "U").trim().charAt(0).toUpperCase();
 
   const sideLink = (it) => {
