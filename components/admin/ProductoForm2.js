@@ -36,7 +36,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
     category: producto?.category_id ? String(producto.category_id) : categories[0] ? String(categories[0].id) : "",
     description: producto ? producto.description || "" : "",
     cold: producto ? !!producto.requires_cold_chain : false,
-    modalidad: producto ? producto.sale_mode || (producto.por_pedido ? "hybrid" : "stock") : "stock",
+    modalidad: producto ? producto.sale_mode || (producto.por_pedido ? "make_to_order" : "stock") : "stock",
     leadHours: producto?.lead_hours ? String(producto.lead_hours) : "24",
     marca: producto ? marcaActual : "",
   });
