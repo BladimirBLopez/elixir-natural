@@ -2,36 +2,20 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { renombrarSeccionAccion, guardarDetallesSeccionAccion, eliminarSeccionAccion } from "../../app/admin/productos/secciones/actions";
+import { eliminarSeccionAccion } from "../../app/admin/productos/secciones/actions";
 import Ordenable from "./Ordenable";
 import { ordenarProductosSeccionAccion, asignarProductoSeccionAccion } from "../../app/admin/productos/orden-inicio/actions";
 
 const campo = "w-full rounded-lg border border-beige-dark bg-white px-3 py-2 text-sm text-coffee";
-const flecha = "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-beige-dark bg-white text-lg text-forest disabled:opacity-30";
 
 export default function SeccionEditor({ seccion, productos, otras, candidatos, solo }) {
   const router = useRouter();
   const [pend, start] = useTransition();
-  const [nombre, setNombre] = useState(seccion.name);
-  const [desc, setDesc] = useState(seccion.description || "");
   const [conf, setConf] = useState(false);
   const [quitando, setQuitando] = useState(null);
   const [destino, setDestino] = useState("");
   const [agregar, setAgregar] = useState("");
-  const sinCambios = nombre.trim() === seccion.name && desc.trim() === (seccion.description || "");
 
-  function guardar() {
-    start(async () => {
-      if (nombre.trim() !== seccion.name) {
-        const r1 = await renombrarSeccionAccion({ id: seccion.id, name: nombre });
-        if (r1 && r1.error) return toast.error(r1.error);
-      }
-      const r2 = await guardarDetallesSeccionAccion({ id: seccion.id, description: desc, sort_order: seccion.sort_order || 0 });
-      if (r2 && r2.error) return toast.error(r2.error);
-      toast.success("Cambios guardados");
-      router.refresh();
-    });
-  }
   function ordenar(ids, deshacer) {
     start(async () => {
       const r = await ordenarProductosSeccionAccion({ categoria: seccion.id, ids });
@@ -58,21 +42,8 @@ export default function SeccionEditor({ seccion, productos, otras, candidatos, s
     });
   }
 
-  
   return (
     <div className="max-w-2xl space-y-4">
-      <div className="space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-forest">Nombre</label>
-          <input className={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-forest">Descripción (se ve en el inicio)</label>
-          <input className={campo} value={desc} maxLength={120} onChange={(e) => setDesc(e.target.value)} placeholder="Ej: Todo lo que sale del horno." />
-        </div>
-        <button type="button" onClick={guardar} disabled={pend || sinCambios || nombre.trim().length < 2} className="min-h-[44px] w-full rounded-lg bg-forest px-3 py-2 text-sm font-medium text-cream disabled:opacity-40">{pend ? "Guardando..." : "Guardar cambios"}</button>
-      </div>
-
       <div className="space-y-2 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm">
         <p className="text-sm font-semibold text-forest">Productos de esta sección</p>
         <p className="text-xs text-coffee/70">Los primeros 4 se ven en el inicio. Arrástralos desde ≡.</p>
