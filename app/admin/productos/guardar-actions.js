@@ -30,10 +30,10 @@ const esquema = z.object({
 
 function traducir(e) {
   const msg = String(e && e.message ? e.message : e);
-  if (msg.includes("CODIGO_REPETIDO")) return "Ese código de barras ya lo usa otro producto";
-  if (msg.includes("CATEGORIA_NO_EXISTE")) return "La sección no existe";
+  if (msg.includes("CODIGO_REPETIDO")) return "Ese codigo de barras ya lo usa otro producto";
+  if (msg.includes("CATEGORIA_NO_EXISTE")) return "La seccion no existe";
   if (msg.includes("PRODUCTO_NO_EXISTE")) return "Producto no encontrado";
-  if (msg.includes("FORMATO_AJENO")) return "Una presentación no pertenece a este producto";
+  if (msg.includes("FORMATO_AJENO")) return "Una presentacion no pertenece a este producto";
   if (msg.includes("DATOS_PRODUCTO")) return "Revisa el nombre y las presentaciones";
   return "PRO-530: no se pudo guardar el producto. Avisa al administrador.";
 }
@@ -41,11 +41,11 @@ function traducir(e) {
 export async function guardarProductoCompletoAccion(datos) {
   const yo = await exigirAdmin();
   const ok = esquema.safeParse(datos);
-  if (!ok.success) return { error: "Revisa el nombre, la sección y que cada precio sea mayor a 0" };
+  if (!ok.success) return { error: "Revisa el nombre, la seccion y que cada precio sea mayor a 0" };
   const d = ok.data;
-  if (d.modalidad === "scheduled" && d.variants.some((v) => !v.unitsPerPack)) return { error: "Indica cuántas unidades trae cada paquete" };
+  if (d.modalidad === "scheduled" && d.variants.some((v) => !v.unitsPerPack)) return { error: "Indica cuantas unidades trae cada paquete" };
   const codigos = d.variants.map((v) => (v.barcode || "").trim()).filter((c) => c);
-  if (new Set(codigos).size !== codigos.length) return { error: "Hay un código de barras repetido en este producto" };
+  if (new Set(codigos).size !== codigos.length) return { error: "Hay un codigo de barras repetido en este producto" };
   let id = d.id || null;
   let slug = "";
   try {
@@ -53,7 +53,7 @@ export async function guardarProductoCompletoAccion(datos) {
     if (!id) {
       if (codigos.length > 0) {
         const rep = await sql`select sku from variants where sku in (select jsonb_array_elements_text(${JSON.stringify(codigos)}::jsonb)) limit 1`;
-        if (rep[0]) return { error: "El código de barras " + rep[0].sku + " ya existe en otro producto" };
+        if (rep[0]) return { error: "El codigo de barras " + rep[0].sku + " ya existe en otro producto" };
       }
       const nuevos = d.variants.map((v) => ({ label: v.label, price: v.price, cost: v.cost, min_stock: v.minStock }));
       const r = await sql`select crear_producto(${d.name}::text, ${d.category}::int, ${d.description || null}::text, ${d.coldChain}::boolean, ${JSON.stringify(nuevos)}::jsonb, ${yo.id}::int) as r`;
@@ -79,7 +79,14 @@ export async function guardarProductoCompletoAccion(datos) {
       await sql`update products set production_schedule_id = (select id from production_schedules where code = 'panaderia-semanal' limit 1) where id = ${id} and production_schedule_id is null and sale_mode = 'scheduled'`;
     }
     for (const v of d.variants) {
-      if (v.unitsPerPack) await sql`update variants set units_per_pack = ${v.unitsPerPack}::int where product_id = ${id}::int and label = ${v.label}::text`;
+      if (v.unitsPerPack !== undefined) {
+        const pack = v.unitsPerPack || null;
+        if (v.id) {
+          await sql`update variants set units_per_pack = ${pack}::int where id = ${v.id}::int and product_id = ${id}::int`;
+        } else {
+          await sql`update variants set units_per_pack = ${pack}::int where product_id = ${id}::int and label = ${v.label}::text and units_per_pack is distinct from ${pack}::int`;
+        }
+      }
     }
     const f = await sql`select slug from products where id = ${id} limit 1`;
     slug = f[0] ? f[0].slug : "";
