@@ -13,7 +13,7 @@ import {
 
 const GRUPOS = [
   { t: "Ventas", items: [
-    { href: "/admin/venta-rapida", label: "Venta rapida", icon: ShoppingBag },
+    { href: "/admin/venta-rapida", label: "Venta rápida", icon: ShoppingBag },
     { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList },
     { href: "/admin/clientes", label: "Clientes", icon: Users },
   ] },
@@ -43,30 +43,20 @@ function isActive(path, href) {
 function BotonSalir({ claro }) {
   return (
     <form action={salirAccion}>
-      <button
-        type="submit"
-        className={
-          "flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey " +
-          (claro ? "text-coffee hover:bg-beige" : "text-cream/75 hover:bg-white/10 hover:text-white")
-        }
-      >
-        <LogOut size={18} />
-        Salir
+      <button type="submit"
+        className={"flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-sm transition-all " +
+          (claro ? "text-coffee hover:bg-beige" : "text-slate-400 hover:bg-white/10 hover:text-white")}>
+        <LogOut size={18} /> Salir
       </button>
     </form>
   );
 }
 
-function Cabecera({ claro, inicial, nombre, rol }) {
+function Avatar({ inicial, size = "md" }) {
+  const s = size === "sm" ? "h-8 w-8 text-xs" : "h-9 w-9 text-sm";
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3 px-3 py-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-honey text-base font-bold text-white">
-        {inicial}
-      </div>
-      <div className="min-w-0">
-        <p className={"font-serif text-lg leading-tight " + (claro ? "text-coffee-dark" : "text-cream")}>Elixir Admin</p>
-        <p className={"mt-0.5 truncate text-xs " + (claro ? "text-coffee" : "text-cream/70")}>{nombre || "Usuario"} · {rol === "admin" ? "Administrador" : "Personal"}</p>
-      </div>
+    <div className={"flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-400 to-teal-600 font-bold text-white " + s}>
+      {inicial}
     </div>
   );
 }
@@ -75,6 +65,7 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
   const path = usePathname() || "";
   const [mas, setMas] = useState(false);
   const router = useRouter();
+
   useEffect(() => {
     const t = setInterval(() => {
       if (document.hidden) return;
@@ -89,38 +80,33 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
   }
 
   const sistema = [
-    ...(rol === "admin" ? [{ href: "/admin/usuarios", label: "Usuarios", icon: UserCog }, { href: "/admin/configuracion", label: "Configuracion", icon: Settings }] : []),
+    ...(rol === "admin" ? [{ href: "/admin/usuarios", label: "Usuarios", icon: UserCog }, { href: "/admin/configuracion", label: "Configuración", icon: Settings }] : []),
     { href: "/admin/cuenta", label: "Mi cuenta", icon: KeyRound },
   ];
   const grupos = [...GRUPOS, { t: "Sistema", items: sistema }];
+  const inicial = (nombre || "U").trim().charAt(0).toUpperCase();
 
-  const link = (it) => {
+  const sideLink = (it) => {
     const Icon = it.icon;
     const on = isActive(path, it.href);
     return (
-      <Link
-        key={it.href}
-        href={it.href}
-        aria-current={on ? "page" : undefined}
-        className={
-          "relative flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey " +
-          (on ? "bg-white/10 font-semibold text-white" : "text-cream/75 hover:bg-white/10 hover:text-white")
-        }
-      >
-        {on && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r bg-honey" />}
-        <Icon size={18} className={on ? "text-honey" : ""} />
+      <Link key={it.href} href={it.href} aria-current={on ? "page" : undefined}
+        className={"relative flex min-h-[40px] items-center gap-3 rounded-xl px-3 text-[13px] transition-all " +
+          (on ? "bg-white/10 font-semibold text-white" : "text-slate-400 hover:bg-white/8 hover:text-slate-200")}>
+        {on && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r bg-teal-400" />}
+        <Icon size={17} className={on ? "text-teal-400" : ""} />
         {it.label}
       </Link>
     );
   };
 
-  const menu = () => (
+  const sidebar = () => (
     <>
-      {link({ href: "/admin", label: "Dashboard", icon: LayoutDashboard })}
+      {sideLink({ href: "/admin", label: "Dashboard", icon: LayoutDashboard })}
       {grupos.map((g) => (
-        <div key={g.t} className="mt-4">
-          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-cream/50">{g.t}</p>
-          <div className="space-y-0.5">{g.items.map((it) => link(it))}</div>
+        <div key={g.t} className="mt-5">
+          <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">{g.t}</p>
+          <div className="space-y-0.5">{g.items.map(sideLink)}</div>
         </div>
       ))}
     </>
@@ -130,46 +116,31 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
     const Icon = it.icon;
     const on = isActive(path, it.href);
     return (
-      <Link
-        key={it.href}
-        href={it.href}
-        onClick={() => setMas(false)}
-        aria-current={on ? "page" : undefined}
-        className={
-          "flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 text-center text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest " +
-          (on ? "border-forest bg-forest/10 text-forest" : "border-beige-dark bg-cream text-coffee-dark")
-        }
-      >
-        <Icon size={24} className={on ? "text-forest" : "text-coffee"} />
+      <Link key={it.href} href={it.href} onClick={() => setMas(false)} aria-current={on ? "page" : undefined}
+        className={"flex min-h-[80px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 text-center text-xs font-medium transition-all " +
+          (on ? "border-forest bg-forest/8 text-forest" : "border-beige-dark bg-cream text-coffee-dark hover:border-forest/30")}>
+        <Icon size={22} className={on ? "text-forest" : "text-coffee/70"} />
         {it.label}
       </Link>
     );
   };
 
-  const inicial = (nombre || "U").trim().charAt(0).toUpperCase();
-
   const enBarra = [...BARRA, VENDER, ...BARRA_DER];
-  const menuActivo = !enBarra.some((i) => isActive(path, i.href));
   const venderActivo = isActive(path, VENDER.href);
 
   const tab = (on) =>
-    "flex flex-1 flex-col items-center justify-center gap-0.5 pb-1 pt-1.5 text-[11px] font-medium focus-visible:outline-none " +
-    (on ? "text-forest" : "text-coffee/70");
-
-  const icono = (on, Icon, label) => (
-    <>
-      <span className={"flex h-7 w-12 items-center justify-center rounded-full transition-colors " + (on ? "bg-forest/10" : "")}>
-        <Icon size={20} />
-      </span>
-      {label}
-    </>
-  );
+    "flex flex-1 flex-col items-center justify-center gap-0.5 pb-1 pt-1.5 text-[11px] font-medium transition-colors " +
+    (on ? "text-forest" : "text-coffee/50");
 
   const tabLink = (it) => {
     const on = isActive(path, it.href);
+    const Icon = it.icon;
     return (
       <Link key={it.href} href={it.href} aria-current={on ? "page" : undefined} className={tab(on)}>
-        {icono(on, it.icon, it.label)}
+        <span className={"flex h-7 w-12 items-center justify-center rounded-full transition-colors " + (on ? "bg-forest/10" : "")}>
+          <Icon size={20} />
+        </span>
+        {it.label}
       </Link>
     );
   };
@@ -177,41 +148,52 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
   return (
     <div className="min-h-screen bg-cream md:flex">
       <Toaster position="top-center" richColors />
-      <aside className="hidden overflow-y-auto bg-slate-900 p-3 md:fixed md:inset-y-0 md:flex md:w-60 md:flex-col">
-        <div className="flex border-b border-white/10"><Cabecera claro={false} inicial={inicial} nombre={nombre} rol={rol} /></div>
-        <div className="mt-2">{menu()}</div>
-        <div className="mt-auto border-t border-white/10 pt-3">
+
+      {/* ── Sidebar desktop ── */}
+      <aside className="hidden overflow-y-auto bg-slate-900 p-3 md:fixed md:inset-y-0 md:flex md:w-56 md:flex-col">
+        <div className="flex items-center gap-3 border-b border-white/10 px-3 py-4">
+          <Avatar inicial={inicial} />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-white">Elixir Admin</p>
+            <p className="truncate text-xs text-slate-400">{nombre || "Usuario"}</p>
+          </div>
+        </div>
+        <div className="mt-3 flex-1">{sidebar()}</div>
+        <div className="border-t border-white/10 pt-2">
           <BotonSalir claro={false} />
-          <Link href="/" className="block px-3 py-2 text-xs text-cream/70 hover:text-cream">Ver tienda</Link>
+          <Link href="/" className="flex items-center gap-2 px-3 py-2 text-xs text-slate-500 hover:text-slate-300">
+            <ExternalLink size={14} /> Ver tienda
+          </Link>
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1 md:ml-60">
-        <header className="sticky top-0 z-30 flex min-h-[56px] items-center gap-3 bg-slate-900 px-3 md:hidden" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
-          <button type="button" onClick={() => setMas(true)} aria-label="Abrir menu" aria-expanded={mas} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey"><IconoMenu size={24} /></button>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-honey text-sm font-bold text-white">{inicial}</div>
+      {/* ── Contenido ── */}
+      <div className="min-w-0 flex-1 md:ml-56">
+        {/* Header mobile */}
+        <header className="sticky top-0 z-30 flex min-h-[52px] items-center gap-3 bg-slate-900 px-3 md:hidden" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+          <button type="button" onClick={() => setMas(true)} aria-label="Menú" className="flex h-10 w-10 items-center justify-center rounded-xl text-white hover:bg-white/10">
+            <IconoMenu size={22} />
+          </button>
           <div className="min-w-0 flex-1">
-            <p className="font-serif text-base leading-tight text-cream">Elixir Admin</p>
-            <p className="truncate text-xs text-cream/70">{nombre || "Usuario"} · {rol === "admin" ? "Administrador" : "Personal"}</p>
+            <p className="text-sm font-semibold text-white">Elixir Admin</p>
           </div>
           <Campana avisos={avisos} oscuro />
-          <Link href="/" aria-label="Ver tienda" className="flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey"><ExternalLink size={22} /></Link>
+          <Link href="/" aria-label="Ver tienda" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10">
+            <ExternalLink size={20} />
+          </Link>
         </header>
+
         <div className="hidden justify-end px-8 pt-4 md:flex"><Campana avisos={avisos} /></div>
         <div className="p-4 pb-24 md:p-8 md:pb-8 md:pt-2">{children}</div>
       </div>
 
-      <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex min-h-[56px] border-t border-beige-dark bg-white md:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-      >
+      {/* ── Bottom nav mobile ── */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex min-h-[56px] border-t border-beige-dark bg-white/95 backdrop-blur-sm md:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
         {BARRA.map(tabLink)}
-        <Link
-          href={VENDER.href}
-          aria-current={venderActivo ? "page" : undefined}
-          className={"relative flex flex-1 flex-col items-center justify-end pb-1 text-[11px] font-semibold focus-visible:outline-none " + (venderActivo ? "text-forest" : "text-coffee/70")}
-        >
-          <span className="absolute -top-5 left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full bg-forest text-white shadow-lg ring-4 ring-white">
+        <Link href={VENDER.href} aria-current={venderActivo ? "page" : undefined}
+          className={"relative flex flex-1 flex-col items-center justify-end pb-1 text-[11px] font-semibold " + (venderActivo ? "text-forest" : "text-coffee/50")}>
+          <span className="absolute -top-5 left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full bg-forest text-white shadow-lg shadow-forest/25 ring-4 ring-white">
             <ShoppingBag size={22} />
           </span>
           {VENDER.label}
@@ -219,28 +201,37 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
         {BARRA_DER.map(tabLink)}
       </nav>
 
+      {/* ── Drawer mobile ── */}
       {mas && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMas(false)} />
-          <div
-            className="absolute inset-y-0 left-0 w-[88%] max-w-sm overflow-y-auto bg-white p-4 shadow-2xl"
-            style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))" }}
-          >
-            <div className="flex items-center justify-between border-b border-beige-dark">
-              <Cabecera claro={true} inicial={inicial} nombre={nombre} rol={rol} />
-              <button onClick={() => setMas(false)} aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center rounded-full text-coffee hover:bg-beige"><X size={22} /></button>
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMas(false)} />
+          <div className="absolute inset-y-0 left-0 w-[85%] max-w-sm overflow-y-auto bg-white shadow-2xl"
+            style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))" }}>
+            <div className="flex items-center justify-between border-b border-beige-dark p-4">
+              <div className="flex items-center gap-3">
+                <Avatar inicial={inicial} size="sm" />
+                <div>
+                  <p className="text-sm font-semibold text-coffee-dark">{nombre || "Usuario"}</p>
+                  <p className="text-xs text-coffee/60">{rol === "admin" ? "Administrador" : "Personal"}</p>
+                </div>
+              </div>
+              <button onClick={() => setMas(false)} aria-label="Cerrar" className="flex h-10 w-10 items-center justify-center rounded-xl text-coffee hover:bg-beige">
+                <X size={20} />
+              </button>
             </div>
-            <div className="mt-3 space-y-4">
+            <div className="p-4 space-y-5">
               {grupos.map((g) => (
                 <div key={g.t}>
-                  <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-coffee/70">{g.t}</p>
-                  <div className="grid grid-cols-3 gap-2">{g.items.map((it) => baldosa(it))}</div>
+                  <p className="px-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-coffee/50">{g.t}</p>
+                  <div className="grid grid-cols-3 gap-2">{g.items.map(baldosa)}</div>
                 </div>
               ))}
             </div>
-            <div className="mt-4 border-t border-beige-dark pt-3">
+            <div className="border-t border-beige-dark p-4">
               <BotonSalir claro={true} />
-              <Link href="/" className="block px-3 py-2 text-sm text-coffee">Ver tienda</Link>
+              <Link href="/" onClick={() => setMas(false)} className="flex items-center gap-2 px-3 py-2 text-sm text-coffee/60">
+                <ExternalLink size={14} /> Ver tienda
+              </Link>
             </div>
           </div>
         </div>

@@ -17,14 +17,17 @@
 }
 
 .tema-admin {
-  --c-forest: 4 120 87;
-  --c-forest-dark: 6 95 70;
-  --c-forest-light: 5 150 105;
-  --c-beige: 226 232 240;
-  --c-beige-dark: 203 213 225;
-  --c-cream: 238 242 247;
+  --c-forest: 15 118 110;
+  --c-forest-dark: 13 97 90;
+  --c-forest-light: 20 143 119;
+  --c-beige: 241 245 249;
+  --c-beige-dark: 226 232 240;
+  --c-cream: 248 250 252;
   --c-coffee: 71 85 105;
   --c-coffee-dark: 15 23 42;
+  --c-honey: 217 164 65;
+  --c-honey-dark: 184 134 43;
+  --c-honey-light: 240 210 140;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -34,25 +37,32 @@
 }
 
 html { scroll-behavior: smooth; }
-body { background: #fbf8f2; color: #3b2819; }
+body { background: #fbf8f2; color: #3b2819; -webkit-font-smoothing: antialiased; }
 ::selection { background: #d9a441; color: #142a1d; }
-
 :focus-visible { outline: 2px solid #d9a441; outline-offset: 2px; }
+
+/* — Tipografía global — */
+h1, h2, h3 { letter-spacing: -0.01em; }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-semibold text-beige shadow-sm transition hover:bg-forest-light active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-semibold text-beige shadow-sm transition-all hover:bg-forest-light hover:shadow-md active:scale-[0.97];
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-forest/30 bg-transparent px-6 py-3 text-sm font-semibold text-forest transition hover:border-forest hover:bg-beige active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-forest/30 bg-transparent px-6 py-3 text-sm font-semibold text-forest transition-all hover:border-forest hover:bg-beige active:scale-[0.97];
   }
-  .fade-up { animation: fadeUp 0.6s ease both; }
+  .fade-up { animation: fadeUp 0.5s ease both; }
   .titulo-pagina { @apply font-serif text-3xl font-bold leading-tight md:text-4xl; }
   .etiqueta { @apply text-xs font-semibold uppercase tracking-widest; }
+
+  /* Tarjetas con sombra sutil */
+  .card-elevada {
+    @apply rounded-2xl border border-beige-dark bg-white shadow-[0_1px_3px_0_rgb(0_0_0/0.04),0_1px_2px_-1px_rgb(0_0_0/0.04)];
+  }
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -66,7 +76,6 @@ body { background: #fbf8f2; color: #3b2819; }
 .linea-escaneo { animation: escaneo 2s ease-in-out infinite; }
 
 .solo-imprimir { display: none; }
-
 @page { size: A4; margin: 12mm; }
 
 @media print {
