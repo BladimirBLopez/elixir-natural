@@ -20,7 +20,7 @@ export default function InventarioPanel({ variantes = [] }) {
   const [pending, startT] = useTransition();
 
   const soloStock = variantes.filter(
-    (v) => v.modalidad === "stock" || v.modalidad === "hybrid"
+    (v) => v.modalidad === "stock"
   );
 
   const filtrados = soloStock.filter((v) => {

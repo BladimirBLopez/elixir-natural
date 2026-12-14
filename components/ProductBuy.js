@@ -21,7 +21,7 @@ export default function ProductBuy({ name, image, variants }) {
   const agotado = max === 0;
   const encargo = tipo === "encargo" ||
     tipo === "programado" ||
-    (tipo === "mixto" && qty > stock);
+    (tipo === "encargo" && qty > stock);
   const calendarioInactivo = tipo === "calendario_inactivo";
   const plazo = v.leadHoursMax && v.leadHoursMax > v.leadHours
     ? v.leadHours + "–" + v.leadHoursMax

@@ -10,7 +10,7 @@ export default async function InventarioPage() {
   const productos = variantes || [];
 
   const soloStock = productos.filter(
-    (v) => v.modalidad === "stock" || v.modalidad === "hybrid"
+    (v) => v.modalidad === "stock"
   );
   const agotados = soloStock.filter((v) => v.stock <= 0).length;
   const bajos = soloStock.filter((v) => v.stock > 0 && v.stock <= (v.min_stock || 0)).length;

@@ -6,7 +6,7 @@ const SIN = "Sin marca";
 export default function StockPorMarca({ stock, marcas }) {
   const [tab, setTab] = useState("Todos");
   const items = stock.map((s) => {
-    const pedido = s.modalidad !== "stock" && s.modalidad !== "hybrid";
+    const pedido = s.modalidad !== "stock";
     const sin = s.modalidad === "stock" && s.stock === 0;
     const bajo = !pedido && !sin && s.minimo > 0 && s.stock <= s.minimo;
     return { ...s, marca: s.marca || SIN, pedido, sin, bajo };

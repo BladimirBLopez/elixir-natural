@@ -8,11 +8,11 @@ import {
 
 const casos = [
   [null, false, "stock"],
-  [null, true, "hybrid"],
+  [null, true, "make_to_order"],
   ["stock", false, "stock"],
   ["make_to_order", true, "make_to_order"],
   ["scheduled", true, "scheduled"],
-  ["hybrid", true, "hybrid"]
+  ["make_to_order", true, "make_to_order"]
 ];
 
 for (const [mode, anterior, esperado] of casos) {
@@ -74,9 +74,9 @@ test("Calendario activo sin fecha no permite comprar", () => {
   }).max, 0);
 });
 
-test("Modalidad mixta admite cantidades adicionales", () => {
+test("Modalidad encargo admite cantidades adicionales", () => {
   assert.equal(disponibilidadVariante({
-    saleMode: "hybrid", stock: 2
+    saleMode: "make_to_order", stock: 2
   }).max, 20);
 });
 
