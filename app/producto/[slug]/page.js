@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Snowflake, Star, Truck } from "lucide-react";
+import { ArrowLeft, Snowflake, Star, Truck, Shield, Clock } from "lucide-react";
 import ProductBuy from "../../../components/ProductBuy";
 import ProductCard from "../../../components/ProductCard";
 import GaleriaProducto from "../../../components/GaleriaProducto";
 import CompartirProducto from "../../../components/CompartirProducto";
 import FichaProducto from "../../../components/FichaProducto";
+import ScrollReveal from "../../../components/ScrollReveal";
 import { getProduct, getProducts } from "../../../lib/catalog";
 import { ogImagen } from "../../../lib/og";
 
@@ -51,42 +52,88 @@ export default async function Producto({ params }) {
     .filter((x) => x.slug !== p.slug)
     .sort((a, b) => (b.categorySlug === p.categorySlug ? 1 : 0) - (a.categorySlug === p.categorySlug ? 1 : 0))
     .slice(0, 4);
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
-      <section className="mx-auto max-w-5xl px-4 py-8">
-        <nav className="flex flex-wrap items-center gap-1 text-sm text-coffee/70">
-          <Link href="/tienda" className="inline-flex items-center gap-1 transition hover:text-honey-dark"><ArrowLeft size={16} /> Tienda</Link>
+
+      {/* Breadcrumb */}
+      <div className="border-b border-beige-dark/50 bg-beige/50">
+        <nav className="mx-auto flex max-w-5xl items-center gap-1.5 px-4 py-3 text-sm text-coffee/60">
+          <Link href="/" className="transition hover:text-forest">Inicio</Link>
           <span>›</span>
-          <span className="font-medium text-forest">{p.name}</span>
+          <Link href="/tienda" className="transition hover:text-forest">Tienda</Link>
+          <span>›</span>
+          <span className="truncate font-medium text-forest">{p.name}</span>
         </nav>
-        <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-10">
-          <GaleriaProducto nombre={p.name} principal={p.image || null} extras={p.images || []}>
-            {p.featured ? (
-              <span className="flex items-center gap-1 rounded-full bg-honey px-3 py-1 text-xs font-semibold text-forest-dark"><Star size={12} /> Destacado</span>
-            ) : null}
-          </GaleriaProducto>
-          <div>
+      </div>
+
+      {/* Producto principal */}
+      <section className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
+        <div className="grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-14">
+          {/* Galería */}
+          <div className="relative">
+            <GaleriaProducto nombre={p.name} principal={p.image || null} extras={p.images || []}>
+              {p.featured ? (
+                <span className="flex items-center gap-1 rounded-full bg-honey px-3 py-1 text-xs font-semibold text-forest-dark"><Star size={12} /> Destacado</span>
+              ) : null}
+            </GaleriaProducto>
+          </div>
+
+          {/* Info */}
+          <div className="flex flex-col">
             <div className="flex items-start justify-between gap-3">
-              <h1 className="titulo-pagina text-forest">{p.name}</h1>
+              <h1 className="font-serif text-2xl font-bold leading-tight text-forest sm:text-3xl">{p.name}</h1>
               <CompartirProducto nombre={p.name} precio={desde} url={base + "/producto/" + p.slug} />
             </div>
+
+            {/* Compra */}
             <ProductBuy name={p.name} image={p.image || null} variants={p.variants} />
+
+            {/* Ficha del producto */}
             <FichaProducto saleMode={p.saleMode} brandOrigin={p.brandOrigin} categorySlug={p.categorySlug} />
+
+            {/* Garantías */}
+            <div className="mt-5 grid grid-cols-3 gap-2 border-t border-beige-dark/50 pt-5">
+              <div className="flex flex-col items-center gap-1 text-center">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest/[0.07] text-forest"><Shield size={15} /></span>
+                <span className="text-[10px] font-medium text-coffee/60 sm:text-[11px]">100% natural</span>
+              </div>
+              <div className="flex flex-col items-center gap-1 text-center">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest/[0.07] text-forest"><Snowflake size={15} /></span>
+                <span className="text-[10px] font-medium text-coffee/60 sm:text-[11px]">Cadena de frío</span>
+              </div>
+              <div className="flex flex-col items-center gap-1 text-center">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest/[0.07] text-forest"><Truck size={15} /></span>
+                <span className="text-[10px] font-medium text-coffee/60 sm:text-[11px]">Delivery</span>
+              </div>
+            </div>
           </div>
         </div>
+
+        {/* Descripción */}
         {p.description ? (
-          <div className="mt-8 rounded-2xl border border-beige-dark bg-white p-5">
+          <div className="mt-10 border-t border-beige-dark/50 pt-8">
             <h2 className="font-serif text-xl font-bold text-forest">Sobre este producto</h2>
-            <p className="mt-2 whitespace-pre-line text-coffee/80">{p.description}</p>
+            <p className="mt-3 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-coffee/75 sm:text-base">{p.description}</p>
           </div>
         ) : null}
       </section>
+
+      {/* Relacionados */}
       {relacionados.length > 0 ? (
-        <section className="mx-auto max-w-5xl px-4 pb-4 pt-6">
-          <h2 className="font-serif text-2xl font-bold text-forest">También te puede gustar</h2>
-          <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {relacionados.map((r) => <ProductCard key={r.id} p={r} />)}
+        <section className="bg-beige/50">
+          <div className="mx-auto max-w-5xl px-4 py-10 sm:py-14">
+            <ScrollReveal>
+              <h2 className="font-serif text-2xl font-bold text-forest">También te puede gustar</h2>
+            </ScrollReveal>
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+              {relacionados.map((r, i) => (
+                <ScrollReveal key={r.id} delay={Math.min(i + 1, 3)}>
+                  <ProductCard p={r} />
+                </ScrollReveal>
+              ))}
+            </div>
           </div>
         </section>
       ) : null}
