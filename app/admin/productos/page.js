@@ -13,12 +13,14 @@ export default async function AdminProductos({ searchParams }) {
   await exigirAdmin();
   const grupo = Number((await searchParams)?.grupo) || 0;
   const sql = getSql();
-  const [productos, marcas, filas] = await Promise.all([
+  const [productos, marcas, filas, cats] = await Promise.all([
     listarProductosAdmin(),
     sql`select id, name from brands order by name`,
-    sql`select id, brand_id from products`,
+    sql`select id, brand_id, category_id from products`,
+    sql`select id, name from categories order by sort_order, id`,
   ]);
   const marcaDe = Object.fromEntries(filas.map((f) => [f.id, f.brand_id]));
+  const catDe = Object.fromEntries(filas.map((f) => [f.id, f.category_id]));
   const nombreMarca = Object.fromEntries(marcas.map((m) => [m.id, m.name]));
   const conteo = {};
   let sinProveedor = 0;
@@ -31,6 +33,16 @@ export default async function AdminProductos({ searchParams }) {
     grupo === 0 ? productos
     : grupo === -1 ? productos.filter((p) => !marcaDe[p.id])
     : productos.filter((p) => marcaDe[p.id] === grupo);
+
+  // Agrupar por seccion (mismo orden que en la tienda)
+  const idsCat = new Set(cats.map((c) => c.id));
+  const grupos = [];
+  for (const c of cats) {
+    const items = visibles.filter((p) => catDe[p.id] === c.id);
+    if (items.length) grupos.push({ key: "c" + c.id, nombre: c.name, items });
+  }
+  const sinSeccion = visibles.filter((p) => !idsCat.has(catDe[p.id]));
+  if (sinSeccion.length) grupos.push({ key: "sin", nombre: "Sin sección", items: sinSeccion });
 
   const activos = productos.filter((p) => p.status === "published").length;
   const ocultos = productos.length - activos;
@@ -55,7 +67,7 @@ export default async function AdminProductos({ searchParams }) {
 
       {grupo === 0 && productos.length > 1 && (
         <p className="rounded-xl bg-beige p-3 text-xs text-coffee/70">
-          Usa las flechas para cambiar el orden en que aparecen en la tienda.
+          Las flechas cambian el orden dentro de cada sección. Toca el título de una sección para cerrarla o abrirla.
         </p>
       )}
 
@@ -75,8 +87,25 @@ export default async function AdminProductos({ searchParams }) {
           accion={<Boton href="/admin/productos" variante="secundario">Ver todos</Boton>}
         />
       )}
-      {visibles.map((p, i) => (
-        <ProductoFila key={p.id} p={p} primero={i === 0} ultimo={i === visibles.length - 1} ordenar={grupo === 0} proveedor={nombreMarca[marcaDe[p.id]] || ""} />
+      {grupos.map((g) => (
+        <details key={g.key} open>
+          <summary className="flex cursor-pointer items-center justify-between rounded-xl bg-beige px-3 py-2 text-sm font-semibold text-coffee">
+            <span>{g.nombre}</span>
+            <span className="text-xs font-normal text-coffee/70">{g.items.length}</span>
+          </summary>
+          <div className="mt-3 space-y-4">
+            {g.items.map((p, i) => (
+              <ProductoFila
+                key={p.id}
+                p={p}
+                primero={i === 0}
+                ultimo={i === g.items.length - 1}
+                ordenar={grupo === 0}
+                proveedor={nombreMarca[marcaDe[p.id]] || ""}
+              />
+            ))}
+          </div>
+        </details>
       ))}
     </div>
   );
