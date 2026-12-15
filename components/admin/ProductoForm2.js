@@ -30,6 +30,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
   const [fotosExtra, setFotosExtra] = useState([]);
   const [escN, setEscN] = useState(null);
   const [abierta, setAbierta] = useState(null);
+  const [pcts, setPcts] = useState({});
   const editando = !!producto;
   const [f, setF] = useState({
     name: producto ? producto.name : "",
@@ -47,6 +48,20 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
   );
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const setV = (n, k) => (e) => setVs(vs.map((v, i) => (i === n ? { ...v, [k]: e.target.value } : v)));
+  const precioDe = (costo, pct) => String(Math.round(costo * (1 + pct / 100) * 2) / 2);
+  const cambiarCosto = (n, t) => {
+    const c = num(t || 0); const pt = pcts[n]; const q = num(pt);
+    setVs(vs.map((v, i) => (i === n ? { ...v, cost: t, ...(c > 0 && pt !== undefined && pt !== "" && q >= 0 ? { price: precioDe(c, q) } : {}) } : v)));
+  };
+  const cambiarPct = (n, t) => {
+    setPcts({ ...pcts, [n]: t });
+    const c = num(vs[n].cost || 0); const q = num(t);
+    if (c > 0 && t !== "" && q >= 0) setVs(vs.map((v, i) => (i === n ? { ...v, price: precioDe(c, q) } : v)));
+  };
+  const cambiarPrecio = (n, t) => {
+    const r = { ...pcts }; delete r[n]; setPcts(r);
+    setVs(vs.map((v, i) => (i === n ? { ...v, price: t } : v)));
+  };
   const base = useRef(JSON.stringify({ f, vs }));
   const ult = useRef({ f, vs });
   ult.current = { f, vs };
@@ -173,8 +188,8 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
               {orig && !sinAviso && orig.stock !== undefined && (<div className={"flex items-center justify-between rounded-lg p-2.5 text-sm " + (Number(orig.stock) <= 0 ? "bg-red-50" : Number(orig.stock) <= Number(v.minStock || 0) ? "bg-honey/10" : "bg-forest/5")}><span className="text-coffee/70">En estante</span><span className={"font-bold " + (Number(orig.stock) <= 0 ? "text-red-600" : Number(orig.stock) <= Number(v.minStock || 0) ? "text-honey-dark" : "text-forest")}>{Number(orig.stock) + Number(orig.apartado || 0)}{Number(orig.apartado) > 0 ? " (" + orig.apartado + " apartados)" : ""}</span></div>)}
               {(<div><p className="text-sm font-medium text-forest">Se vende por</p><div className="mt-1 grid grid-cols-4 gap-2">{UNIDADES.map((o) => (<button key={o} type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: o } : x)))} className={chip(v.label === o)}>{o}</button>))}</div>{UNIDADES.includes(v.label) ? (<button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: "" } : x)))} className="mt-1 min-h-[44px] text-sm font-medium text-forest underline underline-offset-2">Otra unidad...</button>) : (<><input className={campo} list={"u-" + n} placeholder="Ej: Docena, 1 litro" value={v.label} onChange={setV(n, "label")} /><datalist id={"u-" + n}>{SUGERENCIAS.map((o) => <option key={o} value={o} />)}</datalist></>)}</div>)}
               {(v.label === "Paquete" || Number(v.pack) > 1) && <CampoTexto texto="Piezas por paquete" ayuda="Cuantas unidades trae cada paquete"><input className={campo} value={v.pack} onChange={(e) => { const p = e.target.value.replace(/\D/g, ""); setVs(vs.map((x, i) => (i === n ? { ...x, pack: p } : x))); }} inputMode="numeric" placeholder="Ej: 4" /></CampoTexto>}
-              {editando ? <div className="grid grid-cols-2 gap-3"><Dinero texto="Precio" ayuda="Lo que paga el cliente" value={v.price} onChange={setV(n, "price")} /><Dinero texto="Costo" ayuda="Tu costo" value={v.cost} onChange={setV(n, "cost")} /></div> : <Dinero texto="Precio" ayuda="Lo que paga el cliente" value={v.price} onChange={setV(n, "price")} />}
-              {editando && gana !== null && !Number.isNaN(gana) && c > 0 && (<div className={"flex items-center justify-between rounded-xl px-3 py-2 " + (gana < 0 ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700")}><span className="text-sm">{gana < 0 ? "Pierdes" : "Ganas"}</span><span className="font-bold">Bs {Math.abs(gana).toFixed(2).replace(/\.00$/, "")}{gana >= 0 && p > 0 ? " . " + Math.round((gana / p) * 100) + "%" : ""}</span></div>)}
+              {editando ? <div className="grid grid-cols-3 gap-2"><Dinero texto="Costo" ayuda="Tu costo" value={v.cost} onChange={(e) => cambiarCosto(n, e.target.value)} /><CampoTexto texto="Recargo %" ayuda="Sobre el costo"><div className="relative mt-1"><input className={campo} value={pcts[n] !== undefined ? pcts[n] : (c > 0 && p > 0 ? String(Math.round(((p - c) / c) * 100)) : "")} onChange={(e) => cambiarPct(n, e.target.value)} inputMode="decimal" placeholder="0" /></div></CampoTexto><Dinero texto="Precio" ayuda="Lo que paga el cliente" value={v.price} onChange={(e) => cambiarPrecio(n, e.target.value)} /></div> : <Dinero texto="Precio" ayuda="Lo que paga el cliente" value={v.price} onChange={setV(n, "price")} />}
+              {editando && gana !== null && !Number.isNaN(gana) && c > 0 && (<div className={"flex items-center justify-between rounded-xl px-3 py-2 " + (gana < 0 ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700")}><span className="text-sm">{gana < 0 ? "Pierdes" : "Ganas"}</span><span className="font-bold">Bs {Math.abs(gana).toFixed(2).replace(/\.00$/, "")}</span></div>)}
               {editando && !sinAviso && (<CampoTexto texto="Alerta stock bajo"><input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" placeholder="0" /></CampoTexto>)}
               <details className="rounded-xl border border-beige-dark/50 px-3"><summary className="flex min-h-[40px] cursor-pointer items-center justify-between text-xs font-medium text-coffee/60">Codigo de barras {v.barcode ? ". " + v.barcode : ""} <ChevronDown size={14} /></summary><div className="space-y-2 pb-3"><CampoTexto texto="Codigo de barras"><input className={campo} value={v.barcode} onChange={setV(n, "barcode")} /></CampoTexto><div className="flex gap-2"><button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, barcode: "EN" + String(Math.floor(Math.random() * 9000000000) + 1000000000) } : x)))} className="min-h-[44px] flex-1 rounded-xl border border-beige-dark bg-white px-3 text-sm font-medium text-coffee">Generar</button><button type="button" onClick={() => setEscN(n)} className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-forest px-3 text-sm font-medium text-white"><ScanLine size={16} /> Escanear</button></div></div></details>
             </div>);
