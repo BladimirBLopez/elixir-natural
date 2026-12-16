@@ -17,7 +17,7 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
 
   // Estado de disponibilidad
   let estadoColor = "bg-emerald-500";
-  let estadoTexto = "En stock";
+  let estadoTexto = "Disponible";
   if (agotado) {
     estadoColor = "bg-coffee/40";
     estadoTexto = programado ? "Por confirmar" : "Agotado";
@@ -26,7 +26,7 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
     estadoTexto = "Sábados";
   } else if (encargo) {
     estadoColor = "bg-blue-500";
-    estadoTexto = "Por encargo";
+    estadoTexto = "A pedido";
   }
 
   return (

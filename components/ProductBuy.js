@@ -82,7 +82,7 @@ export default function ProductBuy({ name, image, variants }) {
         </p>
       ) : encargo ? (
         <p className="mt-1 text-sm font-semibold text-honey-dark">
-          Por encargo · Preparación estimada: {plazo} horas.
+          A pedido · Preparación estimada: {plazo} horas.
           Fecha a confirmar.
         </p>
       ) : stock <= 5 ? (
