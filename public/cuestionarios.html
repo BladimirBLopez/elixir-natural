@@ -5,7 +5,7 @@
 <title>Preguntas de pedidos | Elixir Natural</title>
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="Preguntas de pedidos | Elixir Natural">
-<meta property="og:description" content="Son 9 preguntas cortas. Al final se envían por WhatsApp.">
+<meta property="og:description" content="Son 10 preguntas cortas. Al final se envían por WhatsApp.">
 <link rel="icon" href="/icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -27,8 +27,8 @@ header p{margin:12px 0 0;max-width:46ch;color:#dfe6d8}
 header{overflow:clip}header svg{overflow:visible;display:block;width:100%;height:auto;margin-top:20px}
 </style>
 <header><div class="in">
-  <h1>¿Cómo quieres manejar los pedidos?</h1>
-  <p>Son 9 preguntas. Toca la respuesta que más se parezca a lo que haces. Al final se envían por WhatsApp.</p>
+  <h1>Unas preguntas más</h1>
+  <p>Gracias por tus respuestas. Con estas 10 queda todo claro. Al final se envían por WhatsApp.</p>
   <svg viewBox="0 0 600 246" role="img" aria-label="Un frasco de miel para hoy, una botella de kéfir para mañana y unas roscas para el fin de semana">
     <rect x="-3000" y="168" width="6600" height="80" fill="#142a1d"/>
     <ellipse cx="104" cy="172" rx="66" ry="7" fill="#0d1d14"/><ellipse cx="300" cy="172" rx="50" ry="7" fill="#0d1d14"/><ellipse cx="488" cy="172" rx="92" ry="8" fill="#0d1d14"/>
@@ -58,8 +58,8 @@ textarea.txt{min-height:96px;resize:vertical;display:block;margin:0 0 30px}
 [hidden]{display:none!important}
 </style>
 <main class="in"><form id="f" novalidate><div id="qs"></div>
-  <fieldset><legend><small>Opcional</small><h2>¿Algo más que deba saber?</h2></legend>
-  <textarea class="txt" id="extra" aria-label="Algo más que deba saber" maxlength="400" placeholder="Por ejemplo: los lunes no entrego"></textarea></fieldset>
+  <fieldset><legend><small>Para terminar</small><h2>¿Dónde y a qué hora pueden recoger los pedidos?</h2></legend>
+  <textarea class="txt" id="extra" aria-label="Dónde y a qué hora pueden recoger" maxlength="400" placeholder="La dirección, los días y el horario. Si quieres, agrega algo más."></textarea></fieldset>
 </form></main>
 
 <style>
@@ -71,30 +71,31 @@ textarea.txt{min-height:96px;resize:vertical;display:block;margin:0 0 30px}
 </style>
 <div id="bar"><div class="in">
   <div id="pr"><i></i></div>
-  <a id="go" href="#q1" role="button">Faltan 9 preguntas</a>
+  <a id="go" href="#q1" role="button">Faltan 10 preguntas</a>
   <div id="fin" hidden aria-live="polite"><p>En WhatsApp, toca el botón de enviar para que lleguen tus respuestas.</p><button type="button" id="cp">¿No se abrió? Copia las respuestas</button></div>
 </div></div>
 
 <script>
 {
-const TEL='59169356292', K='preguntas-pedidos-v1', $=i=>document.getElementById(i);
+const TEL='59169356292', K='preguntas-pedidos-v2', $=i=>document.getElementById(i);
 const Q=[
- ['Un cliente pide miel, kéfir y roscas. ¿Cómo se lo entregas?','La miel ya la tienes, el kéfir lo preparas en un día y las roscas salen el fin de semana.',[['Todo junto el fin de semana','Un solo viaje. El cliente espera.'],['En dos viajes','Primero la miel y el kéfir, después las roscas. El cliente paga los dos envíos.'],['Que elija el cliente','']]],
- ['Si ya tienes kéfir hecho y te piden uno, ¿se lo das ese mismo día?','',[['Sí',''],['No, siempre lo preparo para cada pedido','']]],
- ['El pan del fin de semana, ¿quién elige si es sábado o domingo?','',[['El cliente',''],['Yo','']]],
- ['¿Hasta cuándo recibes pedidos de pan?','Hoy la página los recibe hasta el viernes a las 8 de la noche.',[['Así está bien','Viernes, 8 de la noche'],['A otra hora','','Escribe el día y la hora']]],
- ['Alguien pide pan, pero paga cuando ya cerraste los pedidos. ¿Qué hacemos?','',[['Pasa al siguiente fin de semana','La página le avisa sola.'],['Yo lo llamo y veo si alcanzo','']]],
- ['¿Cuántos paquetes de pan puedes hacer para un fin de semana?','Así la página no vende más de lo que alcanzas a hornear.',[['Tengo un máximo','','Escribe cuántos paquetes'],['Sin límite','']]],
- ['Si un producto se daña o no alcanzas a hacerlo, ¿qué prefieres?','El resto del pedido sí está listo.',[['Entregar lo demás','Y devolver el dinero de ese producto.'],['Esperar hasta tener todo',''],['Preguntarle al cliente','']]],
- ['¿Aceptas pago en efectivo?','',[['No, siempre por adelantado','Con QR o transferencia.'],['Sí, al entregar',''],['Solo si el cliente viene a recoger','']]],
- ['El cheesecake, ¿cuándo lo entregas?','',[['Cualquier día','Con 48 horas de aviso.'],['Solo el fin de semana','']]]
+ ['¿A dónde entregas a domicilio?','',[['Solo en Samaipata',''],['En Samaipata y Santa Cruz','']]],
+ ['¿Cuánto cuesta el envío?','Hoy la página solo dice que no está incluido.',[['Un precio fijo','','Escribe cuánto'],['Depende de la zona','','Escribe zonas y precios'],['Lo coordino con cada cliente','']]],
+ ['Un cliente quiere el kéfir primero y el pan después. ¿Quién paga el segundo envío?','',[['El cliente',''],['Yo',''],['Lo acordamos en cada caso','']]],
+ ['¿Entregas todo el pan el mismo día?','Dijiste que tú eliges entre sábado y domingo.',[['Sí, el mismo día para todos','Elijo una vez cada fin de semana.'],['No, depende de cada cliente','']]],
+ ['¿Qué productos te trae Caley?','Así la página sabe qué debes pedirle.',[['Solo los panes',''],['Los panes y otros','','Escribe cuáles']]],
+ ['El viernes a las 8 de la noche, ¿quieres que la página te arme el pedido para Caley?','Por ejemplo: 12 roscas y 8 chimas, listo para enviárselo por WhatsApp.',[['Sí',''],['No, lo hago yo','']]],
+ ['Si el cliente recoge y paga en efectivo, ¿cuánto tiempo le guardas el pedido?','Después se anula solo y el producto vuelve a la venta.',[['24 horas',''],['48 horas','']]],
+ ['Si va a recoger pan o algo por encargo, ¿puede pagar al recoger?','',[['No, eso se paga antes',''],['Paga la mitad antes',''],['Sí, paga todo al recoger','']]],
+ ['El cliente ya pagó y se arrepiente. ¿Le devuelves el dinero?','',[['Sí, siempre',''],['Solo si todavía no lo preparé ni lo pedí a Caley',''],['No','']]],
+ ['Falta un producto y el cliente no quiere esperar. ¿Qué haces?','Dijiste que prefieres esperar hasta tener todo.',[['Entrego lo demás','Y devuelvo el dinero de ese producto.'],['Se lo cambio por otro producto',''],['Devuelvo todo el dinero','']]]
 ];
 let S={r:{},t:{},x:''};
 Q.forEach(q=>q[2].push(['Otra respuesta','','Escríbela aquí']));
 $('qs').innerHTML=Q.map(([t,e,o],i)=>`<fieldset id="q${i+1}"><legend><small>Pregunta ${i+1} de ${Q.length}</small><h2>${t}</h2></legend>${e?`<p class="ej">${e}</p>`:''}<div class="op">${o.map(([b,s,p],j)=>`<label><input type="radio" name="r${i}" id="r${i}-${j}" value="${j}"><span><b>${b}</b>${s?`<span>${s}</span>`:''}</span>${p?`<input class="txt" id="t${i}-${j}" maxlength="200" placeholder="${p}" aria-label="${p}" hidden>`:''}</label>`).join('')}</div></fieldset>`).join('');
 const falta=i=>{const j=S.r[i];return j==null||(Q[i][2][j][2]&&!(S.t[i+'-'+j]||'').trim())};
 const resp=i=>{const j=S.r[i],[b,s,p]=Q[i][2][j],t=(S.t[i+'-'+j]||'').trim();return p?(b==='Otra respuesta'?t:b+': '+t):b+(s?' ('+s.replace(/\.$/,'')+')':'')};
-const texto=()=>'*Respuestas sobre los pedidos*\n\n'+Q.map((q,i)=>`*${i+1}. ${q[0]}*\n${resp(i)}`).join('\n\n')+(S.x.trim()?'\n\n*Algo más*\n'+S.x.trim():'');
+const texto=()=>'*Respuestas sobre los pedidos (parte 2)*\n\n'+Q.map((q,i)=>`*${i+1}. ${q[0]}*\n${resp(i)}`).join('\n\n')+(S.x.trim()?'\n\n*Dónde y cuándo recogen*\n'+S.x.trim():'');
 function pintar(){
   Q.forEach((q,i)=>q[2].forEach((o,j)=>{$(`r${i}-${j}`).checked=S.r[i]===j;const c=$(`t${i}-${j}`);if(c){c.hidden=S.r[i]!==j;if(c.value!==(S.t[i+'-'+j]||''))c.value=S.t[i+'-'+j]||''}}));
   if($('extra').value!==S.x)$('extra').value=S.x;
