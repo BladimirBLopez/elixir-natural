@@ -50,6 +50,16 @@ export async function guardarProductoCompletoAccion(datos) {
   let slug = "";
   try {
     const sql = getSql();
+    if (d.modalidad === "scheduled") {
+      const calendario = await sql`
+        select id from production_schedules
+        where code = 'panaderia-semanal'
+        limit 1
+      `;
+      if (!calendario[0]) {
+        return { error: "No existe el calendario de produccion." };
+      }
+    }
     if (!id) {
       if (codigos.length > 0) {
         const rep = await sql`select sku from variants where sku in (select jsonb_array_elements_text(${JSON.stringify(codigos)}::jsonb)) limit 1`;
@@ -69,14 +79,31 @@ export async function guardarProductoCompletoAccion(datos) {
       const cambio = await sql`update products set brand_id = ${d.brandId}::int where id = ${id} and brand_id is distinct from ${d.brandId}::int returning id`;
       if (cambio[0]) await sql`insert into audit_log (user_id, action, entity, entity_id, detail) values (${yo.id}, 'asignar_marca', 'products', ${String(id)}, ${JSON.stringify({ marcaId: d.brandId })}::jsonb)`;
     }
-    if (d.porPedido !== undefined) {
-      await sql`update products set por_pedido = ${d.porPedido}, lead_hours = coalesce(${d.leadHours ?? null}::int, lead_hours) where id = ${id}`;
-    }
     if (d.modalidad) {
-      await sql`update products set sale_mode = ${d.modalidad}::text where id = ${id} and sale_mode is distinct from 'scheduled'`;
-    }
-    if (d.modalidad === "scheduled") {
-      await sql`update products set production_schedule_id = (select id from production_schedules where code = 'panaderia-semanal' limit 1) where id = ${id} and production_schedule_id is null and sale_mode = 'scheduled'`;
+      await sql`
+        update products set
+          sale_mode = ${d.modalidad}::text,
+          por_pedido = (${d.modalidad}::text <> 'stock'),
+          lead_hours = coalesce(${d.leadHours ?? null}::int, lead_hours),
+          production_schedule_id = case
+            when ${d.modalidad}::text = 'scheduled'
+            then coalesce(
+              production_schedule_id,
+              (select id from production_schedules
+               where code = 'panaderia-semanal'
+               limit 1)
+            )
+            else null
+          end
+        where id = ${id}
+      `;
+    } else if (d.porPedido !== undefined) {
+      await sql`
+        update products set
+          por_pedido = ${d.porPedido},
+          lead_hours = coalesce(${d.leadHours ?? null}::int, lead_hours)
+        where id = ${id}
+      `;
     }
     for (const v of d.variants) {
       if (v.unitsPerPack !== undefined) {

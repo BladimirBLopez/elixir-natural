@@ -62,7 +62,7 @@ export default function Navbar({ logo = "" }) {
             <Leaf size={14} className="text-honey" /> Entregas a domicilio en Samaipata
           </span>
           <span className="hidden items-center gap-1.5 sm:flex">
-            <Snowflake size={14} className="text-honey" /> Panadería: pedidos en la semana, entrega los sábados
+            <Snowflake size={14} className="text-honey" /> Panadería: pedidos en la semana, entregas sábados y domingos
           </span>
           <span className="hidden items-center gap-1.5 md:flex">
             <WhatsAppIcon size={14} className="text-honey" /> Pedidos por WhatsApp: 71312890

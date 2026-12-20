@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   ShoppingBag, ClipboardList, Package, Boxes, Factory,
   ChevronRight, AlertTriangle, TrendingUp, DollarSign,
-  Wallet, Settings, Users, ShoppingCart,
+  Wallet, Settings, Users, ShoppingCart, Truck,
 } from "lucide-react";
 import { usuarioActual } from "../../lib/guard";
 import { cargarDashboard } from "../../lib/services/dashboard";
@@ -41,7 +41,7 @@ function TareaCard({ href, icono: Icon, titulo, detalle, cantidad, alerta }) {
         <p className="text-sm font-bold text-forest-dark">{titulo}</p>
         {detalle && <p className="text-xs text-coffee/50">{detalle}</p>}
       </div>
-      {cantidad > 0 && (
+      {cantidad != null && (
         <span className={"flex h-7 min-w-[28px] items-center justify-center rounded-full px-2 text-xs font-bold text-white " + (alerta ? "bg-amber-500" : "bg-forest")}>
           {cantidad}
         </span>
@@ -75,17 +75,38 @@ export default async function AdminHome() {
     try { fin = await cargarFinanzas(); } catch { fin = null; }
   }
 
-  const pendientes = pedidos.filter((p) => p.estado === "pendiente").length;
-  const preparando = pedidos.filter((p) => p.estado === "preparando").length;
-  const sinPago = pedidos.filter((p) => p.pago === "pendiente" && p.estado !== "cancelado").length;
-  const porPreparar = produccion.filter(
-    (x) => ["planificado", "pendiente"].includes(x.situacion)
+  const sinPago = pedidos.filter(
+    (p) => p.tarea === "cobrar"
+  ).length;
+
+  const porPreparar = pedidos.filter(
+    (p) => p.tarea === "preparar"
+  ).length;
+
+  const porEntregar = pedidos.filter(
+    (p) => ["recoger", "enviar"].includes(p.tarea)
+  ).length;
+
+  const enCamino = pedidos.filter(
+    (p) => p.tarea === "en_camino"
+  ).length;
+
+  const porRevisar = pedidos.filter(
+    (p) => p.tarea === "revisar"
+  ).length;
+
+  const unidadesPreparar = produccion.filter(
+    (x) => x.situacion === "planificado"
   ).reduce((n, x) => n + x.cantidad, 0);
+
   const stockBajo = d.stock.filter(
     (s) => s.modalidad === "stock" && s.stock === 0
   ).length;
 
-  const hayTareas = pendientes > 0 || porPreparar > 0 || sinPago > 0 || preparando > 0;
+  const hayTareas = [
+    sinPago, porPreparar, porEntregar,
+    enCamino, porRevisar
+  ].some((n) => n > 0);
   const hora = new Date().toLocaleTimeString("es-BO", { timeZone: "America/La_Paz", hour: "2-digit", minute: "2-digit" });
   const saludo = (() => {
     const h = Number(hora.split(":")[0]);
@@ -129,28 +150,73 @@ export default async function AdminHome() {
         )}
       </div>
 
-      {/* ── Tareas pendientes ── */}
-      {hayTareas && (
-        <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-coffee/50">Qué hacer ahora</p>
-          {pendientes > 0 && (
-            <TareaCard href="/admin/pedidos?estado=pendiente" icono={AlertTriangle}
-              titulo="Pedidos por confirmar" detalle="Revisar y confirmar" cantidad={pendientes} alerta />
-          )}
-          {porPreparar > 0 && (
-            <TareaCard href="/admin/pedidos/preparar" icono={Factory}
-              titulo="Unidades por preparar" detalle="Hoja de producción" cantidad={porPreparar} alerta />
-          )}
-          {sinPago > 0 && (
-            <TareaCard href="/admin/pedidos?estado=preparando" icono={ClipboardList}
-              titulo="Sin pago registrado" detalle="Registrar pagos" cantidad={sinPago} />
-          )}
-          {preparando > 0 && (
-            <TareaCard href="/admin/pedidos?estado=preparando" icono={ClipboardList}
-              titulo="En preparación" detalle="Marcar como listos" cantidad={preparando} />
-          )}
-        </div>
-      )}
+      {/* Tareas operativas */}
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-coffee/50">
+          Qué hacer ahora
+        </p>
+
+        {!hayTareas && (
+          <p className="rounded-xl border border-beige-dark bg-white p-4 text-sm text-forest">
+            No tienes pedidos pendientes de atención.
+          </p>
+        )}
+
+        <TareaCard
+          href="/admin/pedidos?tarea=cobrar"
+          icono={Wallet}
+          titulo="Por cobrar"
+          detalle="Confirmar pagos recibidos"
+          cantidad={sinPago}
+          alerta={sinPago > 0}
+        />
+
+        <TareaCard
+          href="/admin/pedidos?tarea=preparar"
+          icono={Factory}
+          titulo="Por preparar"
+          detalle="Pedidos con elaboración pendiente"
+          cantidad={porPreparar}
+          alerta={porPreparar > 0}
+        />
+
+        {unidadesPreparar > 0 && (
+          <Link
+            href="/admin/pedidos/preparar"
+            className="flex min-h-[44px] items-center justify-between rounded-xl border border-beige-dark bg-white px-4 py-2 text-sm font-semibold text-forest"
+          >
+            <span>
+              Hoja de producción: {unidadesPreparar} presentaciones
+            </span>
+            <ChevronRight size={16} />
+          </Link>
+        )}
+
+        <TareaCard
+          href="/admin/pedidos?tarea=entregar"
+          icono={Package}
+          titulo="Por entregar"
+          detalle="Coordinar envío o recojo"
+          cantidad={porEntregar}
+        />
+
+        <TareaCard
+          href="/admin/pedidos?tarea=en_camino"
+          icono={Truck}
+          titulo="En camino"
+          detalle="Confirmar recepción del cliente"
+          cantidad={enCamino}
+        />
+
+        <TareaCard
+          href="/admin/pedidos?tarea=revisar"
+          icono={ClipboardList}
+          titulo="Por revisar"
+          detalle="Pedidos que requieren revisión"
+          cantidad={porRevisar}
+          alerta={porRevisar > 0}
+        />
+      </div>
 
       {/* ── Accesos rápidos ── */}
       <div>

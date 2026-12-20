@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { metodoDe, pasoPedido, mensajeWhatsApp } from "../lib/pedido-flujo.mjs";
+import { metodoDe, pasoPedido, mensajeWhatsApp, tareaPedido } from "../lib/pedido-flujo.mjs";
 
 test("metodoDe", () => {
   assert.equal(metodoDe("Recojo"), "recojo");
@@ -28,10 +28,112 @@ test("whatsapp", () => {
   assert.ok(mensajeWhatsApp({ ...b, estado: "preparando", metodo: "recojo" }).texto.includes("recoger"));
   assert.ok(mensajeWhatsApp({ ...b, estado: "preparando", metodo: "entrega" }).texto.includes("dirección"));
   assert.ok(mensajeWhatsApp({ ...b, estado: "entregado", metodo: "entrega" }).texto.includes("Gracias"));
-  assert.equal(mensajeWhatsApp({ ...b, estado: "cancelado", metodo: "entrega" }), null);
+  assert.ok(mensajeWhatsApp({
+    ...b, estado: "cancelado", metodo: "entrega"
+  }).texto.includes("anulado"));
 });
 test("enviado", () => {
   assert.equal(pasoPedido({ estado: "enviado", pago: "verificado", metodo: "entrega" }).titulo, "En camino");
   const m = mensajeWhatsApp({ code: "PED-0001", cliente: "Ana", estado: "enviado", pago: "verificado", metodo: "entrega" });
   assert.ok(m.texto.includes("camino"));
+});
+
+test("clasificacion operativa", () => {
+  const base = {
+    estado: "preparando",
+    pago: "verificado",
+    metodo: "entrega"
+  };
+
+  assert.equal(tareaPedido(base), "enviar");
+
+  assert.equal(tareaPedido({
+    ...base, metodo: "recojo"
+  }), "recoger");
+
+  assert.equal(tareaPedido({
+    ...base, porElaborar: 2
+  }), "preparar");
+
+  assert.equal(tareaPedido({
+    ...base, pago: "pendiente"
+  }), "cobrar");
+
+  assert.equal(tareaPedido({
+    ...base, pago: "reembolsado"
+  }), "cobrar");
+
+  assert.equal(tareaPedido({
+    ...base, estado: "enviado"
+  }), "en_camino");
+
+  assert.equal(tareaPedido({
+    ...base, estado: "enviado", pago: "reembolsado"
+  }), "cobrar");
+
+  assert.equal(tareaPedido({
+    ...base, estado: "entregado"
+  }), "entregado");
+
+  assert.equal(tareaPedido({
+    ...base, estado: "cancelado"
+  }), "cancelado");
+
+  assert.equal(tareaPedido({
+    ...base, estado: "pendiente"
+  }), "revisar");
+});
+
+
+test("whatsapp operativo", () => {
+  const base = {
+    code: "PED-0001",
+    cliente: "Ana Perez",
+    estado: "preparando",
+    pago: "verificado",
+    metodo: "entrega",
+    total: 85
+  };
+
+  const cobro = mensajeWhatsApp({
+    ...base,
+    estado: "pendiente",
+    pago: "pendiente"
+  });
+
+  assert.ok(cobro.texto.includes("Bs"));
+  assert.ok(cobro.texto.includes("85"));
+  assert.ok(cobro.texto.includes("pago completo"));
+
+  const produccion = mensajeWhatsApp({
+    ...base,
+    porElaborar: 2
+  });
+
+  assert.ok(produccion.texto.includes("pendiente de elaboración"));
+  assert.ok(!produccion.texto.includes("ya está listo"));
+
+  const recojo = mensajeWhatsApp({
+    ...base,
+    metodo: "recojo"
+  });
+
+  assert.ok(recojo.texto.includes("listo para recoger"));
+
+  const reembolso = mensajeWhatsApp({
+    ...base,
+    estado: "enviado",
+    pago: "reembolsado"
+  });
+
+  assert.ok(reembolso.texto.includes("pendiente de pago"));
+  assert.ok(!reembolso.texto.includes("va en camino"));
+
+  const revisar = mensajeWhatsApp({
+    ...base,
+    estado: "confirmado"
+  });
+
+  assert.ok(revisar.texto.includes("revisando"));
+  assert.ok(!revisar.texto.includes("ya está listo"));
 });

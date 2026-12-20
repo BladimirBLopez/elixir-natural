@@ -2,10 +2,9 @@
 import { usePathname } from "next/navigation";
 import TutorialFlotante from "./TutorialFlotante";
 
-const FORMULARIO = /^\/admin\/(productos\/(nuevo|\d+)|venta-rapida)\/?$/;
 
 export default function TutorialSolo() {
   const ruta = usePathname() || "";
-  if (FORMULARIO.test(ruta)) return null;
-  return <TutorialFlotante />;
+  // Siempre montado para que el recorrido siga al cambiar de pantalla; el boton solo sale en Inicio
+  return <TutorialFlotante conBoton={ruta === "/admin" || ruta === "/admin/"} />;
 }

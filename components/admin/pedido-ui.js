@@ -17,7 +17,12 @@ export const PAGOS = {
 };
 
 export function totalPedido(p) {
-  return p.items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+  if (p.total != null && Number.isFinite(Number(p.total))) {
+    return Number(p.total);
+  }
+  return p.items.reduce(
+    (s, i) => s + i.cantidad * i.precio, 0
+  );
 }
 
 export function EstadoBadge({ estado }) {

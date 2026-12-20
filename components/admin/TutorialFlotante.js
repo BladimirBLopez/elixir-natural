@@ -73,7 +73,7 @@ function tourActual(pathname) {
   return mejor;
 }
 
-export default function TutorialFlotante() {
+export default function TutorialFlotante({ conBoton = true }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menu, setMenu] = useState(false);
@@ -247,7 +247,7 @@ export default function TutorialFlotante() {
         </div>
       )}
 
-      {!tour && !menu && (
+      {conBoton && !tour && !menu && (
         <button
           data-tutorial
           onClick={() => setMenu(true)}

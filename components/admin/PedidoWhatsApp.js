@@ -8,8 +8,8 @@ function numeroWa(tel) {
   return null;
 }
 
-export default function PedidoWhatsApp({ code, cliente, telefono, estado, pago, metodo }) {
-  const m = mensajeWhatsApp({ code, cliente, estado, pago, metodo });
+export default function PedidoWhatsApp({ code, cliente, telefono, estado, pago, metodo, porElaborar, total }) {
+  const m = mensajeWhatsApp({ code, cliente, estado, pago, metodo, porElaborar, total });
   if (!m) return null;
   const num = numeroWa(telefono);
   if (!num) {

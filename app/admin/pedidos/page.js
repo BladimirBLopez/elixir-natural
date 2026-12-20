@@ -3,8 +3,10 @@ import { Search, SearchX, ClipboardList, ChevronRight, Factory } from "lucide-re
 import { usuarioActual } from "../../../lib/guard";
 import { listarPedidos, listarProduccion } from "../../../lib/services/pedidos-admin";
 import { fmt } from "../../../lib/catalog";
-import { ESTADOS, EstadoBadge, PagoBadge, totalPedido } from "../../../components/admin/pedido-ui";
+import { EstadoBadge, PagoBadge, totalPedido } from "../../../components/admin/pedido-ui";
 import { PageHeader, Card, EmptyState, Boton } from "../../../components/admin/ui";
+
+import { pasoPedido, metodoDe } from "../../../lib/pedido-flujo.mjs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pedidos | Admin" };
@@ -14,27 +16,77 @@ export default async function AdminPedidos({ searchParams }) {
   const [todos, produccion] = await Promise.all([listarPedidos(), listarProduccion()]);
 
   const totalPorPreparar = produccion.filter(
-    (x) => ["planificado", "pendiente"].includes(x.situacion)
+    (x) => x.situacion === "planificado"
   ).reduce((n, x) => n + x.cantidad, 0);
 
   const sp = (await searchParams) || {};
   const estado = sp.estado ? String(sp.estado) : "";
-  const q = sp.q ? String(sp.q).trim().toLowerCase().slice(0, 60) : "";
+  const q = sp.q
+    ? String(sp.q).trim().toLowerCase().slice(0, 60)
+    : "";
+
+  const filtros = [
+    { k: "activos", t: "Pendientes" },
+    { k: "cobrar", t: "Por cobrar" },
+    { k: "preparar", t: "Por preparar" },
+    { k: "entregar", t: "Por entregar" },
+    { k: "en_camino", t: "En camino" },
+    { k: "revisar", t: "Por revisar" },
+    { k: "historial", t: "Historial" },
+    { k: "todos", t: "Todos" },
+  ];
+
+  const filtro = filtros.some(
+    (f) => f.k === sp.tarea
+  )
+    ? String(sp.tarea)
+    : estado || q ? "todos" : "activos";
+
+  function coincide(p, k) {
+    if (k === "todos") return true;
+
+    if (k === "activos") {
+      return !["entregado", "cancelado"]
+        .includes(p.estado);
+    }
+
+    if (k === "historial") {
+      return ["entregado", "cancelado"]
+        .includes(p.estado);
+    }
+
+    if (k === "entregar") {
+      return ["recoger", "enviar"]
+        .includes(p.tarea);
+    }
+
+    return p.tarea === k;
+  }
 
   const porBusqueda = q
-    ? todos.filter((p) => p.id.toLowerCase().includes(q) || p.cliente.toLowerCase().includes(q))
+    ? todos.filter((p) =>
+        p.id.toLowerCase().includes(q) ||
+        p.cliente.toLowerCase().includes(q)
+      )
     : todos;
-  const lista = estado ? porBusqueda.filter((p) => p.estado === estado) : porBusqueda;
-  const cuenta = (k) => porBusqueda.filter((p) => p.estado === k).length;
 
-  const href = (e) => {
+  const lista = porBusqueda.filter(
+    (p) => coincide(p, filtro) &&
+      (!estado || p.estado === estado)
+  );
+
+  const cuenta = (k) =>
+    porBusqueda.filter((p) => coincide(p, k)).length;
+
+  const href = (k) => {
     const par = new URLSearchParams();
-    if (e) par.set("estado", e);
+    par.set("tarea", k);
     if (q) par.set("q", q);
-    const s = par.toString();
-    return "/admin/pedidos" + (s ? "?" + s : "");
+    return "/admin/pedidos?" + par.toString();
   };
-  const limpiarHref = estado ? "/admin/pedidos?estado=" + encodeURIComponent(estado) : "/admin/pedidos";
+
+  const limpiarHref =
+    "/admin/pedidos?tarea=" + encodeURIComponent(filtro);
 
   const chipCls = (on) =>
     "inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold transition-all active:scale-[0.97] " +
@@ -42,11 +94,11 @@ export default async function AdminPedidos({ searchParams }) {
   const pillCls = (on) =>
     "rounded-full px-1.5 text-xs font-bold " + (on ? "bg-white/20 text-white" : "bg-beige text-coffee/70");
 
-  const hayFiltro = Boolean(estado || q);
+  const hayFiltro = Boolean(estado || q || filtro !== "todos");
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Pedidos" subtitle={todos.length + " en total"} />
+      <PageHeader title="Pedidos" subtitle={cuenta("activos") + " pedidos activos"} />
 
       {totalPorPreparar > 0 && (
         <Link href="/admin/pedidos/preparar" className="flex items-center gap-3 rounded-2xl border-2 border-honey/40 bg-honey/10 p-4 transition-all hover:border-honey hover:shadow-md active:scale-[0.99]">
@@ -75,12 +127,16 @@ export default async function AdminPedidos({ searchParams }) {
 
       {/* ── Filtros ── */}
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-        <Link href={href("")} className={chipCls(!estado)}>
-          Todos <span className={pillCls(!estado)}>{porBusqueda.length}</span>
-        </Link>
-        {ESTADOS.filter((e) => !["confirmado", "enviado"].includes(e.k) || cuenta(e.k) > 0 || estado === e.k).map((e) => (
-          <Link key={e.k} href={href(e.k)} className={chipCls(estado === e.k)}>
-            {e.t} <span className={pillCls(estado === e.k)}>{cuenta(e.k)}</span>
+        {filtros.map((f) => (
+          <Link
+            key={f.k}
+            href={href(f.k)}
+            className={chipCls(filtro === f.k)}
+          >
+            {f.t}
+            <span className={pillCls(filtro === f.k)}>
+              {cuenta(f.k)}
+            </span>
           </Link>
         ))}
       </div>
@@ -90,8 +146,8 @@ export default async function AdminPedidos({ searchParams }) {
         <EmptyState icono={ClipboardList} title="Aún no hay pedidos" text="Cuando un cliente compre, el pedido aparece aquí." />
       )}
       {lista.length === 0 && todos.length > 0 && hayFiltro && (
-        <EmptyState icono={SearchX} title="Sin resultados" text="No hay pedidos con esa búsqueda."
-          accion={<Boton href="/admin/pedidos" variante="secundario">Ver todos</Boton>} />
+        <EmptyState icono={SearchX} title="Sin resultados" text="No hay pedidos en esta categoria."
+          accion={<Boton href={href("todos")} variante="secundario">Ver todos</Boton>} />
       )}
 
       <ul className="space-y-3">
@@ -111,7 +167,16 @@ export default async function AdminPedidos({ searchParams }) {
                 </div>
                 <div className="mt-3 flex items-center justify-between">
                   <div className="flex flex-wrap gap-2">
-                    <EstadoBadge estado={p.estado} />
+                    {["entregado", "cancelado"].includes(p.estado) ? (
+                      <EstadoBadge estado={p.estado} />
+                    ) : (
+                      <span className="rounded-full bg-beige px-3 py-1 text-xs font-bold text-forest">
+                        {pasoPedido({
+                          ...p,
+                          metodo: metodoDe(p.entrega)
+                        }).titulo}
+                      </span>
+                    )}
                     <PagoBadge pago={p.pago} />
                   </div>
                   <ChevronRight size={16} className="shrink-0 text-coffee/30" />

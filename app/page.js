@@ -199,7 +199,7 @@ export default async function Home() {
               <BannerPromocional
                 eyebrow="Horneado a leña"
                 titulo="Panadería artesanal"
-                descripcion="Roscas, chimas y empanadas desde Samaipata. Entregas los sábados."
+                descripcion="Roscas, chimas y empanadas desde Samaipata. Entregas sábados y domingos."
                 href="/tienda?categoria=panaderia-y-reposteria"
                 cta="Ver panadería"
                 image={imagenBanner("panaderia-y-reposteria")}
@@ -270,7 +270,7 @@ export default async function Home() {
             { q: "¿Cómo hago un pedido?", a: "Agregá lo que quieras al carrito y finalizá tu pedido, o escribinos por WhatsApp." },
             { q: "¿Cuánto tarda el kéfir a pedido?", a: "Si está disponible, se entrega normal. Si no, lo preparamos en hasta 48 horas." },
             { q: "¿Cómo se coordina la entrega?", a: "Después de tu pedido te escribimos por WhatsApp para acordar día, hora y lugar." },
-            { q: "¿La panadería se puede pedir cualquier día?", a: "Los pedidos de panadería se reciben de lunes a viernes y se entregan los sábados." },
+            { q: "¿La panadería se puede pedir cualquier día?", a: "Los pedidos de panadería se reciben de lunes a viernes. Requieren pago anticipado del 100 % y se entregan sábados y domingos, previa coordinación." },
           ].map((f) => (
             <details key={f.q} className="group px-5 py-4">
               <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-forest sm:text-base">

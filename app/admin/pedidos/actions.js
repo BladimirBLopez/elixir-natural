@@ -181,6 +181,8 @@ export async function registrarProduccionAccion(datos) {
         "Este producto no requiere elaboracion.",
       FALTA_PLANIFICACION:
         "Primero debe planificarse la elaboracion.",
+      FALTA_PAGO:
+        "Primero registra el pago completo verificado.",
       PRODUCCION_MODIFICADA:
         "La cantidad fue modificada. Recarga el pedido.",
       CANTIDAD_PRODUCCION_INVALIDA:

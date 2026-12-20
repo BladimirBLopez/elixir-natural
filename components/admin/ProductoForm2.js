@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Escaner from "./Escaner";
-import { Package, Tag, Plus, Trash2, Check, Snowflake, ChevronDown, ScanLine, Boxes, Info, Lock, FolderOpen, Eye, EyeOff } from "lucide-react";
+import { Package, Tag, Plus, Trash2, Check, Snowflake, ChevronDown, ScanLine, Boxes, Info, FolderOpen, Eye, EyeOff } from "lucide-react";
 import QuitarPresentacion from "./QuitarPresentacion";
 import { guardarProductoCompletoAccion } from "../../app/admin/productos/guardar-actions";
 import { guardarFotoAccion } from "../../app/admin/productos/foto-actions";
@@ -19,7 +19,7 @@ const UNIDADES = ["Unidad", "Litro", "Kilo", "Paquete"];
 const OPCIONES = [
   { v: "stock", t: "Solo stock", d: "Se vende mientras haya." },
   { v: "make_to_order", t: "A pedido (48h)", d: "Se prepara despues del pedido." },
-  { v: "scheduled", t: "Programada (sabado)", d: "Se pide en la semana, se entrega el sabado." },
+  { v: "scheduled", t: "Entrega programada (fines de semana)", d: "Según calendario de producción. Panadería Calei: sábado y domingo, con pago anticipado." },
 ];
 const SUGERENCIAS = ["Docena", "Media docena", "Bolsa", "Caja", "Frasco", "250 ml", "500 ml", "250 g", "500 g"];
 
@@ -83,7 +83,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
     start(async () => {
       const r = await guardarProductoCompletoAccion({
         id: producto ? producto.id : undefined, name: f.name, category: Number(f.category), brandId: f.marca ? Number(f.marca) : null, description: f.description, coldChain: f.cold,
-        ...(producto?.sale_mode === "scheduled" ? {} : { porPedido: f.modalidad !== "stock", modalidad: f.modalidad, leadHours: Number(f.leadHours) || 24 }),
+        porPedido: f.modalidad !== "stock", modalidad: f.modalidad, leadHours: Number(f.leadHours) || 24,
         featured: producto ? !!producto.featured : false,
         variants: vs.map((v) => ({ id: v.id || undefined, label: v.label, price: num(v.price), cost: num(v.cost || 0), minStock: num(v.minStock || 0), barcode: v.barcode, active: v.active, ...(num(v.pack) > 0 ? { unitsPerPack: num(v.pack) } : {}) })),
       });
@@ -97,7 +97,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
       }
     });
   }
-  const modoVenta = producto?.sale_mode === "scheduled" ? "scheduled" : f.modalidad;
+  const modoVenta = f.modalidad;
   const sinAviso = ["make_to_order", "scheduled"].includes(modoVenta);
   const sucio = JSON.stringify({ f, vs }) !== base.current;
   const catNombre = categories.find((c) => String(c.id) === f.category)?.name || "";
@@ -148,16 +148,12 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
           <ChevronDown size={18} className="shrink-0 text-coffee/60" />
         </summary>
         <div className="space-y-4 border-t border-beige-dark/70 p-4">
-          {producto?.sale_mode === "scheduled" ? (
-            <div className="flex gap-3 rounded-xl border border-forest bg-forest/5 p-3"><Lock size={18} className="mt-0.5 shrink-0 text-coffee/60" /><div><p className="font-semibold text-forest">{nombreModalidad(producto.sale_mode)}</p><p className="text-xs text-coffee/60">No se cambia desde aqui.</p></div></div>
-          ) : (
-            <div role="radiogroup" className="space-y-2">
-              {OPCIONES.filter((o) => !editando || o.v !== "scheduled").map((o) => {
+          <div role="radiogroup" className="space-y-2">
+              {OPCIONES.map((o) => {
                 const on = f.modalidad === o.v;
                 return (<button key={o.v} type="button" role="radio" aria-checked={on} onClick={() => setF({ ...f, modalidad: o.v, leadHours: o.v === "make_to_order" ? "48" : o.v === "scheduled" ? "24" : f.leadHours })} className={"flex min-h-[44px] w-full items-start gap-3 rounded-xl border p-3 text-left " + (on ? "border-forest bg-forest/5 ring-1 ring-forest" : "border-beige-dark bg-white")}><span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 " + (on ? "border-forest" : "border-beige-dark")}>{on && <span className="h-2.5 w-2.5 rounded-full bg-forest" />}</span><span><span className="block text-sm font-semibold text-forest">{o.t}</span><span className="block text-xs text-coffee/70">{o.d}</span></span></button>);
               })}
             </div>
-          )}
           
         </div>
       </details>
@@ -187,7 +183,7 @@ export default function ProductoForm2({ producto, categories, fotoSlot, marcas =
               </div>
               {orig && !sinAviso && orig.stock !== undefined && (<div className={"flex items-center justify-between rounded-lg p-2.5 text-sm " + (Number(orig.stock) <= 0 ? "bg-red-50" : Number(orig.stock) <= Number(v.minStock || 0) ? "bg-honey/10" : "bg-forest/5")}><span className="text-coffee/70">En estante</span><span className={"font-bold " + (Number(orig.stock) <= 0 ? "text-red-600" : Number(orig.stock) <= Number(v.minStock || 0) ? "text-honey-dark" : "text-forest")}>{Number(orig.stock) + Number(orig.apartado || 0)}{Number(orig.apartado) > 0 ? " (" + orig.apartado + " apartados)" : ""}</span></div>)}
               {(<div><p className="text-sm font-medium text-forest">Se vende por</p><div className="mt-1 grid grid-cols-4 gap-2">{UNIDADES.map((o) => (<button key={o} type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: o } : x)))} className={chip(v.label === o)}>{o}</button>))}</div>{UNIDADES.includes(v.label) ? (<button type="button" onClick={() => setVs(vs.map((x, i) => (i === n ? { ...x, label: "" } : x)))} className="mt-1 min-h-[44px] text-sm font-medium text-forest underline underline-offset-2">Otra unidad...</button>) : (<><input className={campo} list={"u-" + n} placeholder="Ej: Docena, 1 litro" value={v.label} onChange={setV(n, "label")} /><datalist id={"u-" + n}>{SUGERENCIAS.map((o) => <option key={o} value={o} />)}</datalist></>)}</div>)}
-              {(v.label === "Paquete" || Number(v.pack) > 1) && <CampoTexto texto="Piezas por paquete" ayuda="Cuantas unidades trae cada paquete"><input className={campo} value={v.pack} onChange={(e) => { const p = e.target.value.replace(/\D/g, ""); setVs(vs.map((x, i) => (i === n ? { ...x, pack: p } : x))); }} inputMode="numeric" placeholder="Ej: 4" /></CampoTexto>}
+              {(modoVenta === "scheduled" || v.label === "Paquete" || Number(v.pack) > 1) && <CampoTexto texto="Piezas por paquete" ayuda="Cuantas unidades trae cada paquete"><input className={campo} value={v.pack} onChange={(e) => { const p = e.target.value.replace(/\D/g, ""); setVs(vs.map((x, i) => (i === n ? { ...x, pack: p } : x))); }} inputMode="numeric" placeholder="Ej: 4" /></CampoTexto>}
               {editando ? <div className="grid grid-cols-3 gap-2"><Dinero texto="Costo" ayuda="Tu costo" value={v.cost} onChange={(e) => cambiarCosto(n, e.target.value)} /><CampoTexto texto="Recargo %" ayuda="Sobre el costo"><div className="relative mt-1"><input className={campo} value={pcts[n] !== undefined ? pcts[n] : (c > 0 && p > 0 ? String(Math.round(((p - c) / c) * 100)) : "")} onChange={(e) => cambiarPct(n, e.target.value)} inputMode="decimal" placeholder="0" /></div></CampoTexto><Dinero texto="Precio" ayuda="Lo que paga el cliente" value={v.price} onChange={(e) => cambiarPrecio(n, e.target.value)} /></div> : <Dinero texto="Precio" ayuda="Lo que paga el cliente" value={v.price} onChange={setV(n, "price")} />}
               {editando && gana !== null && !Number.isNaN(gana) && c > 0 && (<div className={"flex items-center justify-between rounded-xl px-3 py-2 " + (gana < 0 ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700")}><span className="text-sm">{gana < 0 ? "Pierdes" : "Ganas"}</span><span className="font-bold">Bs {Math.abs(gana).toFixed(2).replace(/\.00$/, "")}</span></div>)}
               {editando && !sinAviso && (<CampoTexto texto="Alerta stock bajo"><input className={campo} value={v.minStock} onChange={setV(n, "minStock")} inputMode="numeric" placeholder="0" /></CampoTexto>)}

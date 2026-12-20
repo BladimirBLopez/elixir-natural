@@ -97,20 +97,53 @@ export default async function AdminPedido({ params }) {
       {/* --- Acciones --- */}
       {!terminado && (
         <div className="no-imprimir space-y-3">
-          <Card>
-            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-coffee/40">Pago</p>
-            <PedidoPago code={p.id} pago={p.pago} estado={p.estado} esAdmin={u.role === "admin"} />
-          </Card>
+          {p.pago !== "verificado" && (
+            <Card>
+              <p className="mb-3 text-sm font-bold text-forest">
+                Confirmar pago recibido
+              </p>
+              {u.role === "admin" ? (
+                <PedidoPago
+                  code={p.id}
+                  pago={p.pago}
+                  estado={p.estado}
+                  esAdmin={true}
+                  total={totalPedido(p)}
+                />
+              ) : (
+                <p className="text-sm text-coffee/70">
+                  El administrador debe verificar el pago.
+                </p>
+              )}
+            </Card>
+          )}
 
           <Card>
             <p className="mb-3 text-xs font-bold uppercase tracking-widest text-coffee/40">Estado del pedido</p>
             <PedidoAcciones code={p.id} estado={p.estado} pago={p.pago} esAdmin={u.role === "admin"} items={p.items} metodo={metodoDe(p.entrega)} />
           </Card>
 
+          {p.pago === "verificado" && u.role === "admin" && (
+            <details className="rounded-2xl border border-beige-dark bg-white p-4">
+              <summary className="cursor-pointer text-sm font-semibold text-coffee">
+                Otras operaciones de pago
+              </summary>
+              <div className="mt-3">
+                <PedidoPago
+                  code={p.id}
+                  pago={p.pago}
+                  estado={p.estado}
+                  esAdmin={true}
+                  total={totalPedido(p)}
+                />
+              </div>
+            </details>
+          )}
+
           <Card>
             <p className="mb-3 text-xs font-bold uppercase tracking-widest text-coffee/40">Comunicación</p>
             <div className="flex flex-wrap gap-2">
-              <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} metodo={metodoDe(p.entrega)} />
+              <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} metodo={metodoDe(p.entrega)} porElaborar={porElaborar} total={totalPedido(p)} />
               <BotonImprimir texto="Imprimir ticket" />
             </div>
           </Card>
@@ -122,7 +155,7 @@ export default async function AdminPedido({ params }) {
         <div className="no-imprimir">
           <Card>
             <div className="flex flex-wrap gap-2">
-              <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} metodo={metodoDe(p.entrega)} />
+              <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} metodo={metodoDe(p.entrega)} porElaborar={porElaborar} total={totalPedido(p)} />
               <BotonImprimir texto="Imprimir ticket" />
             </div>
           </Card>

@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { registrarPagoAccion, reembolsarPagoAccion } from "../../app/admin/pedidos/pago-actions";
 import { claseBoton } from "./ui";
 
-export default function PedidoPago({ code, pago, estado, esAdmin }) {
+export default function PedidoPago({ code, pago, estado, esAdmin, total }) {
   const [pend, start] = useTransition();
   const [abierto, setAbierto] = useState(false);
   const [metodo, setMetodo] = useState("transferencia");
@@ -35,16 +35,35 @@ export default function PedidoPago({ code, pago, estado, esAdmin }) {
 
   return (
     <div className="w-full space-y-2">
-      <button
-        onClick={() => setAbierto(!abierto)}
-        disabled={pend}
-        className={claseBoton(verificado ? "peligroSuave" : "principal", "w-full sm:w-auto")}
-      >
-        {verificado ? "Reembolsar pago" : "Cobrar"}
-      </button>
-      {abierto && !verificado && (
+      {verificado && (
+        <button
+          type="button"
+          onClick={() => setAbierto(!abierto)}
+          disabled={pend}
+          className={claseBoton("peligroSuave", "w-full sm:w-auto")}
+        >
+          Reembolsar pago
+        </button>
+      )}
+
+      {!verificado && (
         <div className="space-y-2 rounded-xl border border-beige-dark bg-white p-3 shadow-sm">
-          <p className="text-xs text-coffee/70">Confirma solo si ya recibiste el dinero. Se registra el total del pedido.</p>
+          <div className="rounded-xl bg-beige p-4 text-center">
+            <p className="text-xs font-semibold uppercase text-coffee/60">
+              Importe total a cobrar
+            </p>
+            <p className="mt-1 text-3xl font-bold text-forest">
+              Bs {Number(total).toLocaleString("es-BO", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              })}
+            </p>
+          </div>
+
+          <p className="text-sm text-coffee/70">
+            Confirma únicamente cuando hayas recibido
+            el importe completo.
+          </p>
           <select value={metodo} onChange={(e) => setMetodo(e.target.value)} className={campo}>
             <option value="transferencia">Transferencia</option>
             <option value="efectivo">Efectivo</option>
@@ -57,8 +76,8 @@ export default function PedidoPago({ code, pago, estado, esAdmin }) {
       )}
       {abierto && verificado && (
         <div className="space-y-2 rounded-xl border border-beige-dark bg-white p-3 shadow-sm">
-          <input value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Motivo del reembolso" className={campo} />
-          <button onClick={reembolsar} disabled={pend} className={claseBoton("peligro", "w-full")}>
+          <input value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Motivo del reembolso" maxLength={200} className={campo} />
+          <button onClick={reembolsar} disabled={pend || motivo.trim().length < 3} className={claseBoton("peligro", "w-full")}>
             {pend ? "Guardando..." : "Confirmar reembolso"}
           </button>
         </div>

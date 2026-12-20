@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Snowflake, Star, MapPin } from "lucide-react";
 import { fmt, minPrice } from "../lib/catalog";
 import AddToCartButton from "./AddToCartButton";
+import { fichaProducto } from "../lib/producto-info.mjs";
 import { disponibilidadVariante, etiquetaPreparacion } from "../lib/comercial.mjs";
 
 export default function ProductCard({ p, ocultarDestacado = false }) {
@@ -9,6 +10,8 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
   const opciones = p.variants.map(disponibilidadVariante);
   const agotado = opciones.every((x) => x.max === 0);
   const programado = p.saleMode === "scheduled";
+  const info = fichaProducto(p);
+  const finSemana = programado && info.entrega === "Sábado y domingo";
   const encargo = !agotado && opciones.every(
     (x) => x.tipo === "encargo"
   );
@@ -23,7 +26,7 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
     estadoTexto = programado ? "Por confirmar" : "Agotado";
   } else if (programado) {
     estadoColor = "bg-amber-500";
-    estadoTexto = "Sábados";
+    estadoTexto = finSemana ? "Fines de semana" : "Sábados";
   } else if (encargo) {
     estadoColor = "bg-blue-500";
     estadoTexto = "A pedido";
@@ -82,7 +85,7 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
               )
             ) : (encargo || programado) ? (
               <Link href={href} className="btn-primary min-h-[42px] w-full px-3 text-xs sm:text-sm">
-                {programado ? "Pedir para sábado" : "Encargar"}
+                {programado ? (finSemana ? "Pedir para el fin de semana" : "Pedir para sábado") : "Encargar"}
               </Link>
             ) : multi ? (
               <Link href={href} className="btn-outline min-h-[42px] w-full px-3 text-xs sm:text-sm">Ver opciones</Link>

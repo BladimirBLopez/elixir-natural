@@ -22,8 +22,17 @@ function RegistroProduccion({ code, item }) {
     adicional > 0 &&
     adicional <= pendiente;
 
-  async function guardar() {
-    if (!valido || ocupado) return;
+  async function guardar(completar = false) {
+    const cantidadReal = completar
+      ? pendiente
+      : adicional;
+
+    if (
+      ocupado ||
+      !Number.isInteger(cantidadReal) ||
+      cantidadReal <= 0 ||
+      cantidadReal > pendiente
+    ) return;
 
     setOcupado(true);
 
@@ -32,7 +41,7 @@ function RegistroProduccion({ code, item }) {
         code,
         itemId: item.itemId,
         esperado: elaborado,
-        producido: elaborado + adicional
+        producido: elaborado + cantidadReal
       });
 
       if (!r?.ok) {
@@ -55,31 +64,52 @@ function RegistroProduccion({ code, item }) {
 
   return (
     <div className="mt-3 space-y-2">
-      <label className="block text-xs font-medium text-coffee">
-        Cantidad adicional elaborada
-        {item.piezasPorPaquete > 1
-          ? " (paquetes)"
-          : " (presentaciones)"}
-        <input
-          type="number"
-          min={1}
-          max={pendiente}
-          step={1}
-          inputMode="numeric"
-          value={cantidad}
-          onChange={(e) => setCantidad(e.target.value)}
-          disabled={ocupado}
-          className="mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3"
-        />
-      </label>
       <button
         type="button"
-        disabled={ocupado || !valido}
-        onClick={guardar}
+        disabled={ocupado || pendiente <= 0}
+        onClick={() => guardar(true)}
         className={claseBoton("principal", "w-full")}
       >
-        {ocupado ? "Registrando..." : "Registrar elaboracion"}
+        {ocupado
+          ? "Registrando..."
+          : "Completar elaboración (" + pendiente + ")"}
       </button>
+
+      <details className="rounded-xl border border-beige-dark p-3">
+        <summary className="cursor-pointer text-sm font-semibold text-coffee">
+          Registrar elaboración parcial
+        </summary>
+
+        <div className="mt-3 space-y-2">
+          <label className="block text-xs font-medium text-coffee">
+            Cantidad adicional elaborada
+            {item.piezasPorPaquete > 1
+              ? " (paquetes)"
+              : " (presentaciones)"}
+
+            <input
+              type="number"
+              min={1}
+              max={pendiente}
+              step={1}
+              inputMode="numeric"
+              value={cantidad}
+              onChange={(e) => setCantidad(e.target.value)}
+              disabled={ocupado}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3"
+            />
+          </label>
+
+          <button
+            type="button"
+            disabled={ocupado || !valido}
+            onClick={() => guardar(false)}
+            className={claseBoton("secundario", "w-full")}
+          >
+            Registrar cantidad parcial
+          </button>
+        </div>
+      </details>
     </div>
   );
 }
@@ -106,6 +136,7 @@ export default function PedidoAcciones({
 
   const permiteProduccion =
     esAdmin &&
+    pago === "verificado" &&
     ["confirmado", "preparando"].includes(estado);
   const campo = "min-h-[44px] w-full rounded-xl border border-beige-dark bg-white px-3 text-base focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm";
 
@@ -130,7 +161,9 @@ export default function PedidoAcciones({
   return (
     <div className="w-full space-y-2">
       <div className="flex flex-wrap gap-2">
-        {SIG[estado] && (
+        {SIG[estado] &&
+          !produccionIncompleta &&
+          pago === "verificado" && (
           <button onClick={avanzar} disabled={pend || produccionIncompleta || pago !== "verificado"} className={claseBoton("principal", "w-full sm:w-auto")}>
             {enviar ? "Marcar enviado" : SIG[estado]}
           </button>
@@ -245,6 +278,11 @@ export default function PedidoAcciones({
                 {completo ? (
                   <p className="mt-2 text-sm font-semibold text-green-700">
                     Elaboracion completa
+                  </p>
+                ) : pago !== "verificado" &&
+                  ["pendiente", "confirmado", "preparando"].includes(estado) ? (
+                  <p className="mt-2 text-xs font-medium text-honey-dark">
+                    Primero registra el pago completo.
                   </p>
                 ) : !item.planificado ? (
                   <p className="mt-2 text-xs text-honey-dark">
