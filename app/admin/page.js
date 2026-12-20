@@ -1,13 +1,14 @@
 import Link from "next/link";
 import {
-  ShoppingBag, ClipboardList, Package, Boxes, Factory,
+  ShoppingBag, ClipboardList, Package, Factory,
   ChevronRight, AlertTriangle, TrendingUp, DollarSign,
-  Wallet, Settings, Users, ShoppingCart, Truck,
+  Wallet, Truck,
 } from "lucide-react";
 import { usuarioActual } from "../../lib/guard";
 import { cargarDashboard } from "../../lib/services/dashboard";
 import { cargarFinanzas } from "../../lib/services/finanzas";
-import { listarPedidos, listarProduccion } from "../../lib/services/pedidos-admin";
+import { listarPedidos } from "../../lib/services/pedidos-admin";
+import { cargarPorPreparar } from "../../lib/services/proveedores";
 import SalesChart from "../../components/admin/SalesChart";
 import { PageHeader, Card, Boton } from "../../components/admin/ui";
 
@@ -51,23 +52,12 @@ function TareaCard({ href, icono: Icon, titulo, detalle, cantidad, alerta }) {
   );
 }
 
-function Acceso({ href, icono: Icon, titulo }) {
-  return (
-    <Link href={href} className="flex flex-col items-center gap-2 rounded-2xl border border-beige-dark bg-white p-4 transition-all hover:border-forest/30 hover:shadow-sm active:scale-[0.97]">
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-forest/10 text-forest">
-        <Icon size={22} />
-      </span>
-      <p className="text-xs font-semibold text-coffee-dark">{titulo}</p>
-    </Link>
-  );
-}
-
 export default async function AdminHome() {
   const u = await usuarioActual();
-  const [d, pedidos, produccion] = await Promise.all([
+  const [d, pedidos, grupos] = await Promise.all([
     cargarDashboard(),
     listarPedidos(),
-    listarProduccion(),
+    cargarPorPreparar(),
   ]);
 
   let fin = null;
@@ -75,38 +65,25 @@ export default async function AdminHome() {
     try { fin = await cargarFinanzas(); } catch { fin = null; }
   }
 
-  const sinPago = pedidos.filter(
-    (p) => p.tarea === "cobrar"
-  ).length;
+  const n = (...tareas) => pedidos.filter((p) => tareas.includes(p.tarea)).length;
+  const porPedir = grupos.filter((g) => g.afuera && g.faltaPedir).length;
+  const atrasados = grupos.filter((g) => g.atrasado).length;
 
-  const porPreparar = pedidos.filter(
-    (p) => p.tarea === "preparar"
-  ).length;
-
-  const porEntregar = pedidos.filter(
-    (p) => ["recoger", "enviar"].includes(p.tarea)
-  ).length;
-
-  const enCamino = pedidos.filter(
-    (p) => p.tarea === "en_camino"
-  ).length;
-
-  const porRevisar = pedidos.filter(
-    (p) => p.tarea === "revisar"
-  ).length;
-
-  const unidadesPreparar = produccion.filter(
-    (x) => x.situacion === "planificado"
-  ).reduce((n, x) => n + x.cantidad, 0);
+  // Una sola lista: solo aparece lo que hay que hacer
+  const tareas = [
+    { t: "Revisar comprobantes", d: "Mira tu banco y confirma", n: n("revisar_pago"), h: "/admin/pedidos?tarea=revisar_pago", i: Wallet, a: true },
+    { t: "Confirmar pedidos", d: "Pagan en efectivo al recoger", n: n("confirmar"), h: "/admin/pedidos?tarea=confirmar", i: ClipboardList, a: true },
+    { t: "Preparar y pedir", d: atrasados ? "Hay algo atrasado" : porPedir ? "Falta enviar a tu proveedor" : "Marca lo que ya llegó", n: grupos.length, h: "/admin/pedidos/preparar", i: Factory, a: atrasados > 0 || porPedir > 0 },
+    { t: "Entregar", d: "Coordina el envío o el recojo", n: n("recoger", "enviar"), h: "/admin/pedidos?tarea=entregar", i: Package, a: true },
+    { t: "En camino", d: "Márcalos cuando lleguen", n: n("en_camino"), h: "/admin/pedidos?tarea=en_camino", i: Truck },
+    { t: "Esperando pago", d: "Se anulan solos si no pagan", n: n("cobrar"), h: "/admin/pedidos?tarea=cobrar", i: Wallet },
+    { t: "Revisar pedidos", d: "Les falta una confirmación", n: n("revisar"), h: "/admin/pedidos?tarea=activos", i: ClipboardList, a: true },
+  ].filter((x) => x.n > 0);
 
   const stockBajo = d.stock.filter(
     (s) => s.modalidad === "stock" && s.stock === 0
   ).length;
 
-  const hayTareas = [
-    sinPago, porPreparar, porEntregar,
-    enCamino, porRevisar
-  ].some((n) => n > 0);
   const hora = new Date().toLocaleTimeString("es-BO", { timeZone: "America/La_Paz", hour: "2-digit", minute: "2-digit" });
   const saludo = (() => {
     const h = Number(hora.split(":")[0]);
@@ -156,81 +133,12 @@ export default async function AdminHome() {
           Qué hacer ahora
         </p>
 
-        {!hayTareas && (
+        {tareas.length === 0 && (
           <p className="rounded-xl border border-beige-dark bg-white p-4 text-sm text-forest">
             No tienes pedidos pendientes de atención.
           </p>
         )}
-
-        <TareaCard
-          href="/admin/pedidos?tarea=cobrar"
-          icono={Wallet}
-          titulo="Por cobrar"
-          detalle="Confirmar pagos recibidos"
-          cantidad={sinPago}
-          alerta={sinPago > 0}
-        />
-
-        <TareaCard
-          href="/admin/pedidos?tarea=preparar"
-          icono={Factory}
-          titulo="Por preparar"
-          detalle="Pedidos con elaboración pendiente"
-          cantidad={porPreparar}
-          alerta={porPreparar > 0}
-        />
-
-        {unidadesPreparar > 0 && (
-          <Link
-            href="/admin/pedidos/preparar"
-            className="flex min-h-[44px] items-center justify-between rounded-xl border border-beige-dark bg-white px-4 py-2 text-sm font-semibold text-forest"
-          >
-            <span>
-              Hoja de producción: {unidadesPreparar} presentaciones
-            </span>
-            <ChevronRight size={16} />
-          </Link>
-        )}
-
-        <TareaCard
-          href="/admin/pedidos?tarea=entregar"
-          icono={Package}
-          titulo="Por entregar"
-          detalle="Coordinar envío o recojo"
-          cantidad={porEntregar}
-        />
-
-        <TareaCard
-          href="/admin/pedidos?tarea=en_camino"
-          icono={Truck}
-          titulo="En camino"
-          detalle="Confirmar recepción del cliente"
-          cantidad={enCamino}
-        />
-
-        <TareaCard
-          href="/admin/pedidos?tarea=revisar"
-          icono={ClipboardList}
-          titulo="Por revisar"
-          detalle="Pedidos que requieren revisión"
-          cantidad={porRevisar}
-          alerta={porRevisar > 0}
-        />
-      </div>
-
-      {/* ── Accesos rápidos ── */}
-      <div>
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-coffee/50">Accesos rápidos</p>
-        <div className="grid grid-cols-4 gap-2">
-          <Acceso href="/admin/venta-rapida" icono={ShoppingBag} titulo="Vender" />
-          <Acceso href="/admin/pedidos" icono={ClipboardList} titulo="Pedidos" />
-          <Acceso href="/admin/productos" icono={Package} titulo="Productos" />
-          <Acceso href="/admin/inventario" icono={Boxes} titulo="Inventario" />
-          <Acceso href="/admin/compras" icono={ShoppingCart} titulo="Compras" />
-          <Acceso href="/admin/finanzas" icono={Wallet} titulo="Finanzas" />
-          <Acceso href="/admin/clientes" icono={Users} titulo="Clientes" />
-          {u.role === "admin" && <Acceso href="/admin/configuracion" icono={Settings} titulo="Config" />}
-        </div>
+        {tareas.map((x) => <TareaCard key={x.t} href={x.h} icono={x.i} titulo={x.t} detalle={x.d} cantidad={x.n} alerta={!!x.a} />)}
       </div>
 
       {/* ── Gráfica ── */}

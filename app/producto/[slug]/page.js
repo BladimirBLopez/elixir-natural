@@ -91,7 +91,7 @@ export default async function Producto({ params }) {
             <ProductBuy name={p.name} image={p.image || null} variants={p.variants} />
 
             {/* Ficha del producto */}
-            <FichaProducto saleMode={p.saleMode} brandOrigin={p.brandOrigin} categorySlug={p.categorySlug} leadHours={p.leadHours} leadHoursMax={p.leadHoursMax} />
+            <FichaProducto saleMode={p.saleMode} brandOrigin={p.brandOrigin} categorySlug={p.categorySlug} leadHours={p.leadHours} leadHoursMax={p.leadHoursMax} semanal={p.semanal} />
 
             {/* Garantías */}
             <div className={(p.coldChain ? "grid-cols-3" : "grid-cols-2") + " mt-5 grid gap-2 border-t border-beige-dark/50 pt-5"}>

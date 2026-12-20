@@ -1,8 +1,8 @@
 import { MapPin, Flame, Clock, CalendarDays, Truck } from "lucide-react";
 import { fichaProducto } from "../lib/producto-info.mjs";
 
-export default function FichaProducto({ saleMode, brandOrigin, categorySlug, leadHours, leadHoursMax }) {
-  const { origen, preparacion, entrega, pedidos } = fichaProducto({ saleMode, brandOrigin, categorySlug, leadHours, leadHoursMax });
+export default function FichaProducto({ saleMode, brandOrigin, categorySlug, leadHours, leadHoursMax, semanal }) {
+  const { origen, preparacion, entrega, pedidos } = fichaProducto({ saleMode, brandOrigin, categorySlug, leadHours, leadHoursMax, semanal });
 
   if (!origen && !preparacion) return null;
 
@@ -28,20 +28,19 @@ export default function FichaProducto({ saleMode, brandOrigin, categorySlug, lea
           );
         })}
       </div>
-      {entrega === "Sábado y domingo" && (
+      {entrega === "Desde el sábado" && (
         <div className="border-b border-beige-dark bg-forest/5 px-3 py-3">
           <p className="text-sm font-semibold text-forest">
-            Pago anticipado del 100 % obligatorio
+            Se entrega desde el sábado en la tarde
           </p>
           <p className="mt-1 text-xs text-coffee/70">
-            Pedido sujeto a confirmación del pago y cierre del calendario.
-            Entrega en coordinación por WhatsApp.
+            Para entrega a domicilio se paga antes. Si lo recoges, puedes pagar al recoger.
           </p>
         </div>
       )}
       <div className="flex items-center gap-2 bg-beige/40 px-3 py-2.5">
         <Truck size={15} className="shrink-0 text-coffee/50" />
-        <span className="text-xs text-coffee/60">Delivery en coordinación · Costo no incluido</span>
+        <span className="text-xs text-coffee/60">Entregas en Santa Cruz · El envío se coordina aparte</span>
       </div>
     </div>
   );

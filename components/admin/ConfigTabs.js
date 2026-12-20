@@ -11,7 +11,7 @@ const tabs = [
   { id: "cuenta", label: "Mi cuenta", icon: User },
 ];
 
-export default function ConfigTabs({ inicial, calendarios, usuarios, yo }) {
+export default function ConfigTabs({ inicial, calendarios, semanas, usuarios, yo }) {
   const [tab, setTab] = useState("tienda");
 
   return (
@@ -38,7 +38,7 @@ export default function ConfigTabs({ inicial, calendarios, usuarios, yo }) {
       </div>
 
       {tab === "tienda" && (
-        <ConfigForm inicial={inicial} calendarios={calendarios} />
+        <ConfigForm inicial={inicial} calendarios={calendarios} semanas={semanas} />
       )}
       {tab === "usuarios" && (
         <UsuariosPanel usuarios={usuarios} yoId={yo.id} />

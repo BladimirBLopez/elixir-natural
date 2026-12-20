@@ -120,7 +120,7 @@ export default function Nosotros() {
           <ScrollReveal>
             <h2 className="font-serif text-2xl font-bold text-forest">¿Listo para probar?</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-coffee/70">
-              Mirá nuestro catálogo y hacé tu pedido. Entregamos a domicilio en Samaipata.
+              Mirá nuestro catálogo y hacé tu pedido. Entregamos a domicilio en Santa Cruz de la Sierra.
             </p>
             <Link
               href="/tienda"

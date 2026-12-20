@@ -19,7 +19,7 @@ export default async function AdminConfiguracion() {
   }
   const sql = getSql();
 
-  const [ajustes, calendarios, usuarios] = await Promise.all([
+  const [ajustes, calendarios, usuarios, semanas] = await Promise.all([
     getAjustes(),
     sql`
       SELECT
@@ -36,7 +36,13 @@ export default async function AdminConfiguracion() {
       ) ciclo ON true
       ORDER BY s.id
     `,
-    sql`SELECT id, email, name, role, active, must_change_password, to_char(created_at, 'YYYY-MM-DD') as creado FROM users WHERE role in ('admin','staff') ORDER BY id`
+    sql`SELECT id, email, name, role, active, must_change_password, to_char(created_at, 'YYYY-MM-DD') as creado FROM users WHERE role in ('admin','staff') ORDER BY id`,
+    sql`
+      SELECT d::date::text AS fecha, EXISTS (SELECT 1 FROM semanas_sin_pan x WHERE x.fecha = d::date) AS cerrada,
+        (SELECT count(DISTINCT i.order_id)::int FROM order_items i JOIN orders o ON o.id = i.order_id WHERE i.production_date = d::date AND i.qty_produced < i.qty AND o.status IN ('confirmado', 'preparando')) AS pedidos
+      FROM production_schedules s, generate_series((now() AT TIME ZONE 'America/La_Paz')::date, (now() AT TIME ZONE 'America/La_Paz')::date + 55, interval '1 day') d
+      WHERE s.id = (SELECT min(id) FROM production_schedules WHERE active) AND extract(isodow FROM d) = s.production_weekday
+      ORDER BY d`
   ]);
 
   return (
@@ -45,6 +51,7 @@ export default async function AdminConfiguracion() {
       <ConfigTabs
         inicial={ajustes}
         calendarios={calendarios}
+        semanas={semanas}
         usuarios={usuarios}
         yo={u}
       />

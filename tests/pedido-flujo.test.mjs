@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { metodoDe, pasoPedido, mensajeWhatsApp, tareaPedido, textoCliente, cuandoEsta } from "../lib/pedido-flujo.mjs";
+import { metodoDe, pasoPedido, mensajeWhatsApp, tareaPedido, textoCliente, cuandoEsta, partesPedido } from "../lib/pedido-flujo.mjs";
 
 test("metodoDe", () => {
   assert.equal(metodoDe("Recojo"), "recojo");
@@ -138,16 +138,29 @@ test("whatsapp operativo", () => {
   assert.ok(!revisar.texto.includes("ya está listo"));
 });
 test("texto para el cliente en cada tarea", () => {
-  for (const t of ["cobrar", "revisar", "preparar", "recoger", "enviar", "en_camino", "entregado", "cancelado"]) {
+  for (const t of ["cobrar", "no_coincide", "revisar_pago", "confirmar", "revisar", "preparar", "recoger", "enviar", "en_camino", "entregado", "cancelado"]) {
     const x = textoCliente(t);
     assert.ok(x.titulo && x.detalle);
   }
   assert.equal(textoCliente("cancelado").titulo, "Pedido anulado");
 });
 test("cuando esta cada producto", () => {
-  assert.match(cuandoEsta({ modo: "scheduled", produccion: "2026-12-26" }), /sábado.*26/);
-  assert.match(cuandoEsta({ modo: "make_to_order", desde: "2026-12-22T15:00:00Z", hasta: "2026-12-23T15:00:00Z" }), /22.*23/);
-  assert.equal(cuandoEsta({ modo: "make_to_order" }), "Fecha al confirmar tu pago");
-  assert.equal(cuandoEsta({ modo: "stock", conStock: true }), "Se coordina contigo");
-  assert.equal(cuandoEsta({ modo: "scheduled", elaborado: true }), "Listo");
+  assert.match(cuandoEsta({ falta: true, llega: "2026-12-26" }), /sábado.*26/);
+  assert.match(cuandoEsta({ falta: true, desde: "2026-12-22T15:00:00Z", hasta: "2026-12-23T15:00:00Z" }), /22.*23/);
+  assert.equal(cuandoEsta({ falta: true }), "Fecha al confirmar tu pedido");
+  assert.equal(cuandoEsta({ falta: false, porElaborar: false }), "Disponible");
+  assert.equal(cuandoEsta({ falta: false, porElaborar: true }), "Listo");
+});
+test("pago al recoger y comprobantes", () => {
+  const b = { estado: "pendiente", pago: "pendiente", metodo: "recojo" };
+  assert.equal(tareaPedido({ ...b, alRecoger: true }), "confirmar");
+  assert.equal(tareaPedido({ ...b, alRecoger: true, estado: "confirmado", porElaborar: 1 }), "preparar");
+  assert.equal(tareaPedido({ ...b, alRecoger: true, estado: "confirmado" }), "recoger");
+  assert.equal(tareaPedido({ ...b, comprobante: "pendiente" }), "revisar_pago");
+  assert.equal(tareaPedido({ ...b, comprobante: "rechazado" }), "cobrar");
+});
+test("partes del pedido", () => {
+  const items = [{ proveedor: "De la casa" }, { proveedor: "Calei", semanal: true }, { proveedor: "La Familia", directo: true }];
+  assert.equal(partesPedido(items, false).length, 2);
+  assert.equal(partesPedido(items, true).length, 3);
 });

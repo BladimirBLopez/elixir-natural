@@ -1,8 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { buscarPedido } from "./actions";
 import PagoQR from "../../../components/PagoQR";
+import SubirComprobante from "../../../components/SubirComprobante";
+import { dia } from "../../../lib/pedido-flujo.mjs";
 import WhatsAppIcon from "../../../components/WhatsAppIcon";
 import { Package, ChefHat, Truck, CheckCircle2, XCircle, Leaf, Search } from "lucide-react";
 
@@ -22,10 +24,19 @@ export default function SeguimientoPedido() {
   const [error, setError] = useState("");
   const [buscando, setBuscando] = useState(false);
 
-  async function buscar(e) {
-    e.preventDefault();
+  // Recien comprado en este celular: se abre sin pedir los 4 digitos
+  useEffect(() => {
+    try {
+      const u = JSON.parse(localStorage.getItem("elixir-last-order") || "null");
+      if (u?.digitos && u.code === String(code).toUpperCase()) { setDigits(u.digitos); buscar(null, u.digitos); }
+    } catch (e) {}
+  }, [code]);
+
+  async function buscar(e, d = digits) {
+    if (e) e.preventDefault();
     setBuscando(true); setError("");
-    const r = await buscarPedido(code, digits);
+    let r;
+    try { r = await buscarPedido(code, d); } catch (err) { r = { ok: false, mensaje: "No hay conexión. Intenta otra vez." }; }
     setBuscando(false);
     if (!r.ok) return setError(r.mensaje);
     setPedido(r.pedido);
@@ -109,24 +120,31 @@ export default function SeguimientoPedido() {
           </div>
         )}
 
+        {pedido.pagaHasta && <p className="mt-4 rounded-xl bg-honey/20 p-3 text-center text-sm font-medium text-honey-dark">Tienes hasta el {new Date(pedido.pagaHasta).toLocaleString("es-BO", { timeZone: "America/La_Paz", weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
         {pedido.qr && <PagoQR qr={pedido.qr} total={pedido.total} />}
+        {pedido.tarea === "cobrar" && pedido.estado === "pendiente" && <SubirComprobante code={pedido.code} digitos={digits} alSubir={setPedido} />}
         <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 font-semibold text-white">
-          <WhatsAppIcon size={20} /> {pedido.tarea === "cobrar" ? "Enviar comprobante" : "Escribir por WhatsApp"}
+          <WhatsAppIcon size={20} /> Escribir por WhatsApp
         </a>
 
-        <div className="mt-8 space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-coffee/40">Detalle</p>
-          {pedido.items.map((item, i) => (
-            <div key={i} className="flex items-center justify-between rounded-xl bg-cream/70 px-4 py-3">
-              <div>
-                <p className="font-medium text-forest">{item.name}</p>
-                <p className="text-sm text-coffee/50">{item.label} × {item.qty}</p>
-                {!cancelado && pedido.estado !== "entregado" && <p className="mt-0.5 text-sm text-honey-dark">{item.cuando}</p>}
+        {pedido.partes.map((parte) => (
+          <div key={parte.clave} className="mt-8 space-y-2">
+            <p className="text-sm font-semibold text-forest">
+              {pedido.metodo === "recojo" ? "Lo recoges" : "Lo entrega " + parte.quien}
+            </p>
+            {parte.items.map((item, i) => (
+              <div key={i} className="flex items-center justify-between rounded-xl bg-cream/70 px-4 py-3">
+                <div>
+                  <p className="font-medium text-forest">{item.name}</p>
+                  <p className="text-sm text-coffee/70">{item.label} × {item.qty}</p>
+                  {!cancelado && pedido.estado !== "entregado" && <p className="mt-0.5 text-sm text-honey-dark">{item.cuando}</p>}
+                </div>
+                <p className="shrink-0 pl-3 font-semibold text-forest">{money(item.price * item.qty)}</p>
               </div>
-              <p className="shrink-0 pl-3 font-semibold text-forest">{money(item.price * item.qty)}</p>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ))}
+        {pedido.metodo === "entrega" && !cancelado && <p className="mt-4 text-sm text-coffee/70">El costo del envío se coordina aparte{pedido.partes.length > 1 ? ", uno por cada entrega" : ""}.</p>}
 
         <div className="mt-5 flex items-center justify-between border-t border-forest/10 pt-4">
           <span className="font-medium text-coffee/70">Total</span>

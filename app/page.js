@@ -199,7 +199,7 @@ export default async function Home() {
               <BannerPromocional
                 eyebrow="Horneado a leña"
                 titulo="Panadería artesanal"
-                descripcion="Roscas, chimas y empanadas desde Samaipata. Entregas sábados y domingos."
+                descripcion="Roscas, chimas y empanadas hechas en Samaipata. Entregas desde el sábado."
                 href="/tienda?categoria=panaderia-y-reposteria"
                 cta="Ver panadería"
                 image={imagenBanner("panaderia-y-reposteria")}
@@ -269,8 +269,8 @@ export default async function Home() {
           {[
             { q: "¿Cómo hago un pedido?", a: "Agregá lo que quieras al carrito y finalizá tu pedido, o escribinos por WhatsApp." },
             { q: "¿Cuánto tarda el kéfir a pedido?", a: "Si está disponible, se entrega normal. Si no, lo preparamos en 24 a 48 horas." },
-            { q: "¿Cómo se coordina la entrega?", a: "Después de tu pedido te escribimos por WhatsApp para acordar día, hora y lugar." },
-            { q: "¿La panadería se puede pedir cualquier día?", a: "Los pedidos de panadería se reciben de lunes a viernes. Requieren pago anticipado del 100 % y se entregan sábados y domingos, previa coordinación." },
+            { q: "¿Cómo se coordina la entrega?", a: "Entregamos en Santa Cruz. Te escribimos por WhatsApp para acordar la hora y el costo del envío. También puedes recoger tu pedido." },
+            { q: "¿La panadería se puede pedir cualquier día?", a: "Sí. Si pides hasta el viernes, se elabora ese sábado y lo recibes desde el sábado en la tarde. Para entrega a domicilio se paga antes; si lo recoges, puedes pagar al recoger." },
           ].map((f) => (
             <details key={f.q} className="group px-5 py-4">
               <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-forest sm:text-base">

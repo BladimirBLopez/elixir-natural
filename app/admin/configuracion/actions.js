@@ -125,6 +125,24 @@ export async function guardarCalendarioAccion(datos) {
   return { ok: true };
 }
 
+// Cierra o abre un sabado. Los pedidos nuevos pasan solos a la semana siguiente
+export async function alternarSemanaAccion(datos) {
+  const yo = await exigirAdmin();
+  const ok = z.object({ fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), cerrar: z.boolean() }).safeParse(datos);
+  if (!ok.success) return { error: "Fecha invalida." };
+  const { fecha, cerrar } = ok.data;
+  try {
+    const sql = getSql();
+    if (cerrar) await sql`insert into semanas_sin_pan (fecha) values (${fecha}::date) on conflict do nothing`;
+    else await sql`delete from semanas_sin_pan where fecha = ${fecha}::date`;
+    await sql`insert into audit_log (user_id, action, entity, entity_id) values (${yo.id}, ${cerrar ? "cerrar_semana" : "abrir_semana"}, 'semanas_sin_pan', ${fecha})`;
+  } catch (e) {
+    return { error: "No se pudo guardar." };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 /* ── Mi cuenta ── */
 
 const esqDatos = z.object({

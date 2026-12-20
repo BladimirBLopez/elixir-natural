@@ -3,9 +3,8 @@ import { exigirAdmin } from "../../../lib/guard";
 import { cargarFinanzas } from "../../../lib/services/finanzas";
 import { fmt } from "../../../lib/catalog";
 import GastosPanel from "../../../components/admin/GastosPanel";
-import MarcasPanel from "../../../components/admin/MarcasPanel";
 import FinanzasTabs from "../../../components/admin/FinanzasTabs";
-import { cargarComisiones, cargarPanelMarcas } from "../../../lib/services/comisiones";
+import { cargarComisiones } from "../../../lib/services/comisiones";
 import { PageHeader, Card, StatCard, claseBoton } from "../../../components/admin/ui";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +15,6 @@ export default async function AdminFinanzas({ searchParams }) {
   const sp = await searchParams;
   const d = await cargarFinanzas(sp && sp.mes);
   const m = await cargarComisiones(d.mes);
-  const panel = await cargarPanelMarcas();
   const gananciaTotal = d.ganancia + m.ajuste;
   const sinCostoU = d.sinCosto - m.sinCostoU;
   const sinCostoBs = d.ventaSinCosto - m.sinCostoBs;
@@ -50,6 +48,7 @@ export default async function AdminFinanzas({ searchParams }) {
           </p>
         ))}
         <p className="mt-2 text-xs text-coffee/60">Cobrado incluye lo de las marcas, pero la ganancia ya descuenta lo que no es tuyo.</p>
+        <Link href="/admin/productos/marcas" className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-forest underline">Cambiar porcentajes en Proveedores</Link>
       </Card>
       <StatCard label="Compras del mes" value={fmt(d.compras)} hint="Plata que saliste a comprar insumos. No se resta de la ganancia: ya esta en lo que te costo lo vendido." />
     </>
@@ -90,9 +89,7 @@ export default async function AdminFinanzas({ searchParams }) {
       <FinanzasTabs
         resumen={resumen}
         gastos={<GastosPanel gastos={gastosLista} total={d.totalGastos} />}
-        marcas={<MarcasPanel marcas={panel.marcas} libres={panel.libres} />}
         nGastos={gastosLista.length}
-        nMarcas={panel.marcas.length}
       />
     </div>
   );

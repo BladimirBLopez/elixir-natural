@@ -1,3 +1,4 @@
+import { usuarioActual } from "../../../lib/guard";
 import { cargarInventario } from "@/lib/services/inventario";
 import { PageHeader } from "@/components/admin/ui";
 import InventarioPanel from "@/components/admin/InventarioPanel";
@@ -6,6 +7,7 @@ import { Package, AlertTriangle, XCircle } from "lucide-react";
 export const metadata = { title: "Inventario – Elixir Natural" };
 
 export default async function InventarioPage() {
+  await usuarioActual();
   const { variantes } = await cargarInventario();
   const productos = variantes || [];
 

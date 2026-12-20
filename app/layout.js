@@ -1,4 +1,6 @@
 import "./globals.css";
+import { after } from "next/server";
+import { anularVencidos } from "../lib/services/vencidos";
 import Navbar from "../components/Navbar";
 import CartDrawer from "../components/CartDrawer";
 import { CartProvider } from "../context/CartContext";
@@ -32,6 +34,7 @@ export async function generateMetadata() {
 
 export default async function RootLayout({ children }) {
   const aj = await getAjustes();
+  after(() => anularVencidos());
   return (
     <html lang="es" className={`${sans.variable} ${serif.variable}`}>
       <body className="font-sans antialiased"><CartProvider>

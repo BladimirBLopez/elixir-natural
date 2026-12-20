@@ -7,10 +7,9 @@ import { fmt } from "../../../../lib/catalog";
 import { EstadoBadge, PagoBadge, totalPedido } from "../../../../components/admin/pedido-ui";
 import { Card, Section } from "../../../../components/admin/ui";
 import PedidoAcciones from "../../../../components/admin/PedidoAcciones";
-import PedidoPago from "../../../../components/admin/PedidoPago";
 import PedidoWhatsApp from "../../../../components/admin/PedidoWhatsApp";
 import BotonImprimir from "../../../../components/admin/BotonImprimir";
-import { pasoPedido, metodoDe } from "../../../../lib/pedido-flujo.mjs";
+import { pasoPedido, tareaPedido, metodoDe } from "../../../../lib/pedido-flujo.mjs";
 import { getAjustes } from "../../../../lib/settings";
 
 export const metadata = { title: "Pedido | Admin" };
@@ -23,8 +22,10 @@ export default async function AdminPedido({ params }) {
   try { const aj = await getAjustes(); logo = aj.logo_url || ""; } catch {}
   if (!p) notFound();
 
-  const porElaborar = p.items.filter((i) => i.produccionControlable && i.cantidadProducida < i.cantidad).length;
-  const paso = pasoPedido({ estado: p.estado, pago: p.pago, metodo: metodoDe(p.entrega), porElaborar });
+  const porElaborar = p.items.filter((i) => i.falta).length;
+  const situacion = { estado: p.estado, pago: p.pago, metodo: metodoDe(p.entrega), porElaborar, alRecoger: p.alRecoger, comprobante: p.comprobante?.estado };
+  const tarea = tareaPedido(situacion);
+  const paso = pasoPedido(situacion);
   const tonos = {
     ambar: "border-amber-300 bg-amber-50 text-amber-900",
     verde: "border-green-300 bg-green-50 text-green-900",
@@ -94,73 +95,13 @@ export default async function AdminPedido({ params }) {
         </div>
       )}
 
-      {/* --- Acciones --- */}
-      {!terminado && (
-        <div className="no-imprimir space-y-3">
-          {p.pago !== "verificado" && (
-            <Card>
-              <p className="mb-3 text-sm font-bold text-forest">
-                Confirmar pago recibido
-              </p>
-              {u.role === "admin" ? (
-                <PedidoPago
-                  code={p.id}
-                  pago={p.pago}
-                  estado={p.estado}
-                  esAdmin={true}
-                  total={totalPedido(p)}
-                />
-              ) : (
-                <p className="text-sm text-coffee/70">
-                  El administrador debe verificar el pago.
-                </p>
-              )}
-            </Card>
-          )}
-
-          <Card>
-            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-coffee/40">Estado del pedido</p>
-            <PedidoAcciones code={p.id} estado={p.estado} pago={p.pago} esAdmin={u.role === "admin"} items={p.items} metodo={metodoDe(p.entrega)} />
-          </Card>
-
-          {p.pago === "verificado" && u.role === "admin" && (
-            <details className="rounded-2xl border border-beige-dark bg-white p-4">
-              <summary className="cursor-pointer text-sm font-semibold text-coffee">
-                Otras operaciones de pago
-              </summary>
-              <div className="mt-3">
-                <PedidoPago
-                  code={p.id}
-                  pago={p.pago}
-                  estado={p.estado}
-                  esAdmin={true}
-                  total={totalPedido(p)}
-                />
-              </div>
-            </details>
-          )}
-
-          <Card>
-            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-coffee/40">Comunicación</p>
-            <div className="flex flex-wrap gap-2">
-              <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} metodo={metodoDe(p.entrega)} porElaborar={porElaborar} total={totalPedido(p)} />
-              <BotonImprimir texto="Imprimir ticket" />
-            </div>
-          </Card>
+      <div className="no-imprimir space-y-3">
+        <PedidoAcciones pedido={p} tarea={tarea} esAdmin={u.role === "admin"} />
+        <div className="flex flex-wrap gap-2">
+          <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} total={totalPedido(p)} {...situacion} />
+          <BotonImprimir texto="Imprimir ticket" />
         </div>
-      )}
-
-      {/* --- Terminado: solo comunicación --- */}
-      {terminado && (
-        <div className="no-imprimir">
-          <Card>
-            <div className="flex flex-wrap gap-2">
-              <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} estado={p.estado} pago={p.pago} metodo={metodoDe(p.entrega)} porElaborar={porElaborar} total={totalPedido(p)} />
-              <BotonImprimir texto="Imprimir ticket" />
-            </div>
-          </Card>
-        </div>
-      )}
+      </div>
 
       {/* --- Productos: tabla profesional --- */}
       <Card className="overflow-hidden p-0">
@@ -188,11 +129,8 @@ export default async function AdminPedido({ params }) {
                   <td className="px-3 py-3">
                     <p className="font-bold text-forest-dark">{i.producto}</p>
                     <p className="text-xs text-coffee/50">{i.presentacion}</p>
-                    {i.piezasPorPaquete > 1 && (
-                      <p className="text-xs text-coffee/60">{i.piezasPorPaquete} pzas/paq · {i.cantidad * i.piezasPorPaquete} pzas total</p>
-                    )}
-                    {i.produccion && <p className="text-xs text-honey-dark">Elaboración: {i.produccion}</p>}
-                    {i.desde && <p className="text-xs text-coffee/50">Desde {i.desde}{i.hasta ? " hasta " + i.hasta : ""}</p>}
+                    {i.piezas > 1 && <p className="text-xs text-coffee/60">{i.cantidad * i.piezas} piezas</p>}
+                    {!terminado && <p className="text-xs text-honey-dark">{i.proveedor} · {i.cuando}</p>}
                   </td>
                   <td className="px-3 py-3 text-right text-coffee/70">{fmt(i.precio)}</td>
                   <td className="px-3 py-3 text-right font-bold text-forest-dark">{fmt(i.cantidad * i.precio)}</td>

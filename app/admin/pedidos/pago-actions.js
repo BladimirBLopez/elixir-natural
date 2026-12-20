@@ -1,10 +1,8 @@
 "use server";
-import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSql } from "../../../lib/db";
 import { exigirAdmin } from "../../../lib/guard";
-import { avisarCliente } from "../../../lib/services/correo-pedido";
 
 const code = z.string().trim().regex(/^PED-[0-9]{4,}$/);
 const esqPago = z.object({
@@ -37,7 +35,12 @@ export async function registrarPagoAccion(datos) {
   } catch (e) {
     return { error: traducir(e, "PAG-500: no se pudo registrar el pago. Avisa al administrador.") };
   }
-  after(() => avisarCliente(d.code, ["revisar", "preparar", "recoger", "enviar"]));
+  // El pago puede llegar despues del cierre: las fechas se calculan desde ahora
+  try {
+    const sql = getSql();
+    await sql`update comprobantes set estado = 'aceptado' where estado = 'pendiente' and order_id = (select id from orders where code = ${d.code})`;
+    await sql`select ajustar_fecha_entrega(${d.code})`;
+  } catch (e) { console.error("registrarPago, fechas:", e?.message || e); }
   revalidatePath("/admin/pedidos");
   revalidatePath("/admin/pedidos/" + d.code);
   return { ok: true };
@@ -58,5 +61,28 @@ export async function reembolsarPagoAccion(datos) {
   }
   revalidatePath("/admin/pedidos");
   revalidatePath("/admin/pedidos/" + d.code);
+  return { ok: true };
+}
+
+// El dinero no esta en el banco: el cliente lo ve en su pedido y tiene 12 horas para subir el correcto
+export async function rechazarComprobanteAccion(datos) {
+  const yo = await exigirAdmin();
+  const ok = z.object({ code }).safeParse(datos);
+  if (!ok.success) return { error: "Datos no validos" };
+  const d = ok.data;
+  try {
+    const sql = getSql();
+    const [k] = await sql`
+      with k as (
+        update comprobantes set estado = 'rechazado' where estado = 'pendiente'
+          and order_id = (select id from orders where code = ${d.code} and status = 'pendiente') returning id, order_id
+      ), o as (update orders set paga_hasta = now() + interval '12 hours' where id in (select order_id from k) returning id)
+      select id from k`;
+    if (!k) return { error: "Ese comprobante ya fue revisado. Recarga la página." };
+    await sql`insert into audit_log (user_id, action, entity, entity_id) values (${yo.id}, 'rechazar_comprobante', 'orders', ${d.code})`;
+  } catch (e) {
+    return { error: "No se pudo guardar. Intenta otra vez." };
+  }
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }

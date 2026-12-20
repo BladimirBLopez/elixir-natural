@@ -2,8 +2,9 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { firmarMarcaAccion, guardarAjustesAccion, guardarImagenAjusteAccion, guardarCalendarioAccion } from "../../app/admin/configuracion/actions";
+import { firmarMarcaAccion, guardarAjustesAccion, guardarImagenAjusteAccion, guardarCalendarioAccion, alternarSemanaAccion } from "../../app/admin/configuracion/actions";
 import { Boton, claseBoton } from "./ui";
+import { dia } from "../../lib/pedido-flujo.mjs";
 import { HERO_TITULO, HERO_TEXTO, HERO_BOTON } from "../../lib/textos-inicio";
 
 const caja = "max-w-2xl space-y-3 rounded-2xl border border-beige-dark bg-white p-4 shadow-sm";
@@ -87,6 +88,41 @@ const DIAS_PRODUCCION = [
   "Sabado",
   "Domingo"
 ];
+
+function SemanasSinPan({ semanas }) {
+  const router = useRouter();
+  const [ocupado, setOcupado] = useState(false);
+  async function cambiar(s) {
+    const cerrar = !s.cerrada;
+    if (cerrar && s.pedidos > 0 && !window.confirm("Ya hay " + s.pedidos + " pedido(s) para ese sábado. Esos no cambian solos: escríbeles. ¿Cerrar igual?")) return;
+    setOcupado(true);
+    try {
+      const r = await alternarSemanaAccion({ fecha: s.fecha, cerrar });
+      if (r?.error) toast.error(r.error); else toast.success(cerrar ? "Semana cerrada" : "Semana abierta");
+      router.refresh();
+    } catch { toast.error("Error de conexion."); }
+    setOcupado(false);
+  }
+  return (
+    <div className={caja}>
+      <div>
+        <p className="text-lg font-semibold text-forest">Semanas sin pan</p>
+        <p className="text-sm text-coffee/70">Cierra un sábado y la tienda ofrecerá el siguiente.</p>
+      </div>
+      <ul className="divide-y divide-beige-dark">
+        {semanas.map((s) => (
+          <li key={s.fecha} className="flex items-center justify-between gap-3 py-2">
+            <span className="text-sm">
+              <span className="block font-semibold text-forest">{dia(s.fecha)}</span>
+              <span className={s.cerrada ? "text-red-700" : "text-coffee/70"}>{s.cerrada ? "Sin pan" : s.pedidos > 0 ? s.pedidos + " pedido(s)" : "Abierta"}</span>
+            </span>
+            <Boton variante={s.cerrada ? "secundario" : "peligroSuave"} disabled={ocupado} onClick={() => cambiar(s)}>{s.cerrada ? "Abrir" : "Cerrar"}</Boton>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function CalendarioConfig({ calendario }) {
   const router = useRouter();
@@ -301,7 +337,8 @@ function CalendarioConfig({ calendario }) {
 
 export default function ConfigForm({
   inicial,
-  calendarios = []
+  calendarios = [],
+  semanas = []
 }) {
   const [f, setF] = useState({
     instagram: inicial.instagram,
@@ -328,6 +365,8 @@ export default function ConfigForm({
 
   return (
     <div className="space-y-4">
+      {semanas.length > 0 && <SemanasSinPan semanas={semanas} />}
+
       {calendarios.map((c) => (
         <CalendarioConfig
           key={[

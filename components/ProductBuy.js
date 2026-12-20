@@ -4,7 +4,7 @@ import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { useCart } from "../context/CartContext";
-import { disponibilidadVariante } from "../lib/comercial.mjs";
+import { disponibilidadVariante, itemCarrito } from "../lib/comercial.mjs";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
@@ -30,7 +30,7 @@ export default function ProductBuy({ name, image, variants }) {
     : `Hola Elixir Natural, quiero pedir: ${qty} x ${name} (${v.label}) = ${money(total)}`;
   const href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   function comprarAhora() {
-    add({ id: v.id, name, label: v.label, price: v.price, image, max, tipo, horas: v.leadHours, desde: v.productionDate }, qty);
+    add(itemCarrito(v, name, image), qty);
     setOpen(false);
     router.push("/checkout");
   }
@@ -78,13 +78,15 @@ export default function ProductBuy({ name, image, variants }) {
         <p className="mt-1 text-sm font-semibold text-coffee/70">Agotado por ahora</p>
       ) : tipo === "programado" ? (
         <p className="mt-1 text-sm font-semibold text-honey-dark">
-          Próxima elaboración: {v.productionDate.split("-").reverse().join("/")}
+          Se elabora el {v.productionDate.split("-").reverse().join("/")} y se entrega desde ese día
         </p>
       ) : encargo ? (
         <p className="mt-1 text-sm font-semibold text-honey-dark">
           A pedido · Preparación estimada: {plazo} horas.
           Fecha a confirmar.
         </p>
+      ) : v.semanal && v.productionDate ? (
+        <p className="mt-1 text-sm font-semibold text-honey-dark">Llega con el pan el {v.productionDate.split("-").reverse().join("/")}{stock <= 5 ? " · quedan " + stock : ""}</p>
       ) : stock <= 5 ? (
         <p className="mt-1 text-sm font-semibold text-honey-dark">Quedan pocas unidades ({stock})</p>
       ) : (
@@ -99,7 +101,7 @@ export default function ProductBuy({ name, image, variants }) {
         <button
           type="button"
           disabled={agotado}
-          onClick={() => add({ id: v.id, name, label: v.label, price: v.price, image, max, tipo, horas: v.leadHours, desde: v.productionDate }, qty)}
+          onClick={() => add(itemCarrito(v, name, image), qty)}
           className="btn-primary flex-1 py-4 text-base disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ShoppingBag size={20} /> {agotado ? "No disponible" : encargo ? "Encargar" : "Agregar al carrito"}

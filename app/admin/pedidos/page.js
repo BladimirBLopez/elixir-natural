@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Search, SearchX, ClipboardList, ChevronRight, Factory } from "lucide-react";
+import { Search, SearchX, ClipboardList, ChevronRight } from "lucide-react";
 import { usuarioActual } from "../../../lib/guard";
-import { listarPedidos, listarProduccion } from "../../../lib/services/pedidos-admin";
+import { listarPedidos } from "../../../lib/services/pedidos-admin";
 import { fmt } from "../../../lib/catalog";
 import { EstadoBadge, PagoBadge, totalPedido } from "../../../components/admin/pedido-ui";
 import { PageHeader, Card, EmptyState, Boton } from "../../../components/admin/ui";
@@ -13,11 +13,7 @@ export const metadata = { title: "Pedidos | Admin" };
 
 export default async function AdminPedidos({ searchParams }) {
   await usuarioActual();
-  const [todos, produccion] = await Promise.all([listarPedidos(), listarProduccion()]);
-
-  const totalPorPreparar = produccion.filter(
-    (x) => x.situacion === "planificado"
-  ).reduce((n, x) => n + x.cantidad, 0);
+  const todos = await listarPedidos();
 
   const sp = (await searchParams) || {};
   const estado = sp.estado ? String(sp.estado) : "";
@@ -27,11 +23,12 @@ export default async function AdminPedidos({ searchParams }) {
 
   const filtros = [
     { k: "activos", t: "Pendientes" },
+    { k: "revisar_pago", t: "Revisar pago" },
+    { k: "confirmar", t: "Confirmar" },
     { k: "cobrar", t: "Por cobrar" },
-    { k: "preparar", t: "Por preparar" },
+    { k: "preparar", t: "En preparación" },
     { k: "entregar", t: "Por entregar" },
     { k: "en_camino", t: "En camino" },
-    { k: "revisar", t: "Por revisar" },
     { k: "historial", t: "Historial" },
     { k: "todos", t: "Todos" },
   ];
@@ -100,19 +97,6 @@ export default async function AdminPedidos({ searchParams }) {
     <div className="space-y-4">
       <PageHeader title="Pedidos" subtitle={cuenta("activos") + " pedidos activos"} />
 
-      {totalPorPreparar > 0 && (
-        <Link href="/admin/pedidos/preparar" className="flex items-center gap-3 rounded-2xl border-2 border-honey/40 bg-honey/10 p-4 transition-all hover:border-honey hover:shadow-md active:scale-[0.99]">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-honey/20 text-honey-dark">
-            <Factory size={20} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-bold text-forest-dark">{totalPorPreparar} unidades por preparar</p>
-            <p className="text-xs text-coffee/60">Toca para ver la hoja de producción</p>
-          </div>
-          <ChevronRight size={18} className="shrink-0 text-coffee/30" />
-        </Link>
-      )}
-
       {/* ── Búsqueda ── */}
       <form action="/admin/pedidos" method="get" className="flex gap-2">
         {estado && <input type="hidden" name="estado" value={estado} />}
@@ -127,7 +111,7 @@ export default async function AdminPedidos({ searchParams }) {
 
       {/* ── Filtros ── */}
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-        {filtros.map((f) => (
+        {filtros.filter((f) => ["activos", "historial", "todos", filtro].includes(f.k) || cuenta(f.k) > 0).map((f) => (
           <Link
             key={f.k}
             href={href(f.k)}

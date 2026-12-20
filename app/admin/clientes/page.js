@@ -1,3 +1,4 @@
+import { usuarioActual } from "../../../lib/guard";
 import { Users, AlertTriangle, MessageCircle, Phone } from "lucide-react";
 import { listarClientes } from "../../../lib/services/clientes";
 import { PageHeader, Card, EmptyState, claseBoton } from "../../../components/admin/ui";
@@ -15,6 +16,7 @@ function whatsapp(tel) {
 }
 
 export default async function AdminClientes() {
+  await usuarioActual();
   let clientes = [];
   try {
     clientes = await listarClientes();

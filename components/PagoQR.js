@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Download, Copy, Check, QrCode } from "lucide-react";
 
-// Tarjeta para pagar con QR. La usan la compra recien hecha y la pagina del pedido
+// Tarjeta para pagar con QR en la pagina del pedido
 export default function PagoQR({ qr, total }) {
   const [copiado, setCopiado] = useState(false);
   const monto = "Bs " + Number(total).toFixed(2).replace(/\.00$/, "");
@@ -35,7 +35,7 @@ export default function PagoQR({ qr, total }) {
             {copiado ? <Check size={18} /> : <Copy size={18} />} {copiado ? "¡Copiado!" : "Copiar monto"}
           </button>
         </div>
-        <p className="mt-4 text-sm text-coffee/80">Paga el monto exacto y envíanos el comprobante por WhatsApp.</p>
+        <p className="mt-4 text-sm text-coffee/80">Paga el monto exacto y sube aquí abajo la captura de tu comprobante.</p>
       </div>
     </div>
   );

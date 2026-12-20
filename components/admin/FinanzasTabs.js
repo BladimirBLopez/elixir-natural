@@ -1,16 +1,15 @@
 "use client";
 import { useState } from "react";
 
-export default function FinanzasTabs({ resumen, gastos, marcas, nGastos, nMarcas }) {
+export default function FinanzasTabs({ resumen, gastos, nGastos }) {
   const [tab, setTab] = useState("resumen");
   const tabs = [
     ["resumen", "Resumen", 0],
     ["gastos", "Gastos", nGastos],
-    ["marcas", "Marcas", nMarcas],
   ];
   return (
     <div className="space-y-4">
-      <div role="tablist" className="grid grid-cols-3 gap-1 rounded-2xl bg-beige p-1">
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-2xl bg-beige p-1">
         {tabs.map(([id, texto, n]) => (
           <button
             key={id}
@@ -27,7 +26,6 @@ export default function FinanzasTabs({ resumen, gastos, marcas, nGastos, nMarcas
       </div>
       <div className={tab === "resumen" ? "space-y-4" : "hidden"}>{resumen}</div>
       <div className={tab === "gastos" ? "space-y-4" : "hidden"}>{gastos}</div>
-      <div className={tab === "marcas" ? "space-y-4" : "hidden"}>{marcas}</div>
     </div>
   );
 }

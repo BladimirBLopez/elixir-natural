@@ -14,7 +14,7 @@ export default function Marcas({ marcas, productos }) {
   const router = useRouter();
   const [pend, start] = useTransition();
   const [vista, setVista] = useState(null);
-  const [form, setForm] = useState({ name: "", origin: "" });
+  const [form, setForm] = useState({ name: "", origin: "", pct: "0", whatsapp: "", semanal: false, directa: false });
   const [seccion, setSeccion] = useState("");
   const [texto, setTexto] = useState("");
   const [ids, setIds] = useState([]);
@@ -27,7 +27,7 @@ export default function Marcas({ marcas, productos }) {
 
   function abrir(v) {
     const m = marcas.find((x) => x.id === v);
-    setForm({ name: m?.name || "", origin: m?.origin || "" });
+    setForm({ name: m?.name || "", origin: m?.origin || "", pct: String(m?.pct ?? 0), whatsapp: m?.whatsapp || "", semanal: !!m?.semanal, directa: !!m?.directa });
     setSeccion("");
     setTexto("");
     setIds([]);
@@ -52,7 +52,7 @@ export default function Marcas({ marcas, productos }) {
   function guardar() {
     correr(
       guardarDatosMarcaAccion,
-      { id: marca ? marca.id : null, name: form.name, origin: form.origin },
+      { id: marca ? marca.id : null, ...form, pct: Number(form.pct.replace(",", ".") || 0), whatsapp: form.whatsapp.replace(/\D/g, "").replace(/^591(?=\d{8}$)/, "") },
       marca ? "Proveedor guardado" : "Proveedor creado",
       () => { if (!marca) setVista(null); }
     );
@@ -125,6 +125,20 @@ export default function Marcas({ marcas, productos }) {
           Lugar de elaboración <span className="font-normal text-coffee/60">(opcional)</span>
           <input className={campo} value={form.origin} onChange={(e) => setForm({ ...form, origin: e.target.value })} placeholder="Ej: Cochabamba" />
         </label>
+        <label className={etiqueta}>
+          WhatsApp para enviarle pedidos <span className="font-normal text-coffee/60">(opcional)</span>
+          <input className={campo} inputMode="tel" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} placeholder="8 números" />
+        </label>
+        <label className={etiqueta}>
+          Tu porcentaje de cada venta (%)
+          <input className={campo} inputMode="decimal" value={form.pct} onChange={(e) => setForm({ ...form, pct: e.target.value })} />
+        </label>
+        {[["semanal", "Trae todo una vez por semana", "Sus productos llegan con el pan del sábado."], ["directa", "Entrega directo al cliente", "Si el cliente recoge, te los trae a ti."]].map(([k, t, d]) => (
+          <label key={k} className="flex min-h-[52px] items-center gap-3 rounded-xl border border-beige-dark px-3 py-2 text-sm">
+            <input type="checkbox" className="h-5 w-5 accent-forest" checked={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.checked })} />
+            <span><span className="block font-semibold text-forest">{t}</span><span className="block text-coffee/70">{d}</span></span>
+          </label>
+        ))}
         <Boton className="w-full" onClick={guardar} disabled={pend || form.name.trim().length < 2}>
           {pend ? "Guardando..." : marca ? "Guardar cambios" : "Crear proveedor"}
         </Boton>

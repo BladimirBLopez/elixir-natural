@@ -3,7 +3,7 @@ import { Snowflake, Star, MapPin } from "lucide-react";
 import { fmt, minPrice } from "../lib/catalog";
 import AddToCartButton from "./AddToCartButton";
 import { fichaProducto } from "../lib/producto-info.mjs";
-import { disponibilidadVariante, etiquetaPreparacion } from "../lib/comercial.mjs";
+import { disponibilidadVariante, itemCarrito } from "../lib/comercial.mjs";
 
 export default function ProductCard({ p, ocultarDestacado = false }) {
   const multi = p.variants.length > 1;
@@ -11,7 +11,6 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
   const agotado = opciones.every((x) => x.max === 0);
   const programado = p.saleMode === "scheduled";
   const info = fichaProducto(p);
-  const finSemana = programado && info.entrega === "Sábado y domingo";
   const encargo = !agotado && opciones.every(
     (x) => x.tipo === "encargo"
   );
@@ -26,10 +25,13 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
     estadoTexto = programado ? "Por confirmar" : "Agotado";
   } else if (programado) {
     estadoColor = "bg-amber-500";
-    estadoTexto = finSemana ? "Fines de semana" : "Sábados";
+    estadoTexto = info.entrega;
   } else if (encargo) {
     estadoColor = "bg-blue-500";
     estadoTexto = "A pedido";
+  } else if (p.semanal) {
+    estadoColor = "bg-amber-500";
+    estadoTexto = "Llega el sábado";
   }
 
   return (
@@ -85,12 +87,12 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
               )
             ) : (encargo || programado) ? (
               <Link href={href} className="btn-primary min-h-[42px] w-full px-3 text-xs sm:text-sm">
-                {programado ? (finSemana ? "Pedir para el fin de semana" : "Pedir para sábado") : "Encargar"}
+                {programado ? "Pedir para el sábado" : "Encargar"}
               </Link>
             ) : multi ? (
               <Link href={href} className="btn-outline min-h-[42px] w-full px-3 text-xs sm:text-sm">Ver opciones</Link>
             ) : (
-              <AddToCartButton item={{ id: v0.id, name: p.name, label: v0.label, price: v0.price, image: p.image || null }} />
+              <AddToCartButton item={itemCarrito(v0, p.name, p.image)} />
             )}
           </div>
         </div>
