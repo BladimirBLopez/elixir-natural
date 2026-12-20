@@ -37,7 +37,7 @@ export function CartProvider({ children }) {
   const count = items.reduce((a, x) => a + x.qty, 0);
   const total = items.reduce((a, x) => a + x.qty * x.price, 0);
 
-  return <Ctx.Provider value={{ items, add, setQty, remove, clear, count, total, open, setOpen }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ items, add, setQty, remove, clear, count, total, open, setOpen, ready }}>{children}</Ctx.Provider>;
 }
 
 export function useCart() {

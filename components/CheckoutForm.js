@@ -11,7 +11,7 @@ const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 const campo = "mt-1 w-full rounded-xl border border-beige-dark bg-white px-4 py-3 text-coffee outline-none transition focus:border-honey";
 
 export default function CheckoutForm({ qr = "" }) {
-  const { items, total, clear } = useCart();
+  const { items, total, clear, ready } = useCart();
   const [f, setF] = useState({ name: "", phone: "", email: "", address: "", method: "entrega", notes: "", fecha: "" });
   const [enviando, setEnviando] = useState(false);
   const llave = useRef(null);
@@ -19,10 +19,23 @@ export default function CheckoutForm({ qr = "" }) {
   const [campoError, setCampoError] = useState("");
   const [avisoCarrito, setAvisoCarrito] = useState(null);
   const tieneEncargo = items.some(x => x.tipo === "encargo" || x.tipo === "programado");
+  // Primera fecha posible: horas de preparacion o proxima produccion semanal (hora de Bolivia)
+  const fechaMinima = items.reduce((min, x) => {
+    const horas = x.tipo === "encargo" ? Number(x.horas) || 48 : 24;
+    const dia = new Date(Date.now() + (horas - 4) * 3600000).toISOString().slice(0, 10);
+    return [min, dia, (x.tipo === "programado" && x.desde) || ""].sort().pop();
+  }, "");
   const [listo, setListo] = useState(null);
   const [copiado, setCopiado] = useState(false);
   useEffect(() => { if (items.length > 0) revalidarCarrito(items).then(r => { if (!r.ok) setAvisoCarrito(r.cambios); }).catch(() => {}); }, [items.length]);
-  useEffect(() => { try { const saved = localStorage.getItem("elixir-last-order"); if (saved && !listo && items.length === 0) setListo(JSON.parse(saved)); } catch (e) {} }, []);
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      if (items.length > 0) { localStorage.removeItem("elixir-last-order"); return; }
+      const saved = localStorage.getItem("elixir-last-order");
+      if (saved) setListo(JSON.parse(saved));
+    } catch (e) {}
+  }, [ready]);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   async function enviar(e) {
@@ -32,7 +45,7 @@ export default function CheckoutForm({ qr = "" }) {
     setEnviando(true);
     let r;
     try {
-      r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || ((typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)))), items: items.map((x) => ({ id: x.id, qty: x.qty })), fecha: f.fecha || null });
+      r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || ((typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)))), items: items.map((x) => ({ id: x.id, qty: x.qty })), fecha: (tieneEncargo && f.fecha) || null });
     } catch (err) {
       r = { ok: false, codigo: "RED-001", mensaje: "No hay conexión o el servidor no respondió. Intenta de nuevo o escríbenos por WhatsApp." };
     }
@@ -152,7 +165,7 @@ export default function CheckoutForm({ qr = "" }) {
           <input className={campo} value={f.address} onChange={set("address")} autoComplete="street-address" />
         </label>
       )}
-      {tieneEncargo && <label className="block text-sm font-medium text-forest">Fecha deseada de entrega <input type="date" className={campo} value={f.fecha} onChange={set("fecha")} min={new Date(Date.now() + 86400000).toISOString().split("T")[0]} required /></label>}
+      {tieneEncargo && <label className="block text-sm font-medium text-forest">Fecha deseada de entrega <input type="date" className={campo} value={f.fecha} onChange={set("fecha")} min={fechaMinima} required /></label>}
       <label className="block text-sm font-medium text-forest">Notas (opcional)
         <textarea className={campo} rows={2} value={f.notes} onChange={set("notes")} />
       </label>

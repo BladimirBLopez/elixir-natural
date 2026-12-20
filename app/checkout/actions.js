@@ -18,6 +18,7 @@ const esquema = z.object({
   address: z.string().trim().max(200).optional().or(z.literal("")),
   method: z.enum(["entrega", "recojo"]),
   notes: z.string().trim().max(300).optional().or(z.literal("")),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige una fecha válida").nullable().optional(),
   idempotencyKey: z.string().regex(/^[A-Za-z0-9-]{16,64}$/).optional(),
   items: z.array(z.object({ id: z.number().int().positive(), qty: z.number().int().min(1).max(50) })).min(1).max(30),
 });
@@ -28,7 +29,7 @@ export async function crearPedidoAccion(datos) {
     const campos = p.error.flatten().fieldErrors;
     const primerCampo = Object.keys(campos)[0];
     const primerMsg = campos[primerCampo]?.[0] || "Dato inválido";
-    const nombres = { name: "Nombre", phone: "Celular", email: "Correo", address: "Dirección", method: "Método", items: "Productos" };
+    const nombres = { name: "Nombre", phone: "Celular", email: "Correo", address: "Dirección", method: "Método", fecha: "Fecha", items: "Productos" };
     const msgFinal = (nombres[primerCampo] || primerCampo) + ": " + primerMsg;
     await registrarFallo(datos?.phone, datos?.name, "PED-002", msgFinal, datos?.items);
     return { ok: false, codigo: "PED-002", mensaje: msgFinal, campo: primerCampo };
