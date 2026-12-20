@@ -1,8 +1,10 @@
 "use server";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSql } from "../../../lib/db";
 import { usuarioActual, exigirAdmin } from "../../../lib/guard";
+import { avisarCliente } from "../../../lib/services/correo-pedido";
 
 const esqCode = z.object({
   code: z.string().trim().regex(/^PED-[0-9]{4,}$/),
@@ -99,6 +101,7 @@ export async function marcarEnviadoAccion(datos) {
     }
     return { error: "PED-512: no se pudo marcar como enviado." };
   }
+  after(() => avisarCliente(code, ["en_camino"]));
   revalidatePath("/admin");
   revalidatePath("/admin/pedidos");
   revalidatePath("/admin/pedidos/" + code);
@@ -123,6 +126,7 @@ export async function cancelarPedidoAccion(datos) {
     if (msg.includes("PEDIDO_NO_EXISTE")) return { error: "Pedido no encontrado" };
     return { error: "PED-511: no se pudo anular. Avisa al administrador." };
   }
+  after(() => avisarCliente(code, ["cancelado"]));
   revalidatePath("/admin/pedidos");
   revalidatePath("/admin/pedidos/" + code);
   return { ok: true };
@@ -199,6 +203,9 @@ export async function registrarProduccionAccion(datos) {
       error: "PROD-500: no se pudo registrar la produccion."
     };
   }
+
+  // Solo avisa cuando ya no falta elaborar nada
+  after(() => avisarCliente(d.code, ["recoger", "enviar"]));
 
   revalidatePath("/admin");
   revalidatePath("/admin/pedidos");

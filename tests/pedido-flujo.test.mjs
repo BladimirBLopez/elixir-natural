@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { metodoDe, pasoPedido, mensajeWhatsApp, tareaPedido } from "../lib/pedido-flujo.mjs";
+import { metodoDe, pasoPedido, mensajeWhatsApp, tareaPedido, textoCliente, cuandoEsta } from "../lib/pedido-flujo.mjs";
 
 test("metodoDe", () => {
   assert.equal(metodoDe("Recojo"), "recojo");
@@ -136,4 +136,18 @@ test("whatsapp operativo", () => {
 
   assert.ok(revisar.texto.includes("revisando"));
   assert.ok(!revisar.texto.includes("ya está listo"));
+});
+test("texto para el cliente en cada tarea", () => {
+  for (const t of ["cobrar", "revisar", "preparar", "recoger", "enviar", "en_camino", "entregado", "cancelado"]) {
+    const x = textoCliente(t);
+    assert.ok(x.titulo && x.detalle);
+  }
+  assert.equal(textoCliente("cancelado").titulo, "Pedido anulado");
+});
+test("cuando esta cada producto", () => {
+  assert.match(cuandoEsta({ modo: "scheduled", produccion: "2026-12-26" }), /sábado.*26/);
+  assert.match(cuandoEsta({ modo: "make_to_order", desde: "2026-12-22T15:00:00Z", hasta: "2026-12-23T15:00:00Z" }), /22.*23/);
+  assert.equal(cuandoEsta({ modo: "make_to_order" }), "Fecha al confirmar tu pago");
+  assert.equal(cuandoEsta({ modo: "stock", conStock: true }), "Se coordina contigo");
+  assert.equal(cuandoEsta({ modo: "scheduled", elaborado: true }), "Listo");
 });

@@ -1,8 +1,9 @@
 "use server";
+import { after } from "next/server";
 import { z } from "zod";
 import { crearPedido } from "../../lib/services/pedidos";
 import { getSql } from "../../lib/db";
-import { avisarPedidoNuevo } from "../../lib/services/correo-pedido";
+import { avisarPedidoNuevo, avisarCliente } from "../../lib/services/correo-pedido";
 
 async function registrarFallo(phone, name, code, msg, items) {
   try {
@@ -63,7 +64,10 @@ export async function crearPedidoAccion(datos) {
     idempotencyKey: d.idempotencyKey || null,
   });
   if (!res.ok) await registrarFallo(d.phone, d.name, res.codigo || "ERR", res.mensaje, d.items);
-  if (res.ok) await avisarPedidoNuevo(res, d);
+  if (res.ok) {
+    await avisarPedidoNuevo(res, d);
+    if (d.email) after(() => avisarCliente(res.code, ["cobrar"]));
+  }
   return res;
 }
 

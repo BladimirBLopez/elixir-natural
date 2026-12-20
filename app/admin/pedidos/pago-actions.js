@@ -1,8 +1,10 @@
 "use server";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSql } from "../../../lib/db";
 import { exigirAdmin } from "../../../lib/guard";
+import { avisarCliente } from "../../../lib/services/correo-pedido";
 
 const code = z.string().trim().regex(/^PED-[0-9]{4,}$/);
 const esqPago = z.object({
@@ -35,6 +37,7 @@ export async function registrarPagoAccion(datos) {
   } catch (e) {
     return { error: traducir(e, "PAG-500: no se pudo registrar el pago. Avisa al administrador.") };
   }
+  after(() => avisarCliente(d.code, ["revisar", "preparar", "recoger", "enviar"]));
   revalidatePath("/admin/pedidos");
   revalidatePath("/admin/pedidos/" + d.code);
   return { ok: true };

@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
-import { CheckCircle2, Download, Copy, Check, QrCode } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import WhatsAppIcon from "./WhatsAppIcon";
+import PagoQR from "./PagoQR";
 import { useCart } from "../context/CartContext";
 import { crearPedidoAccion, revalidarCarrito } from "../app/checkout/actions";
 
@@ -26,7 +27,6 @@ export default function CheckoutForm({ qr = "" }) {
     return [min, dia, (x.tipo === "programado" && x.desde) || ""].sort().pop();
   }, "");
   const [listo, setListo] = useState(null);
-  const [copiado, setCopiado] = useState(false);
   // Muestra los cambios y pone el precio actual en el carrito. Devuelve true si cambio algun precio
   function aplicarCambios(r) {
     if (r.ok) return false;
@@ -83,14 +83,6 @@ export default function CheckoutForm({ qr = "" }) {
     } catch (err) {}
   }
 
-  async function copiarMonto() {
-    try {
-      await navigator.clipboard.writeText(String(listo.total));
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2000);
-    } catch (err) {}
-  }
-
   if (listo) {
     return (
       <div className="mt-8 rounded-3xl border border-beige-dark bg-white p-6 text-center">
@@ -98,36 +90,7 @@ export default function CheckoutForm({ qr = "" }) {
         <p className="mt-3 font-serif text-2xl font-bold text-forest">¡Pedido {listo.code} recibido!</p>
         <a href={"/pedido/" + listo.code} className="mt-1 inline-block text-sm text-forest underline">Ver estado de mi pedido</a>
         <p className="mt-2 text-coffee/80">Total: {money(listo.total)}. Para confirmar el pago y la entrega, envíanos tu pedido por WhatsApp.</p>
-        {qr && (
-          <div className="mt-6 overflow-hidden rounded-2xl border border-beige-dark bg-beige text-left shadow-sm">
-            <div className="flex items-center gap-2 bg-forest px-4 py-3">
-              <QrCode size={20} className="text-honey" />
-              <p className="font-serif text-lg font-bold text-beige">Paga con QR</p>
-            </div>
-            <div className="p-4">
-              <div className="rounded-2xl border border-honey/60 bg-cream p-3 text-center">
-                <p className="text-xs font-semibold uppercase tracking-widest text-coffee/60">Monto a pagar</p>
-                <p className="mt-1 font-serif text-4xl font-bold text-honey-dark">{money(listo.total)}</p>
-              </div>
-              <div className="mx-auto mt-4 w-fit rounded-2xl border border-beige-dark bg-white p-3 shadow-sm">
-                <img src={qr} alt="QR de pago" className="h-56 w-56 max-w-full object-contain" />
-              </div>
-              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <a href={qr.replace("/upload/", "/upload/fl_attachment/")} className="btn-primary w-full">
-                  <Download size={18} /> Descargar QR
-                </a>
-                <button type="button" onClick={copiarMonto} className="btn-outline w-full">
-                  {copiado ? <Check size={18} /> : <Copy size={18} />} {copiado ? "¡Copiado!" : "Copiar monto"}
-                </button>
-              </div>
-              <ol className="mt-5 space-y-3 text-sm text-coffee/80">
-                <li className="flex items-start gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-beige">1</span><span>Descarga el QR o escanéalo desde otro celular con la app de tu banco.</span></li>
-                <li className="flex items-start gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-beige">2</span><span>Paga exactamente <strong className="text-forest">{money(listo.total)}</strong>.</span></li>
-                <li className="flex items-start gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-beige">3</span><span>Envíanos el comprobante por WhatsApp para confirmar tu pedido.</span></li>
-              </ol>
-            </div>
-          </div>
-        )}
+        {qr && <PagoQR qr={qr} total={listo.total} />}
         <a href={listo.href} target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition hover:opacity-90 active:scale-95">
           <WhatsAppIcon size={20} /> Enviar mi pedido por WhatsApp
         </a>
@@ -166,6 +129,10 @@ export default function CheckoutForm({ qr = "" }) {
       </label>
       <label className="block text-sm font-medium text-forest">Celular (WhatsApp)
         <input className={campo} value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" />
+      </label>
+      <label className="block text-sm font-medium text-forest">Correo (opcional)
+        <input type="email" className={campo} value={f.email} onChange={set("email")} autoComplete="email" />
+        <span className="mt-1 block text-xs font-normal text-coffee/70">Te avisamos cuando confirmemos tu pago y cuando salga tu pedido.</span>
       </label>
       <label className="block text-sm font-medium text-forest">Cómo lo recibes
         <select className={campo} value={f.method} onChange={set("method")}>

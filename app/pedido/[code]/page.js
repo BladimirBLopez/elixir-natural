@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { buscarPedido } from "./actions";
+import PagoQR from "../../../components/PagoQR";
+import WhatsAppIcon from "../../../components/WhatsAppIcon";
 import { Package, ChefHat, Truck, CheckCircle2, XCircle, Leaf, Search } from "lucide-react";
 
 const pasos = [
@@ -10,6 +12,7 @@ const pasos = [
   { key: "enviado", label: "En camino", icon: Truck },
   { key: "entregado", label: "Entregado", icon: CheckCircle2 },
 ];
+const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 const money = (n) => "Bs " + Number(n).toFixed(2);
 
 export default function SeguimientoPedido() {
@@ -55,7 +58,8 @@ export default function SeguimientoPedido() {
     </main>
   );
 
-  const idx = pasos.findIndex(p => p.key === pedido.estado);
+  const idx = Math.max(0, pasos.findIndex(p => p.key === pedido.estado));
+  const wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hola Elixir Natural, te escribo por mi pedido " + pedido.code + ".");
   const cancelado = pedido.estado === "cancelado";
 
   return (
@@ -76,7 +80,8 @@ export default function SeguimientoPedido() {
         {cancelado ? (
           <div className="mt-6 rounded-2xl bg-red-50 p-5 text-center">
             <XCircle size={40} className="mx-auto text-red-400" />
-            <p className="mt-2 font-serif text-lg font-bold text-red-700">Pedido cancelado</p>
+            <p className="mt-2 font-serif text-lg font-bold text-red-700">{pedido.titulo}</p>
+            <p className="mt-1 text-sm text-red-700">{pedido.detalle}</p>
           </div>
         ) : (
           <div className="mt-8">
@@ -97,8 +102,17 @@ export default function SeguimientoPedido() {
                 );
               })}
             </div>
+            <div className="mt-6 rounded-2xl bg-forest/5 p-4">
+              <p className="font-serif text-lg font-bold text-forest">{pedido.titulo}</p>
+              <p className="mt-1 text-sm text-coffee/80">{pedido.detalle}</p>
+            </div>
           </div>
         )}
+
+        {pedido.qr && <PagoQR qr={pedido.qr} total={pedido.total} />}
+        <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 font-semibold text-white">
+          <WhatsAppIcon size={20} /> {pedido.tarea === "cobrar" ? "Enviar comprobante" : "Escribir por WhatsApp"}
+        </a>
 
         <div className="mt-8 space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-coffee/40">Detalle</p>
@@ -107,8 +121,9 @@ export default function SeguimientoPedido() {
               <div>
                 <p className="font-medium text-forest">{item.name}</p>
                 <p className="text-sm text-coffee/50">{item.label} × {item.qty}</p>
+                {!cancelado && pedido.estado !== "entregado" && <p className="mt-0.5 text-sm text-honey-dark">{item.cuando}</p>}
               </div>
-              <p className="font-semibold text-forest">{money(item.price * item.qty)}</p>
+              <p className="shrink-0 pl-3 font-semibold text-forest">{money(item.price * item.qty)}</p>
             </div>
           ))}
         </div>
