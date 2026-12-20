@@ -58,9 +58,9 @@ export async function subirComprobante(code, ultimos4, datos) {
   if (!k) return { ok: false, mensaje: "Este pedido ya no recibe comprobantes. Escríbenos por WhatsApp." };
   const r = await respuesta(c.codigo);
   after(() => avisarTienda({
-    titulo: "Comprobante de " + c.codigo + " · Bs " + r.pedido.total,
-    lineas: [r.pedido.nombre + " subió su comprobante.", "Mira tu banco antes de confirmar."],
-    ruta: "/admin/pedidos/" + c.codigo, llave: "comprobante-" + k.id,
+    titulo: r.pedido.nombre.split(" ")[0] + " subió su comprobante",
+    lineas: [c.codigo + " · Bs " + r.pedido.total, "Mira tu banco. Si el dinero llegó completo, confirma el pago."],
+    ruta: "/admin/pedidos/" + c.codigo, llave: "comprobante-" + k.id, accion: "Revisar comprobante",
   }));
   return r;
 }
