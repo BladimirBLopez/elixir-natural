@@ -91,18 +91,18 @@ export default async function Producto({ params }) {
             <ProductBuy name={p.name} image={p.image || null} variants={p.variants} />
 
             {/* Ficha del producto */}
-            <FichaProducto saleMode={p.saleMode} brandOrigin={p.brandOrigin} categorySlug={p.categorySlug} />
+            <FichaProducto saleMode={p.saleMode} brandOrigin={p.brandOrigin} categorySlug={p.categorySlug} leadHours={p.leadHours} leadHoursMax={p.leadHoursMax} />
 
             {/* Garantías */}
-            <div className="mt-5 grid grid-cols-3 gap-2 border-t border-beige-dark/50 pt-5">
+            <div className={(p.coldChain ? "grid-cols-3" : "grid-cols-2") + " mt-5 grid gap-2 border-t border-beige-dark/50 pt-5"}>
               <div className="flex flex-col items-center gap-1 text-center">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest/[0.07] text-forest"><Shield size={15} /></span>
                 <span className="text-[10px] font-medium text-coffee/60 sm:text-[11px]">100% natural</span>
               </div>
-              <div className="flex flex-col items-center gap-1 text-center">
+              {p.coldChain && <div className="flex flex-col items-center gap-1 text-center">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest/[0.07] text-forest"><Snowflake size={15} /></span>
                 <span className="text-[10px] font-medium text-coffee/60 sm:text-[11px]">Cadena de frío</span>
-              </div>
+              </div>}
               <div className="flex flex-col items-center gap-1 text-center">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest/[0.07] text-forest"><Truck size={15} /></span>
                 <span className="text-[10px] font-medium text-coffee/60 sm:text-[11px]">Delivery</span>

@@ -1,8 +1,8 @@
 import { MapPin, Flame, Clock, CalendarDays, Truck } from "lucide-react";
 import { fichaProducto } from "../lib/producto-info.mjs";
 
-export default function FichaProducto({ saleMode, brandOrigin, categorySlug }) {
-  const { origen, preparacion, entrega, pedidos } = fichaProducto({ saleMode, brandOrigin, categorySlug });
+export default function FichaProducto({ saleMode, brandOrigin, categorySlug, leadHours, leadHoursMax }) {
+  const { origen, preparacion, entrega, pedidos } = fichaProducto({ saleMode, brandOrigin, categorySlug, leadHours, leadHoursMax });
 
   if (!origen && !preparacion) return null;
 

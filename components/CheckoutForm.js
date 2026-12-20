@@ -11,7 +11,7 @@ const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 const campo = "mt-1 w-full rounded-xl border border-beige-dark bg-white px-4 py-3 text-coffee outline-none transition focus:border-honey";
 
 export default function CheckoutForm({ qr = "" }) {
-  const { items, total, clear, ready } = useCart();
+  const { items, total, clear, ready, setPrices } = useCart();
   const [f, setF] = useState({ name: "", phone: "", email: "", address: "", method: "entrega", notes: "", fecha: "" });
   const [enviando, setEnviando] = useState(false);
   const llave = useRef(null);
@@ -27,7 +27,15 @@ export default function CheckoutForm({ qr = "" }) {
   }, "");
   const [listo, setListo] = useState(null);
   const [copiado, setCopiado] = useState(false);
-  useEffect(() => { if (items.length > 0) revalidarCarrito(items).then(r => { if (!r.ok) setAvisoCarrito(r.cambios); }).catch(() => {}); }, [items.length]);
+  // Muestra los cambios y pone el precio actual en el carrito. Devuelve true si cambio algun precio
+  function aplicarCambios(r) {
+    if (r.ok) return false;
+    setAvisoCarrito(r.cambios);
+    const precios = r.cambios.filter((c) => c.tipo === "precio").map((c) => [c.id, c.ahora]);
+    if (precios.length > 0) setPrices(Object.fromEntries(precios));
+    return precios.length > 0;
+  }
+  useEffect(() => { if (items.length > 0) revalidarCarrito(items).then(aplicarCambios).catch(() => {}); }, [items.length]);
   useEffect(() => {
     if (!ready) return;
     try {
@@ -45,6 +53,11 @@ export default function CheckoutForm({ qr = "" }) {
     setEnviando(true);
     let r;
     try {
+      if (aplicarCambios(await revalidarCarrito(items))) {
+        setEnviando(false);
+        setError("Cambió un precio y ya actualizamos tu total. Revísalo y confirma otra vez.");
+        return;
+      }
       r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || ((typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)))), items: items.map((x) => ({ id: x.id, qty: x.qty })), fecha: (tieneEncargo && f.fecha) || null });
     } catch (err) {
       r = { ok: false, codigo: "RED-001", mensaje: "No hay conexión o el servidor no respondió. Intenta de nuevo o escríbenos por WhatsApp." };

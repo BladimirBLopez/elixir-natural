@@ -25,7 +25,7 @@ export function CartProvider({ children }) {
   const add = (item, qty = 1) => {
     setItems((prev) => {
       const f = prev.find((x) => x.id === item.id);
-      if (f) return prev.map((x) => (x.id === item.id ? { ...x, qty: Math.min(50, x.qty + qty) } : x));
+      if (f) return prev.map((x) => (x.id === item.id ? { ...x, ...item, qty: Math.min(50, x.qty + qty) } : x));
       return [...prev, { ...item, qty }];
     });
     setOpen(true);
@@ -33,11 +33,12 @@ export function CartProvider({ children }) {
   const setQty = (id, qty) =>
     setItems((prev) => (qty <= 0 ? prev.filter((x) => x.id !== id) : prev.map((x) => (x.id === id ? { ...x, qty: Math.min(50, qty) } : x))));
   const remove = (id) => setItems((prev) => prev.filter((x) => x.id !== id));
+  const setPrices = (precios) => setItems((prev) => prev.map((x) => (x.id in precios ? { ...x, price: precios[x.id] } : x)));
   const clear = () => setItems([]);
   const count = items.reduce((a, x) => a + x.qty, 0);
   const total = items.reduce((a, x) => a + x.qty * x.price, 0);
 
-  return <Ctx.Provider value={{ items, add, setQty, remove, clear, count, total, open, setOpen, ready }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ items, add, setQty, remove, setPrices, clear, count, total, open, setOpen, ready }}>{children}</Ctx.Provider>;
 }
 
 export function useCart() {

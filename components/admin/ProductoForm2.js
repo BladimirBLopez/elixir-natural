@@ -18,7 +18,7 @@ const esInterno = (s) => /^(P\d+-\d+|V\d+)$/.test(s || "");
 const UNIDADES = ["Unidad", "Litro", "Kilo", "Paquete"];
 const OPCIONES = [
   { v: "stock", t: "Solo stock", d: "Se vende mientras haya." },
-  { v: "make_to_order", t: "A pedido (48h)", d: "Se prepara despues del pedido." },
+  { v: "make_to_order", t: "A pedido", d: "Se prepara despues del pedido." },
   { v: "scheduled", t: "Entrega programada (fines de semana)", d: "Según calendario de producción. Panadería Calei: sábado y domingo, con pago anticipado." },
 ];
 const SUGERENCIAS = ["Docena", "Media docena", "Bolsa", "Caja", "Frasco", "250 ml", "500 ml", "250 g", "500 g"];

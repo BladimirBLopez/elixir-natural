@@ -101,9 +101,9 @@ export default function Nosotros() {
           <h2 className="mt-1 font-serif text-2xl font-bold text-forest">Marcas aliadas</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {[
-              { n: "Calei", o: "Aguarrica, Samaipata", d: "Lácteos, miel, pan y productos de la finca." },
-              { n: "La Familia", o: "Santa Cruz de la Sierra", d: "Café, propóleo y derivados apícolas." },
-              { n: "De la casa", o: "Santa Cruz de la Sierra", d: "Preparaciones propias y recetas caseras." },
+              { n: "Calei", o: "Aguarrica, Samaipata", d: "Pan al horno a leña, café, miel, propóleo y plantas." },
+              { n: "La Familia", o: "Santa Cruz de la Sierra", d: "Postres, bolos y empanadas integrales." },
+              { n: "De la casa", o: "Santa Cruz de la Sierra", d: "Kéfir de leche y crema de miel." },
             ].map((m) => (
               <div key={m.n} className="rounded-2xl border border-beige-dark/40 bg-beige/30 p-5">
                 <p className="font-serif text-lg font-bold text-forest">{m.n}</p>

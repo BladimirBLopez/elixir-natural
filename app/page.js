@@ -210,7 +210,7 @@ export default async function Home() {
               <BannerPromocional
                 eyebrow="A pedido"
                 titulo="Postres frescos"
-                descripcion="Cheesecakes y helados preparados con 48 horas de anticipación."
+                descripcion="Cheesecake, tres leches y bolos, preparados con 48 horas de anticipación."
                 href="/tienda?categoria=postres"
                 cta="Encargar postre"
                 image={imagenBanner("postres")}
@@ -268,7 +268,7 @@ export default async function Home() {
         <div className="mt-8 divide-y divide-beige-dark/50 rounded-2xl border border-beige-dark/50 bg-white shadow-sm">
           {[
             { q: "¿Cómo hago un pedido?", a: "Agregá lo que quieras al carrito y finalizá tu pedido, o escribinos por WhatsApp." },
-            { q: "¿Cuánto tarda el kéfir a pedido?", a: "Si está disponible, se entrega normal. Si no, lo preparamos en hasta 48 horas." },
+            { q: "¿Cuánto tarda el kéfir a pedido?", a: "Si está disponible, se entrega normal. Si no, lo preparamos en 24 a 48 horas." },
             { q: "¿Cómo se coordina la entrega?", a: "Después de tu pedido te escribimos por WhatsApp para acordar día, hora y lugar." },
             { q: "¿La panadería se puede pedir cualquier día?", a: "Los pedidos de panadería se reciben de lunes a viernes. Requieren pago anticipado del 100 % y se entregan sábados y domingos, previa coordinación." },
           ].map((f) => (
