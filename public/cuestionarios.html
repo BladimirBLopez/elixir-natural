@@ -5,7 +5,7 @@
 <title>Preguntas de pedidos | Elixir Natural</title>
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="Preguntas de pedidos | Elixir Natural">
-<meta property="og:description" content="Son 10 preguntas cortas. Al final se envían por WhatsApp.">
+<meta property="og:description" content="Son 12 preguntas cortas. Al final se envían por WhatsApp.">
 <link rel="icon" href="/icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@ header{overflow:clip}header svg{overflow:visible;display:block;width:100%;height
 </style>
 <header><div class="in">
   <h1>Unas preguntas más</h1>
-  <p>Gracias por tus respuestas. Con estas 10 queda todo claro. Al final se envían por WhatsApp.</p>
+  <p>Gracias por tus respuestas. Con estas 12 queda todo claro. Al final se envían por WhatsApp.</p>
   <svg viewBox="0 0 600 246" role="img" aria-label="Un frasco de miel para hoy, una botella de kéfir para mañana y unas roscas para el fin de semana">
     <rect x="-3000" y="168" width="6600" height="80" fill="#142a1d"/>
     <ellipse cx="104" cy="172" rx="66" ry="7" fill="#0d1d14"/><ellipse cx="300" cy="172" rx="50" ry="7" fill="#0d1d14"/><ellipse cx="488" cy="172" rx="92" ry="8" fill="#0d1d14"/>
@@ -71,23 +71,25 @@ textarea.txt{min-height:96px;resize:vertical;display:block;margin:0 0 30px}
 </style>
 <div id="bar"><div class="in">
   <div id="pr"><i></i></div>
-  <a id="go" href="#q1" role="button">Faltan 10 preguntas</a>
+  <a id="go" href="#q1" role="button">Faltan 12 preguntas</a>
   <div id="fin" hidden aria-live="polite"><p>En WhatsApp, toca el botón de enviar para que lleguen tus respuestas.</p><button type="button" id="cp">¿No se abrió? Copia las respuestas</button></div>
 </div></div>
 
 <script>
 {
-const TEL='59169356292', K='preguntas-pedidos-v2', $=i=>document.getElementById(i);
+const TEL='59169356292', K='preguntas-pedidos-v3', $=i=>document.getElementById(i);
 const Q=[
- ['¿A dónde entregas a domicilio?','',[['Solo en Samaipata',''],['En Samaipata y Santa Cruz','']]],
- ['¿Cuánto cuesta el envío?','Hoy la página solo dice que no está incluido.',[['Un precio fijo','','Escribe cuánto'],['Depende de la zona','','Escribe zonas y precios'],['Lo coordino con cada cliente','']]],
- ['Un cliente quiere el kéfir primero y el pan después. ¿Quién paga el segundo envío?','',[['El cliente',''],['Yo',''],['Lo acordamos en cada caso','']]],
+ ['¿En qué ciudad entregas a domicilio?','La página dice Samaipata en un lado y Santa Cruz en otro.',[['Solo en Santa Cruz',''],['Solo en Samaipata',''],['En las dos','']]],
+ ['El café, la miel, el propóleo y las plantas de Calei, ¿dónde los tienes?','Para saber si pueden salir el mismo día.',[['Conmigo, en Santa Cruz',''],['En Samaipata','Llegan junto con el pan.'],['Unos conmigo y otros allá','','Escribe cuáles tienes contigo']]],
+ ['El pan de Calei, ¿cómo le llega al cliente?','',[['Me lo traen y yo lo entrego',''],['Calei se lo entrega directo',''],['El cliente lo recoge','','Escribe dónde']]],
+ ['El cuñapé y la empanada de maíz sin queso, ¿cuándo los entregas?','También son de Calei. La página dice 48 horas, pero los otros panes son de fin de semana.',[['El fin de semana','Igual que los demás panes.'],['En 48 horas','Cualquier día.']]],
  ['¿Entregas todo el pan el mismo día?','Dijiste que tú eliges entre sábado y domingo.',[['Sí, el mismo día para todos','Elijo una vez cada fin de semana.'],['No, depende de cada cliente','']]],
- ['¿Qué productos te trae Caley?','Así la página sabe qué debes pedirle.',[['Solo los panes',''],['Los panes y otros','','Escribe cuáles']]],
- ['El viernes a las 8 de la noche, ¿quieres que la página te arme el pedido para Caley?','Por ejemplo: 12 roscas y 8 chimas, listo para enviárselo por WhatsApp.',[['Sí',''],['No, lo hago yo','']]],
- ['Si el cliente recoge y paga en efectivo, ¿cuánto tiempo le guardas el pedido?','Después se anula solo y el producto vuelve a la venta.',[['24 horas',''],['48 horas','']]],
- ['Si va a recoger pan o algo por encargo, ¿puede pagar al recoger?','',[['No, eso se paga antes',''],['Paga la mitad antes',''],['Sí, paga todo al recoger','']]],
- ['El cliente ya pagó y se arrepiente. ¿Le devuelves el dinero?','',[['Sí, siempre',''],['Solo si todavía no lo preparé ni lo pedí a Caley',''],['No','']]],
+ ['Los postres, bolos y empanadas integrales de La Familia, ¿quién los entrega?','',[['Yo los recojo y los entrego',''],['La Familia los entrega directo',''],['El cliente los recoge allá','']]],
+ ['¿Cuánto cuesta el envío?','Hoy la página solo dice que no está incluido.',[['Un precio fijo','','Escribe cuánto'],['Depende de la zona','','Escribe zonas y precios'],['Lo coordino con cada cliente','']]],
+ ['Un cliente quiere primero lo que ya está listo y después el pan. ¿Quién paga el segundo envío?','',[['El cliente',''],['Yo',''],['Lo acordamos en cada caso','']]],
+ ['¿Quieres que la página te arme los pedidos para tus proveedores?','Por ejemplo, el viernes a las 8: 12 roscas y 8 chimas para Calei, listo para enviar por WhatsApp.',[['Sí, para Calei',''],['Sí, para Calei y La Familia',''],['No, lo hago yo','']]],
+ ['Si el cliente recoge, ¿qué puede pagar en efectivo?','Le guardamos el pedido 24 horas. Después se anula solo.',[['Solo lo que ya está listo','El pan y los encargos se pagan antes.'],['Todo, pero deja la mitad antes',''],['Todo, al recoger','']]],
+ ['El cliente ya pagó y se arrepiente. ¿Le devuelves el dinero?','',[['Sí, siempre',''],['Solo si todavía no lo preparé ni lo pedí al proveedor',''],['No','']]],
  ['Falta un producto y el cliente no quiere esperar. ¿Qué haces?','Dijiste que prefieres esperar hasta tener todo.',[['Entrego lo demás','Y devuelvo el dinero de ese producto.'],['Se lo cambio por otro producto',''],['Devuelvo todo el dinero','']]]
 ];
 let S={r:{},t:{},x:''};
@@ -108,7 +110,7 @@ function pintar(){
 const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('f').addEventListener('input',e=>{
-  const m=e.target.id.match(/^([rt])(\d)-(\d)$/);
+  const m=e.target.id.match(/^([rt])(\d+)-(\d)$/);
   if(e.target.id==='extra')S.x=e.target.value;
   else if(m&&m[1]==='r')S.r[m[2]]=+m[3];
   else if(m)S.t[m[2]+'-'+m[3]]=e.target.value;
