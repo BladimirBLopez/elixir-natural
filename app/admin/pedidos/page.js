@@ -4,6 +4,7 @@ import { usuarioActual } from "../../../lib/guard";
 import { listarPedidos } from "../../../lib/services/pedidos-admin";
 import { fmt } from "../../../lib/catalog";
 import { EstadoBadge, PagoBadge, totalPedido } from "../../../components/admin/pedido-ui";
+import EliminarPedido from "../../../components/admin/EliminarPedido";
 import { PageHeader, Card, EmptyState, Boton } from "../../../components/admin/ui";
 
 import { pasoPedido, metodoDe } from "../../../lib/pedido-flujo.mjs";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Pedidos | Admin" };
 
 export default async function AdminPedidos({ searchParams }) {
-  await usuarioActual();
+  const yo = await usuarioActual();
   const todos = await listarPedidos();
 
   const sp = (await searchParams) || {};
@@ -91,6 +92,12 @@ export default async function AdminPedidos({ searchParams }) {
   const pillCls = (on) =>
     "rounded-full px-1.5 text-xs font-bold " + (on ? "bg-white/20 text-white" : "bg-beige text-coffee/70");
 
+  // Solo el administrador, y solo pedidos sin dinero ni comprobante por revisar
+  const eliminable = (p) =>
+    yo.role === "admin" &&
+    !["verificado", "reembolsado"].includes(p.pago) &&
+    (p.estado === "cancelado" || (p.estado === "pendiente" && p.comprobante !== "pendiente"));
+
   const hayFiltro = Boolean(estado || q || filtro !== "todos");
 
   return (
@@ -136,7 +143,7 @@ export default async function AdminPedidos({ searchParams }) {
 
       <ul className="space-y-3">
         {lista.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className="relative">
             <Link href={"/admin/pedidos/" + p.id} className="block">
               <Card className="transition-all hover:border-forest/30 hover:shadow-lg active:scale-[0.995]">
                 <div className="flex items-start gap-3">
@@ -163,10 +170,13 @@ export default async function AdminPedidos({ searchParams }) {
                     )}
                     <PagoBadge pago={p.pago} />
                   </div>
-                  <ChevronRight size={16} className="shrink-0 text-coffee/30" />
+                  {eliminable(p)
+                    ? <span className="w-9 shrink-0" />
+                    : <ChevronRight size={16} className="shrink-0 text-coffee/30" />}
                 </div>
               </Card>
             </Link>
+            {eliminable(p) && <EliminarPedido code={p.id} cliente={p.cliente} pendiente={p.estado === "pendiente"} />}
           </li>
         ))}
       </ul>
