@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSql } from "../../../lib/db";
 import { exigirAdmin } from "../../../lib/guard";
+import { fijarFecha } from "../../../lib/services/fechas";
 
 const code = z.string().trim().regex(/^PED-[0-9]{4,}$/);
 const esqPago = z.object({
@@ -39,7 +40,7 @@ export async function registrarPagoAccion(datos) {
   try {
     const sql = getSql();
     await sql`update comprobantes set estado = 'aceptado' where estado = 'pendiente' and order_id = (select id from orders where code = ${d.code})`;
-    await sql`select ajustar_fecha_entrega(${d.code})`;
+    await fijarFecha(sql, d.code);
   } catch (e) { console.error("registrarPago, fechas:", e?.message || e); }
   revalidatePath("/admin/pedidos");
   revalidatePath("/admin/pedidos/" + d.code);

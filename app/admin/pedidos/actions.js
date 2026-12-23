@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSql } from "../../../lib/db";
 import { usuarioActual, exigirAdmin } from "../../../lib/guard";
+import { fijarFecha } from "../../../lib/services/fechas";
 
 const esqCode = z.object({
   code: z.string().trim().regex(/^PED-[0-9]{4,}$/),
@@ -163,7 +164,7 @@ export async function confirmarPedidoAccion(datos) {
   const sql = getSql();
   const [o] = await sql`update orders set status = 'confirmado', updated_at = now() where code = ${code} and status = 'pendiente' and pago_al_recoger returning code`;
   if (!o) return { error: "Este pedido ya cambió. Recarga la página." };
-  await sql`select ajustar_fecha_entrega(${code})`;
+  await fijarFecha(sql, code);
   await sql`insert into audit_log (user_id, action, entity, entity_id) values (${yo.id}, 'confirmar_pedido', 'orders', ${code})`;
   refrescar([code]);
   return { ok: true };

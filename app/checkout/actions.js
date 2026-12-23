@@ -3,6 +3,7 @@ import { z } from "zod";
 import { crearPedido } from "../../lib/services/pedidos";
 import { getSql } from "../../lib/db";
 import { avisarPedidoNuevo } from "../../lib/services/correo-pedido";
+import { estimarFecha } from "../../lib/services/fechas";
 
 async function registrarFallo(phone, name, code, msg, items) {
   try {
@@ -17,7 +18,7 @@ const esquema = z.object({
   address: z.string().trim().max(200).optional().or(z.literal("")),
   method: z.enum(["entrega", "recojo"]),
   notes: z.string().trim().max(300).optional().or(z.literal("")),
-  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige una fecha válida").nullable().optional(),
+  ubicacion: z.string().regex(/^-?\d{1,2}\.\d{1,6},-?\d{1,3}\.\d{1,6}$/).optional().or(z.literal("")),
   alRecoger: z.boolean().optional(),
   enPartes: z.boolean().optional(),
   idempotencyKey: z.string().regex(/^[A-Za-z0-9-]{16,64}$/).optional(),
@@ -30,7 +31,7 @@ export async function crearPedidoAccion(datos) {
     const campos = p.error.flatten().fieldErrors;
     const primerCampo = Object.keys(campos)[0];
     const primerMsg = campos[primerCampo]?.[0] || "Dato inválido";
-    const nombres = { name: "Nombre", phone: "Celular", address: "Dirección", method: "Método", fecha: "Fecha", items: "Productos" };
+    const nombres = { name: "Nombre", phone: "Celular", address: "Dirección", method: "Método", ubicacion: "Ubicación", items: "Productos" };
     const msgFinal = (nombres[primerCampo] || primerCampo) + ": " + primerMsg;
     await registrarFallo(datos?.phone, datos?.name, "PED-002", msgFinal, datos?.items);
     return { ok: false, codigo: "PED-002", mensaje: msgFinal, campo: primerCampo };
@@ -52,19 +53,6 @@ export async function crearPedidoAccion(datos) {
   } catch (e) {
     // si falla el control, no bloqueamos la venta
   }
-  if (d.fecha) {
-    // Lo semanal no puede pedirse para antes del dia en que se elabora
-    const sql = getSql();
-    const [m] = await sql`
-      select max(c.production_date)::text as minima
-      from variants v join products p on p.id = v.product_id left join brands b on b.id = p.brand_id
-      join production_schedules s on s.active and s.id = coalesce(p.production_schedule_id, (select min(id) from production_schedules where active))
-      cross join lateral proximo_ciclo_produccion(s.production_weekday, s.cutoff_days_before, s.cutoff_time, now()) c
-      where v.id = any(${d.items.map((i) => i.id)}) and (p.sale_mode = 'scheduled' or b.semanal)`;
-    if (m?.minima && d.fecha < m.minima) {
-      return { ok: false, codigo: "FECHA_MUY_PRONTA", campo: "fecha", mensaje: "Esa fecha es muy pronta. Elige desde el " + m.minima.split("-").reverse().join("/") + "." };
-    }
-  }
   const res = await crearPedido({
     name: d.name,
     phone: d.phone,
@@ -72,7 +60,7 @@ export async function crearPedidoAccion(datos) {
     address: d.address || null,
     method: d.method,
     notes: d.notes || null,
-    fecha: d.fecha || null,
+    ubicacion: d.method === "entrega" ? d.ubicacion || null : null,
     alRecoger: d.method === "recojo" && d.alRecoger === true,
     enPartes: d.method === "entrega" && d.enPartes === true,
     items: d.items,
@@ -109,5 +97,5 @@ export async function revalidarCarrito(items) {
       cambios.push({ id: item.id, tipo: 'stock', name: item.name, disponible: r.stock });
     }
   }
-  return { ok: cambios.length === 0, cambios };
+  return { ok: cambios.length === 0, cambios, estimada: await estimarFecha(sql, ids) };
 }

@@ -9,7 +9,7 @@ import { Card, Section } from "../../../../components/admin/ui";
 import PedidoAcciones from "../../../../components/admin/PedidoAcciones";
 import PedidoWhatsApp from "../../../../components/admin/PedidoWhatsApp";
 import BotonImprimir from "../../../../components/admin/BotonImprimir";
-import { pasoPedido, tareaPedido, metodoDe } from "../../../../lib/pedido-flujo.mjs";
+import { pasoPedido, tareaPedido, metodoDe, dia } from "../../../../lib/pedido-flujo.mjs";
 import { getAjustes } from "../../../../lib/settings";
 
 export const metadata = { title: "Pedido | Admin" };
@@ -75,14 +75,15 @@ export default async function AdminPedido({ params }) {
           </div>
           {p.entrega && (
             <div className="flex items-center gap-2 rounded-xl bg-beige/40 px-3 py-2 text-coffee sm:col-span-2">
-              <MapPin size={16} className="shrink-0 text-forest" /> {p.entrega}
+              <MapPin size={16} className="shrink-0 text-forest" /> <span className="min-w-0 flex-1">{p.entrega}</span>
+              {p.ubicacion && <a href={"https://www.google.com/maps?q=" + p.ubicacion} target="_blank" rel="noopener noreferrer" className="no-imprimir -my-2 shrink-0 py-2 font-semibold text-forest underline underline-offset-4">Abrir mapa</a>}
             </div>
           )}
           {p.confirmado && (
             <div className="text-xs text-coffee/60 px-3">Confirmado: {p.confirmado}</div>
           )}
           {p.fechaEntrega && (
-            <div className="text-xs text-coffee/60 px-3">Entrega programada: {p.fechaEntrega}</div>
+            <div className="px-3 text-sm text-coffee">Prometido para el <strong>{dia(p.fechaEntrega)}</strong></div>
           )}
         </div>
       </Card>

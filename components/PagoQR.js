@@ -5,7 +5,7 @@ import SubirComprobante from "./SubirComprobante";
 
 const paso = "font-semibold text-forest";
 
-// Pantalla de pago del pedido: guardar el QR, pagar y subir la captura
+// Pantalla de pago del pedido: pagar con el QR y subir la captura
 export default function PagoQR({ pedido, digitos, alSubir }) {
   const { qr, total, code } = pedido;
   const [copiado, setCopiado] = useState(false);
@@ -49,12 +49,16 @@ export default function PagoQR({ pedido, digitos, alSubir }) {
       <div className="mt-6 text-center">
         <p className="text-sm text-coffee">Total a pagar</p>
         <p className="font-serif text-5xl font-bold text-forest">{monto}</p>
-        {pedido.metodo === "entrega" && <p className="mt-1 text-sm text-coffee">No incluye el envío</p>}
+        <button type="button" onClick={copiarMonto} className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-forest underline underline-offset-4">
+          {copiado ? <Check size={16} /> : <Copy size={16} />} {copiado ? "Copiado" : "Copiar monto"}
+        </button>
+        {pedido.metodo === "entrega" && <p className="text-sm text-coffee">No incluye el envío</p>}
       </div>
 
       <ol className="mt-6 divide-y divide-beige-dark rounded-2xl border border-beige-dark px-4">
         <li className="py-5">
-          <p className={paso}>1. Guarda el QR</p>
+          <p className={paso}>1. Paga con este QR</p>
+          <p className="mt-1 text-sm text-coffee">Al pagar, escribe el monto: <strong>{monto}</strong>.</p>
           <img src={qr} alt="QR de pago" className="mx-auto mt-3 h-56 w-56 max-w-full object-contain" />
           {pedido.titular && <p className="mt-2 text-center text-sm text-coffee">A nombre de <strong>{pedido.titular}</strong></p>}
           <a href={qr.replace("/upload/", "/upload/fl_attachment/")} onClick={guardar} className="btn-outline mt-3 w-full">
@@ -62,16 +66,7 @@ export default function PagoQR({ pedido, digitos, alSubir }) {
           </a>
         </li>
         <li className="py-5">
-          <p className={paso}>2. Paga en la app de tu banco</p>
-          <div className="mt-1 flex items-center justify-between gap-3">
-            <p className="text-sm text-coffee">Escribe <strong>{monto}</strong> como monto.</p>
-            <button type="button" onClick={copiarMonto} className="flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-forest underline underline-offset-4">
-              {copiado ? <Check size={16} /> : <Copy size={16} />} {copiado ? "Copiado" : "Copiar"}
-            </button>
-          </div>
-        </li>
-        <li className="py-5">
-          <p className={paso}>3. Sube la captura</p>
+          <p className={paso}>2. Sube la captura</p>
           <SubirComprobante code={code} digitos={digitos} alSubir={alSubir} />
         </li>
       </ol>

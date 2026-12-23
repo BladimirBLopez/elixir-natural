@@ -7,7 +7,7 @@ import { EstadoBadge, PagoBadge, totalPedido } from "../../../components/admin/p
 import EliminarPedido from "../../../components/admin/EliminarPedido";
 import { PageHeader, Card, EmptyState, Boton } from "../../../components/admin/ui";
 
-import { pasoPedido, metodoDe } from "../../../lib/pedido-flujo.mjs";
+import { pasoPedido, metodoDe, dia } from "../../../lib/pedido-flujo.mjs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pedidos | Admin" };
@@ -150,6 +150,7 @@ export default async function AdminPedidos({ searchParams }) {
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-coffee/50">{p.id} · {p.fecha}</p>
                     <p className="mt-0.5 truncate text-base font-bold text-forest-dark">{p.cliente}</p>
+                    {p.fechaEntrega && !["entregado", "cancelado", "pendiente"].includes(p.estado) && <p className="mt-0.5 text-xs font-semibold text-forest">Para el {dia(p.fechaEntrega)}</p>}
                     <p className="mt-0.5 truncate text-xs text-coffee/60">{p.entrega}</p>
                     {p.estado === "cancelado" && eliminable(p) && p.comprobante !== "pendiente" && (
                       <p className="mt-0.5 text-xs text-coffee/60">Se borra solo 24 horas después de anulado</p>

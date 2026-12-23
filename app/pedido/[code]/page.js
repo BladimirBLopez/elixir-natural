@@ -97,13 +97,15 @@ export default function SeguimientoPedido() {
   const wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hola Elixir Natural, te escribo por mi pedido " + pedido.code + ".");
   const cancelado = pedido.estado === "cancelado";
 
+  // Nunca promete antes de lo posible
+  const fecha = [pedido.estimada, pedido.fechaPedida].filter(Boolean).sort().pop();
   const pagar = pedido.tarea === "cobrar" && pedido.estado === "pendiente";
   const vence = pedido.pagaHasta && new Date(pedido.pagaHasta).toLocaleString("es-BO", { timeZone: "America/La_Paz", weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const cantidad = pedido.partes.reduce((n, x) => n + x.items.reduce((m, i) => m + i.qty, 0), 0);
 
   const detalle = (
     <>
-      {pedido.fechaPedida && !cancelado && pedido.estado !== "entregado" && <p className="mt-4 text-sm text-coffee">{pedido.metodo === "recojo" ? "Lo recoges" : "Entrega"} el <strong>{dia(pedido.fechaPedida)}</strong></p>}
+      {fecha && !cancelado && pedido.estado !== "entregado" && <p className="mt-4 text-sm text-coffee">{pedido.estado === "pendiente" ? "Fecha estimada" : pedido.metodo === "recojo" ? "Listo para recoger" : "Entrega"}: <strong>{dia(fecha)}</strong></p>}
       {pedido.partes.map((parte) => (
         <div key={parte.clave} className="mt-4 space-y-2">
           {pedido.partes.length > 1 && <p className="text-sm font-semibold text-forest">Lo entrega {parte.quien}</p>}
@@ -112,7 +114,7 @@ export default function SeguimientoPedido() {
               <div>
                 <p className="font-medium text-forest">{item.name}</p>
                 <p className="text-sm text-coffee">{item.label} × {item.qty}</p>
-                {!pagar && !cancelado && pedido.estado !== "entregado" && !(pedido.estado === "pendiente" && pedido.fechaPedida) && <p className="mt-0.5 text-sm text-coffee">{item.cuando}</p>}
+                {!pagar && !cancelado && pedido.estado !== "entregado" && pedido.estado !== "pendiente" && <p className="mt-0.5 text-sm text-coffee">{item.cuando}</p>}
               </div>
               <p className="shrink-0 pl-3 font-semibold text-forest">{money(item.price * item.qty)}</p>
             </div>
