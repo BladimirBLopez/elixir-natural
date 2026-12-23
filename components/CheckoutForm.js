@@ -9,7 +9,7 @@ import UbicacionGPS from "./UbicacionGPS";
 
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 const campo = "mt-1 w-full rounded-xl border border-beige-dark bg-white px-4 py-3 text-base text-coffee outline-none transition focus:border-honey";
-const VACIO = { name: "", phone: "", address: "", ubicacion: "", method: "entrega", notes: "", alRecoger: false, enPartes: false };
+const VACIO = { name: "", phone: "", address: "", ubicacion: "", method: "entrega", notes: "", enPartes: false };
 // Los datos del cliente se recuerdan solo en su celular, para no escribirlos en cada compra
 const MIS_DATOS = "elixir-cliente";
 
@@ -86,7 +86,7 @@ export default function CheckoutForm() {
         setError("Cambió un precio y ya actualizamos tu total. Revísalo y confirma otra vez.");
         return;
       }
-      r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || ((typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)))), items: items.map((x) => ({ id: x.id, qty: x.qty })), alRecoger: f.method === "recojo" && f.alRecoger, enPartes: puedePartes && f.enPartes });
+      r = await crearPedidoAccion({ ...f, idempotencyKey: (llave.current = llave.current || ((typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)))), items: items.map((x) => ({ id: x.id, qty: x.qty })), enPartes: puedePartes && f.enPartes });
     } catch (err) {
       r = { ok: false, codigo: "RED-001", mensaje: "No hay conexión o el servidor no respondió. Intenta de nuevo o escríbenos por WhatsApp." };
     }
@@ -99,7 +99,7 @@ export default function CheckoutForm() {
       return;
     }
     const digitos = f.phone.replace(/[^0-9]/g, "").slice(-4);
-    try { localStorage.setItem(MIS_DATOS, JSON.stringify({ name: f.name, phone: f.phone, address: f.address, ubicacion: f.ubicacion, method: f.method, alRecoger: f.alRecoger })); } catch (e) {}
+    try { localStorage.setItem(MIS_DATOS, JSON.stringify({ name: f.name, phone: f.phone, address: f.address, ubicacion: f.ubicacion, method: f.method })); } catch (e) {}
     try { localStorage.setItem("elixir-last-order", JSON.stringify({ code: r.code, digitos })); } catch (e) {}
     setListo({ code: r.code });
     clear();
@@ -133,7 +133,7 @@ export default function CheckoutForm() {
         </ul>
       </div>
       {estimada !== undefined && <p className="rounded-xl bg-honey/20 px-4 py-3 text-sm text-coffee">
-        {estimada ? <>Fecha estimada: <strong>{dia(estimada)}</strong>. La confirmamos {f.method === "recojo" && f.alRecoger ? "por WhatsApp" : "con tu pago"}.</> : "Disponible. Coordinamos contigo por WhatsApp."}
+        {estimada ? <>Fecha estimada: <strong>{dia(estimada)}</strong>. La confirmamos con tu pago.</> : "Disponible. Coordinamos contigo por WhatsApp."}
       </p>}
 
       <h2 className="pt-2 font-serif text-xl font-bold text-forest">Tus datos</h2>
@@ -144,7 +144,7 @@ export default function CheckoutForm() {
             <button type="button" onClick={() => setGuardado(false)} className="-my-2 shrink-0 py-2 font-semibold text-forest underline underline-offset-4">Cambiar</button>
           </div>
           <p>{f.phone}</p>
-          <p className="mt-1">{f.method === "entrega" ? "A domicilio: " + f.address + (f.ubicacion ? " (con ubicación)" : "") : "Lo recoges" + (f.alRecoger ? " y pagas en efectivo" : "")}</p>
+          <p className="mt-1">{f.method === "entrega" ? "A domicilio: " + f.address + (f.ubicacion ? " (con ubicación)" : "") : "Lo recoges"}</p>
         </div>
       ) : (
         <>
@@ -155,7 +155,6 @@ export default function CheckoutForm() {
             <input className={campo} value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" required />
           </label>
           <Opciones titulo="Cómo lo recibes" valor={f.method} alElegir={(method) => setF({ ...f, method })} lista={[["entrega", "A domicilio"], ["recojo", "Lo recojo"]]} />
-          {f.method === "recojo" && <Opciones titulo="Cómo pagas" valor={f.alRecoger} alElegir={(alRecoger) => setF({ ...f, alRecoger })} lista={[[false, "Ahora con QR"], [true, "Efectivo al recoger"]]} />}
           {f.method === "entrega" && (
             <>
               <label className="block text-sm font-medium text-forest">Dirección o referencia
@@ -184,7 +183,7 @@ export default function CheckoutForm() {
       {avisoCarrito && <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{avisoCarrito.map((c,i) => <p key={i}>{c.tipo === "no_disponible" ? c.name + " ya no está disponible" : c.tipo === "precio" ? c.name + ": precio cambió de Bs " + c.antes + " a Bs " + c.ahora : c.name + ": solo quedan " + c.disponible + " unidades"}</p>)}</div>}
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button type="submit" disabled={enviando} className="btn-primary w-full disabled:opacity-60">
-        {enviando ? "Enviando..." : f.method === "recojo" && f.alRecoger ? "Confirmar pedido" : "Continuar al pago"}
+        {enviando ? "Enviando..." : "Continuar al pago"}
       </button>
     </form>
   );

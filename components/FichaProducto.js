@@ -34,7 +34,7 @@ export default function FichaProducto({ saleMode, brandOrigin, categorySlug, lea
             Se entrega desde el sábado en la tarde
           </p>
           <p className="mt-1 text-xs text-coffee/70">
-            Para entrega a domicilio se paga antes. Si lo recoges, puedes pagar al recoger.
+            El pedido se confirma con tu pago.
           </p>
         </div>
       )}

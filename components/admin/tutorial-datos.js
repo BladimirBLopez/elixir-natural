@@ -28,7 +28,6 @@ export const TOURS = [
     { titulo: "Buscar un pedido", texto: "Escribe el código del pedido o el nombre del cliente y pulsa «Buscar». Con «Limpiar» vuelves a ver todos." },
     { titulo: "Abrir un pedido", texto: "Dentro de cada pedido ves un solo botón con lo que toca hacer. Los pasos siguientes ocurren ahí.", sel: 'a[href^="/admin/pedidos/"]:not([href$="preparar"])' },
     { titulo: "Revisar el pago", texto: "El cliente sube su comprobante en la tienda. Mira tu banco: si el dinero llegó completo, toca «Sí llegó». Si no, toca «No coincide» y podrá subir el correcto. Quien no paga en 24 horas se anula solo." },
-    { titulo: "Pago al recoger", texto: "Si el cliente recoge y paga en efectivo, primero toca «Confirmar pedido». Cuando venga, toca «Cobré y entregué»." },
     { titulo: "Preparar y pedir", texto: "En Inicio, «Preparar y pedir» junta lo que falta por proveedor. Envía la lista por WhatsApp y, cuando llegue, toca «Llegó todo»: se marca en todos los pedidos a la vez." },
     { titulo: "Entregar", texto: "Toca «Marcar en camino» cuando salga y «Marcar entregado» cuando lo reciban. Si una parte la lleva tu proveedor, esa parte tiene su propio botón." },
     { titulo: "Si hubo un problema", texto: "En «Hubo un problema» puedes quitar un producto que no va a llegar o anular el pedido. El panel te dice cuánto dinero debes devolver." },
