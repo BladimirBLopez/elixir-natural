@@ -48,11 +48,11 @@ export default function PagoQR({ pedido, digitos, alSubir }) {
       )}
       <div className="mt-6 text-center">
         <p className="text-sm text-coffee">Total a pagar</p>
-        <p className="font-serif text-5xl font-bold text-forest">{monto}</p>
+        <p className="text-5xl font-bold tracking-tight text-forest">{monto}</p>
         <button type="button" onClick={copiarMonto} className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-forest underline underline-offset-4">
           {copiado ? <Check size={16} /> : <Copy size={16} />} {copiado ? "Copiado" : "Copiar monto"}
         </button>
-        {pedido.metodo === "entrega" && <p className="text-sm text-coffee">No incluye el envío</p>}
+        {pedido.metodo === "entrega" && <p className="text-sm text-coffee">No incluye el envío. Lo coordinamos por WhatsApp</p>}
       </div>
 
       <ol className="mt-6 divide-y divide-beige-dark rounded-2xl border border-beige-dark px-4">

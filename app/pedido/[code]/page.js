@@ -71,7 +71,7 @@ export default function SeguimientoPedido() {
           <Search size={28} className="text-forest" />
         </div>
         <h1 className="mt-4 text-center font-serif text-2xl font-bold text-forest">Seguimiento de pedido</h1>
-        <p className="mt-1 text-center text-sm text-coffee/60">Código: <strong className="text-forest">{code?.toUpperCase()}</strong></p>
+        <p className="mt-1 text-center text-sm text-coffee/80">Código: <strong className="text-forest">{code?.toUpperCase()}</strong></p>
         <form onSubmit={buscar} className="mt-6 space-y-4">
           <div>
             <label className="block text-sm font-medium text-forest">Últimos 4 dígitos de tu celular</label>
@@ -86,7 +86,7 @@ export default function SeguimientoPedido() {
             {buscando ? "Buscando..." : "Ver mi pedido"}
           </button>
         </form>
-        <p className="mt-4 text-center text-xs text-coffee/40">Por seguridad verificamos tu identidad</p>
+        <p className="mt-4 text-center text-xs text-coffee/80">Por seguridad verificamos tu identidad</p>
       </div>
     </main>
   );
@@ -121,7 +121,7 @@ export default function SeguimientoPedido() {
           ))}
         </div>
       ))}
-      {!pagar && pedido.metodo === "entrega" && !cancelado && pedido.estado !== "entregado" && <p className="mt-4 text-sm text-coffee">El envío se coordina aparte{pedido.partes.length > 1 ? ", uno por cada entrega" : ""}.</p>}
+      {!pagar && pedido.metodo === "entrega" && !cancelado && pedido.estado !== "entregado" && <p className="mt-4 text-sm text-coffee">El costo del envío se coordina por WhatsApp{pedido.partes.length > 1 ? ", uno por cada entrega" : ""}.</p>}
     </>
   );
 
@@ -163,7 +163,7 @@ export default function SeguimientoPedido() {
                   const activo = i <= idx;
                   return (
                     <div key={p.key} className="relative z-10 flex flex-col items-center gap-2">
-                      <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${activo ? "bg-forest text-beige" : "border-2 border-beige-dark bg-beige text-coffee/60"}`}>
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${activo ? "bg-forest text-beige" : "border-2 border-beige-dark bg-beige text-coffee/80"}`}>
                         <Icon size={18} />
                       </div>
                       <span className={`text-xs font-medium ${activo ? "text-forest" : "text-coffee/80"}`}>{p.label}</span>
@@ -175,7 +175,7 @@ export default function SeguimientoPedido() {
             {detalle}
             <div className="mt-5 flex items-center justify-between border-t border-beige-dark pt-4">
               <span className="font-medium text-coffee">{!cancelado && pedido.pagado >= pedido.total ? "Total pagado" : "Total"}</span>
-              <span className="font-serif text-2xl font-bold text-forest">{money(pedido.total)}</span>
+              <span className="text-2xl font-bold tracking-tight text-forest">{money(pedido.total)}</span>
             </div>
           </>
         )}

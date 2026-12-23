@@ -21,7 +21,7 @@ export default function FichaProducto({ saleMode, brandOrigin, categorySlug, lea
             <div key={i} className={"border-b border-beige-dark p-3 " + (i % 2 === 0 && i < celdas.length - 1 ? "border-r border-beige-dark" : "")}>
               <div className="flex items-center gap-1.5">
                 <Ic size={15} className={"shrink-0 " + c.color} />
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-coffee/50">{c.label}</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-coffee/80">{c.label}</span>
               </div>
               <p className="mt-1 text-sm font-medium text-coffee">{c.valor}</p>
             </div>
@@ -33,14 +33,14 @@ export default function FichaProducto({ saleMode, brandOrigin, categorySlug, lea
           <p className="text-sm font-semibold text-forest">
             Se entrega desde el sábado en la tarde
           </p>
-          <p className="mt-1 text-xs text-coffee/70">
+          <p className="mt-1 text-xs text-coffee/80">
             El pedido se confirma con tu pago.
           </p>
         </div>
       )}
       <div className="flex items-center gap-2 bg-beige/40 px-3 py-2.5">
-        <Truck size={15} className="shrink-0 text-coffee/50" />
-        <span className="text-xs text-coffee/60">Entregas en Santa Cruz · El envío se coordina aparte</span>
+        <Truck size={15} className="shrink-0 text-coffee/80" />
+        <span className="text-xs text-coffee/80">Entregas en Santa Cruz · El costo del envío se coordina por WhatsApp</span>
       </div>
     </div>
   );

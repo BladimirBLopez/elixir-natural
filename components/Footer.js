@@ -23,7 +23,7 @@ export default function Footer({ a = {} }) {
                 </>
               )}
             </p>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-beige/60">
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-beige/80">
               {TIENDA_CORTA}
             </p>
             {[["Instagram", a.instagram], ["Facebook", a.facebook], ["TikTok", a.tiktok]].filter((r) => r[1]).length > 0 && (
@@ -34,7 +34,7 @@ export default function Footer({ a = {} }) {
                     href={r[1]}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg border border-forest-light/30 px-3 py-1.5 text-xs font-medium text-beige/70 transition hover:border-honey/40 hover:text-honey"
+                    className="rounded-lg border border-forest-light/30 px-3 py-1.5 text-xs font-medium text-beige/80 transition hover:border-honey/40 hover:text-honey"
                   >
                     {r[0]}
                   </a>
@@ -55,7 +55,7 @@ export default function Footer({ a = {} }) {
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className="text-sm text-beige/70 transition hover:text-honey"
+                    className="text-sm text-beige/80 transition hover:text-honey"
                   >
                     {l.label}
                   </Link>
@@ -72,7 +72,7 @@ export default function Footer({ a = {} }) {
                   href={wa}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 rounded-lg text-beige/70 transition hover:text-honey"
+                  className="flex items-center gap-2.5 rounded-lg text-beige/80 transition hover:text-honey"
                 >
                   <WhatsAppIcon size={18} className="shrink-0 text-honey/70" />
                   <span>WhatsApp 71312890</span>
@@ -81,23 +81,23 @@ export default function Footer({ a = {} }) {
               <li>
                 <a
                   href="mailto:leiva.wc@gmail.com"
-                  className="flex items-center gap-2.5 rounded-lg text-beige/70 transition hover:text-honey"
+                  className="flex items-center gap-2.5 rounded-lg text-beige/80 transition hover:text-honey"
                 >
                   <Mail size={18} className="shrink-0 text-honey/70" />
                   <span>leiva.wc@gmail.com</span>
                 </a>
               </li>
-              <li className="flex items-center gap-2.5 text-beige/70">
+              <li className="flex items-center gap-2.5 text-beige/80">
                 <MapPin size={18} className="shrink-0 text-honey/70" />
                 <span>{[a.ciudad, "Bolivia"].filter(Boolean).join(", ")}</span>
               </li>
               {a.zona_entrega ? (
-                <li className="pl-[30px] text-xs text-beige/50">
+                <li className="pl-[30px] text-xs text-beige/80">
                   Zona de entrega: {a.zona_entrega}
                 </li>
               ) : null}
               {a.horario ? (
-                <li className="flex items-start gap-2.5 text-beige/70">
+                <li className="flex items-start gap-2.5 text-beige/80">
                   <Clock size={18} className="mt-0.5 shrink-0 text-honey/70" />
                   <span>{a.horario}</span>
                 </li>
@@ -107,7 +107,7 @@ export default function Footer({ a = {} }) {
         </div>
 
         <div className="mt-10 border-t border-forest-light/20 pt-5 text-center">
-          <p className="text-xs text-beige/40">
+          <p className="text-xs text-beige/80">
             © {new Date().getFullYear()} Elixir Natural · Todos los derechos reservados
           </p>
         </div>

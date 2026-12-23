@@ -37,9 +37,9 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
   return (
     <div className="card-producto group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-beige-dark/60 bg-white">
       <Link href={href} className="relative block overflow-hidden">
-        <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-b from-beige/80 to-beige-dark/20">
+        <div className="relative flex aspect-square items-center justify-center overflow-hidden border-b border-beige-dark/60 bg-white">
           {p.image ? (
-            <img src={p.image} alt={p.name} loading="lazy" className={"h-full w-full object-contain p-4 transition duration-500 group-hover:scale-105 " + (agotado ? "opacity-50 grayscale-[30%]" : "")} />
+            <img src={p.image} alt={p.name} loading="lazy" className={"h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105 " + (agotado ? "opacity-50 grayscale-[30%]" : "")} />
           ) : (
             <span className="font-serif text-5xl text-honey-dark/30">{p.name[0]}</span>
           )}
@@ -47,10 +47,10 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
         {/* Badges superiores */}
         <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
           {p.featured && !ocultarDestacado ? (
-            <span className="badge-glass flex items-center gap-1 rounded-full bg-honey/90 px-2.5 py-1 text-[10px] font-bold text-forest-dark shadow-sm sm:text-xs"><Star size={11} /> Destacado</span>
+            <span className="badge-glass flex items-center gap-1 rounded-full bg-honey/90 px-2.5 py-1 text-xs font-bold text-forest-dark shadow-sm"><Star size={11} /> Destacado</span>
           ) : null}
           {p.coldChain ? (
-            <span className="badge-glass flex items-center gap-1 rounded-full bg-forest/85 px-2.5 py-1 text-[10px] font-semibold text-beige shadow-sm sm:text-xs"><Snowflake size={11} /> Frío</span>
+            <span className="badge-glass flex items-center gap-1 rounded-full bg-forest/85 px-2.5 py-1 text-xs font-semibold text-beige shadow-sm"><Snowflake size={11} /> Frío</span>
           ) : null}
         </div>
       </Link>
@@ -58,22 +58,22 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
         {/* Estado de disponibilidad */}
         <div className="mb-2 flex items-center gap-1.5">
           <span className={"inline-block h-1.5 w-1.5 rounded-full " + estadoColor} />
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-coffee/50 sm:text-[11px]">{estadoTexto}</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-coffee/80">{estadoTexto}</span>
         </div>
 
         <Link href={href}>
-          <h3 className="overflow-hidden font-serif text-[15px] font-bold leading-snug text-forest transition group-hover:text-honey-dark [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] sm:text-base">{p.name}</h3>
+          <h3 className="overflow-hidden font-serif text-base font-bold leading-snug text-forest transition group-hover:text-honey-dark [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] sm:text-base">{p.name}</h3>
         </Link>
 
         {p.brandOrigin ? (
-          <p className="mt-1 flex items-center gap-1 text-[10px] text-coffee/50 sm:text-[11px]"><MapPin size={10} className="shrink-0" />{p.brandOrigin}</p>
+          <p className="mt-1 flex items-center gap-1 text-xs text-coffee/80"><MapPin size={10} className="shrink-0" />{p.brandOrigin}</p>
         ) : null}
 
         <div className="mt-auto pt-3">
-          <p className="flex items-baseline gap-1 text-xs text-coffee/60">
+          <p className="flex items-baseline gap-1 text-xs text-coffee/80">
             {multi ? "Desde " : ""}
             <span className="text-lg font-bold tracking-tight text-forest sm:text-xl">{fmt(minPrice(p))}</span>
-            {!multi && <span className="text-[10px] text-coffee/40">/ {v0.label}</span>}
+            {!multi && <span className="text-xs text-coffee/80">/ {v0.label}</span>}
           </p>
 
           <div className="mt-3">
@@ -83,14 +83,10 @@ export default function ProductCard({ p, ocultarDestacado = false }) {
                   Consultar
                 </Link>
               ) : (
-                <span className="block min-h-[42px] rounded-full bg-beige/80 px-2 py-3 text-center text-xs font-medium text-coffee/40 sm:text-sm">No disponible</span>
+                <span className="block min-h-[42px] rounded-full bg-beige/80 px-2 py-3 text-center text-xs font-medium text-coffee/80 sm:text-sm">No disponible</span>
               )
-            ) : (encargo || programado) ? (
-              <Link href={href} className="btn-primary min-h-[42px] w-full px-3 text-xs sm:text-sm">
-                {programado ? "Pedir para el sábado" : "Encargar"}
-              </Link>
             ) : multi ? (
-              <Link href={href} className="btn-outline min-h-[42px] w-full px-3 text-xs sm:text-sm">Ver opciones</Link>
+              <Link href={href} className="btn-outline min-h-[42px] w-full px-3 text-xs sm:text-sm">Elegir opción</Link>
             ) : (
               <AddToCartButton item={itemCarrito(v0, p.name, p.image)} />
             )}

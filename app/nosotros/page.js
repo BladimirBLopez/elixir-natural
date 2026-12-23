@@ -57,7 +57,7 @@ export default function Nosotros() {
         <ScrollReveal>
           <div className="-mt-10 rounded-2xl border border-beige-dark/60 bg-white p-6 shadow-lg shadow-forest/5 md:p-8">
             <h2 className="font-serif text-2xl font-bold text-forest">Nuestra historia</h2>
-            <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-coffee/80">
+            <div className="mt-4 space-y-4 text-base leading-relaxed text-coffee/80">
               <p>
                 Elixir Natural nació de una idea simple: que tengas en casa alimentos buenos,
                 frescos y de origen confiable. Ofrecemos plantas, pan a pedido, kéfir de leche,
@@ -87,7 +87,7 @@ export default function Nosotros() {
                     <v.icono size={22} className="text-forest" />
                   </div>
                   <h3 className="mt-3 font-serif text-lg font-bold text-forest">{v.t}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-coffee/70">{v.d}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-coffee/80">{v.d}</p>
                 </div>
               </ScrollReveal>
             ))}
@@ -108,7 +108,7 @@ export default function Nosotros() {
               <div key={m.n} className="rounded-2xl border border-beige-dark/40 bg-beige/30 p-5">
                 <p className="font-serif text-lg font-bold text-forest">{m.n}</p>
                 <p className="mt-0.5 text-xs font-medium text-honey-dark">{m.o}</p>
-                <p className="mt-2 text-sm text-coffee/70">{m.d}</p>
+                <p className="mt-2 text-sm text-coffee/80">{m.d}</p>
               </div>
             ))}
           </div>
@@ -119,8 +119,8 @@ export default function Nosotros() {
         <div className="mx-auto max-w-4xl px-4 text-center">
           <ScrollReveal>
             <h2 className="font-serif text-2xl font-bold text-forest">¿Listo para probar?</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-coffee/70">
-              Mirá nuestro catálogo y hacé tu pedido. Entregamos a domicilio en Santa Cruz de la Sierra.
+            <p className="mx-auto mt-2 max-w-md text-sm text-coffee/80">
+              Mira nuestro catálogo y haz tu pedido. Entregamos a domicilio en Santa Cruz de la Sierra.
             </p>
             <Link
               href="/tienda"

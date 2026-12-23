@@ -111,7 +111,7 @@ export default function CheckoutForm() {
     return (
       <div className="mt-8 rounded-2xl border border-dashed border-beige-dark bg-white p-8 text-center">
         <p className="font-serif text-xl font-bold text-forest">Tu carrito está vacío</p>
-        <p className="mt-2 text-sm text-coffee/70">Agrega productos para hacer tu pedido.</p>
+        <p className="mt-2 text-sm text-coffee/80">Agrega productos para hacer tu pedido.</p>
         <Link href="/tienda" className="btn-primary mt-5">Ver tienda</Link>
         {listo && <Link href={"/pedido/" + listo.code} className="btn-outline mt-3 w-full">Ver mi pedido {listo.code}</Link>}
       </div>
@@ -167,7 +167,7 @@ export default function CheckoutForm() {
         </>
       )}
       {f.method === "entrega" && (
-        <p className="text-sm text-coffee">Solo en Santa Cruz. El envío se coordina aparte.{directos.length > 0 ? " Los productos de " + directos.join(" y ") + " los entregan ellos." : ""}</p>
+        <p className="text-sm text-coffee">Solo en Santa Cruz. El costo del envío no está incluido: lo coordinamos por WhatsApp.{directos.length > 0 ? " Los productos de " + directos.join(" y ") + " los entregan ellos." : ""}</p>
       )}
       {puedePartes && (
         <label className="flex items-start gap-3 text-sm text-coffee">

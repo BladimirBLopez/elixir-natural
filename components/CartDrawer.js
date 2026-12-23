@@ -30,7 +30,7 @@ export default function CartDrawer() {
           <button
             onClick={() => setOpen(false)}
             aria-label="Cerrar"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-coffee/60 transition hover:bg-beige hover:text-forest"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-coffee/80 transition hover:bg-beige hover:text-forest"
           >
             <X size={20} />
           </button>
@@ -43,7 +43,7 @@ export default function CartDrawer() {
             </div>
             <div>
               <p className="font-serif text-xl font-bold text-forest">Carrito vacío</p>
-              <p className="mt-1 text-sm text-coffee/60">Agregá productos desde la tienda.</p>
+              <p className="mt-1 text-sm text-coffee/80">Agrega productos desde la tienda.</p>
             </div>
             <Link
               href="/tienda"
@@ -70,10 +70,10 @@ export default function CartDrawer() {
                     <div className="flex flex-1 flex-col justify-between">
                       <div>
                         <p className="text-sm font-semibold leading-tight text-forest">{x.name}</p>
-                        <p className="mt-0.5 text-xs text-coffee/50">{x.label}</p>
+                        <p className="mt-0.5 text-xs text-coffee/80">{x.label}</p>
                       </div>
                       <div className="flex items-end justify-between">
-                        <p className="text-xs text-coffee/60">{money(x.price)} c/u</p>
+                        <p className="text-xs text-coffee/80">{money(x.price)} c/u</p>
                         <p className="text-sm font-bold text-forest">{money(x.qty * x.price)}</p>
                       </div>
                     </div>
@@ -100,7 +100,7 @@ export default function CartDrawer() {
                     </div>
                     <button
                       onClick={() => remove(x.id)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-coffee/40 transition hover:bg-red-50 hover:text-red-600"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg text-coffee/80 transition hover:bg-red-50 hover:text-red-600"
                       aria-label="Quitar"
                     >
                       <Trash2 size={16} />
@@ -112,11 +112,11 @@ export default function CartDrawer() {
 
             <div className="border-t border-beige-dark bg-white p-5">
               <div className="flex items-baseline justify-between">
-                <span className="text-sm font-medium text-coffee/70">Subtotal</span>
-                <span className="font-serif text-2xl font-bold text-forest">{money(total)}</span>
+                <span className="text-sm font-medium text-coffee/80">Subtotal</span>
+                <span className="text-2xl font-bold tracking-tight text-forest">{money(total)}</span>
               </div>
-              <p className="mt-1 text-xs text-coffee/50">
-                El envío a domicilio se coordina aparte.
+              <p className="mt-1 text-xs text-coffee/80">
+                El costo del envío se coordina por WhatsApp.
               </p>
               <Link
                 href="/checkout"
@@ -127,7 +127,7 @@ export default function CartDrawer() {
               </Link>
               <button
                 onClick={clear}
-                className="mt-2 min-h-[44px] w-full text-center text-xs font-medium text-coffee/40 transition hover:text-coffee/70"
+                className="mt-2 min-h-[44px] w-full text-center text-xs font-medium text-coffee/80 transition hover:text-coffee/70"
               >
                 Vaciar carrito
               </button>

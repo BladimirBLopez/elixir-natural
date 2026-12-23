@@ -28,15 +28,15 @@ export default async function Contacto() {
       <div className="mt-8 space-y-3">
         <a href={href} target="_blank" rel="noopener noreferrer" className={card}>
           <MessageCircle className="text-[#25D366]" size={28} />
-          <div><p className="font-semibold text-forest">WhatsApp</p><p className="text-sm text-coffee/70">71312890</p></div>
+          <div><p className="font-semibold text-forest">WhatsApp</p><p className="text-sm text-coffee/80">71312890</p></div>
         </a>
         <a href="tel:+59171312890" className={card}>
           <Phone className="text-forest" size={28} />
-          <div><p className="font-semibold text-forest">Llamar</p><p className="text-sm text-coffee/70">71312890</p></div>
+          <div><p className="font-semibold text-forest">Llamar</p><p className="text-sm text-coffee/80">71312890</p></div>
         </a>
         <a href="mailto:leiva.wc@gmail.com" className={card}>
           <Mail className="text-forest" size={28} />
-          <div><p className="font-semibold text-forest">Correo</p><p className="text-sm text-coffee/70">leiva.wc@gmail.com</p></div>
+          <div><p className="font-semibold text-forest">Correo</p><p className="text-sm text-coffee/80">leiva.wc@gmail.com</p></div>
         </a>
       </div>
       {hayDatos ? (

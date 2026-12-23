@@ -61,7 +61,7 @@ export default function ProductBuy({ name, image, variants }) {
           </div>
         </div>
       ) : (
-        v.label !== "Unidad" ? <p className="text-sm text-coffee/70">Presentación: <span className="font-semibold text-coffee">{v.label}</span></p> : null
+        v.label !== "Unidad" ? <p className="text-sm text-coffee/80">Presentación: <span className="font-semibold text-coffee">{v.label}</span></p> : null
       )}
       {Number(v.unitsPerPack) > 1 && qty > 1 && !agotado && (
         <p className="mt-2 text-sm text-coffee/80">
@@ -69,13 +69,13 @@ export default function ProductBuy({ name, image, variants }) {
           
         </p>
       )}
-      <p className="mt-5 font-serif text-4xl font-bold text-forest">{money(total)}</p>
+      <p className="mt-5 text-4xl font-bold tracking-tight text-forest">{money(total)}</p>
       {calendarioInactivo ? (
         <p className="mt-1 text-sm font-semibold text-honey-dark">
           Producción semanal · Consulta el próximo ciclo por WhatsApp.
         </p>
       ) : agotado ? (
-        <p className="mt-1 text-sm font-semibold text-coffee/70">Agotado por ahora</p>
+        <p className="mt-1 text-sm font-semibold text-coffee/80">Agotado por ahora</p>
       ) : tipo === "programado" ? (
         <p className="mt-1 text-sm font-semibold text-honey-dark">
           Se elabora el {v.productionDate.split("-").reverse().join("/")} y se entrega desde ese día
@@ -104,7 +104,7 @@ export default function ProductBuy({ name, image, variants }) {
           onClick={() => add(itemCarrito(v, name, image), qty)}
           className="btn-primary flex-1 py-4 text-base disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <ShoppingBag size={20} /> {agotado ? "No disponible" : encargo ? "Encargar" : "Agregar al carrito"}
+          <ShoppingBag size={20} /> {agotado ? "No disponible" : "Agregar"}
         </button>
       </div>
       {agotado || calendarioInactivo ? (

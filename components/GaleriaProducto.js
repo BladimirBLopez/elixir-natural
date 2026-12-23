@@ -7,7 +7,7 @@ export default function GaleriaProducto({ nombre, principal, extras, children })
   const actual = todas.length > 0 ? todas[Math.min(n, todas.length - 1)] : null;
   return (
     <div>
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-beige-dark bg-beige shadow-lg">
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-beige-dark bg-white">
         {actual ? (
           <img src={actual} alt={nombre} className="h-full w-full object-cover" />
         ) : (

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Search, X, SlidersHorizontal } from "lucide-react";
+import { Search, X } from "lucide-react";
 import ProductCard from "../../components/ProductCard";
-import ScrollReveal from "../../components/ScrollReveal";
+import OrdenTienda from "../../components/OrdenTienda";
 import { getPublicCategories, getProducts, minPrice } from "../../lib/catalog";
 import { ogImagen } from "../../lib/og";
 import { TIENDA_TITULO, TIENDA_DESC, TIENDA_CORTA } from "../../lib/textos-tienda";
@@ -34,14 +34,6 @@ const ORDENES = [
 ];
 
 const limpiar = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-const ICONOS_CAT = {
-  "postres": "🍮",
-  "cafe": "☕",
-  "panaderia-y-reposteria": "🍞",
-  "plantas": "🌱",
-  "lacteos": "🥛",
-};
 
 export default async function Tienda({ searchParams }) {
   const sp = await searchParams;
@@ -77,45 +69,24 @@ export default async function Tienda({ searchParams }) {
 
   return (
     <>
-      <section className="bg-gradient-to-br from-forest-dark via-forest to-forest-light text-beige">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-honey">Catálogo</p>
-          <h1 className="mt-1 font-serif text-3xl font-bold text-white md:text-4xl">
-            {catActiva ? catActiva.name : "Nuestra tienda"}
-          </h1>
-          <p className="mt-2 max-w-lg text-sm text-beige/80">{TIENDA_CORTA}</p>
+      <section className="bg-forest text-beige">
+        <div className="mx-auto max-w-6xl px-4 py-6">
+          <h1 className="font-serif text-3xl font-bold text-white md:text-4xl">{catActiva ? catActiva.name : "Tienda"}</h1>
+          <form action="/tienda" method="get" role="search" className="mt-4 flex gap-2">
+            {cat ? <input type="hidden" name="categoria" value={cat} /> : null}
+            {orden ? <input type="hidden" name="orden" value={orden} /> : null}
+            <div className="relative min-w-0 flex-1">
+              <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-coffee/80" />
+              <input type="search" name="q" defaultValue={q} placeholder="¿Qué buscas?" aria-label="Buscar productos"
+                className="min-h-[48px] w-full rounded-full border border-beige-dark bg-white pl-11 pr-4 text-base text-coffee outline-none focus:border-honey" />
+            </div>
+            <button type="submit" className="shrink-0 rounded-full bg-honey px-5 text-sm font-semibold text-forest-dark transition hover:bg-honey-light active:scale-95">Buscar</button>
+          </form>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-12">
-        <div className="-mt-7 rounded-2xl border border-beige-dark/60 bg-white p-4 shadow-lg shadow-forest/5">
-          <form action="/tienda" method="get" className="flex flex-col gap-3 sm:flex-row">
-            {cat ? <input type="hidden" name="categoria" value={cat} /> : null}
-            <div className="relative flex-1">
-              <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-coffee/40" />
-              <input
-                type="search"
-                name="q"
-                defaultValue={q}
-                placeholder="¿Qué buscas hoy?"
-                className="w-full rounded-xl border border-beige-dark/60 bg-cream/50 py-3 pl-11 pr-4 text-sm text-coffee outline-none transition focus:border-honey focus:bg-white"
-              />
-            </div>
-            <div className="flex gap-2">
-              <select
-                name="orden"
-                defaultValue={orden}
-                aria-label="Ordenar"
-                className="flex-1 rounded-xl border border-beige-dark/60 bg-cream/50 px-4 py-3 text-sm text-coffee outline-none transition focus:border-honey sm:flex-none"
-              >
-                {ORDENES.map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}
-              </select>
-              <button type="submit" className="btn-primary shrink-0">Buscar</button>
-            </div>
-          </form>
-        </div>
-
-        <div className="mt-5 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           <Link
             href={href("")}
             className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-5 text-sm font-medium transition ${
@@ -136,24 +107,30 @@ export default async function Tienda({ searchParams }) {
                   : "border-beige-dark bg-white text-coffee hover:border-forest/30 hover:bg-beige/50"
               }`}
             >
-              <span className="text-base">{ICONOS_CAT[c.slug] || "📦"}</span>
               {c.name}
             </Link>
           ))}
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
-          <p className="text-sm text-coffee/70">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-coffee/80">
             <span className="font-semibold text-forest">{products.length}</span>{" "}
             {products.length === 1 ? "producto" : "productos"}
             {q ? <> para &ldquo;{q}&rdquo;</> : null}
             {catActiva ? <> en <span className="font-medium text-forest">{catActiva.name}</span></> : null}
           </p>
+          <div className="flex items-center gap-2">
           {(q || cat) ? (
-            <Link href="/tienda" className="flex items-center gap-1 rounded-full border border-beige-dark bg-white px-3 py-1.5 text-xs font-medium text-coffee transition hover:bg-beige">
+            <Link href="/tienda" className="flex items-center gap-1 rounded-full border border-beige-dark bg-white px-3 py-1.5 min-h-[44px] text-sm font-medium text-coffee transition hover:bg-beige">
               <X size={14} /> Limpiar
             </Link>
           ) : null}
+          <form action="/tienda" method="get">
+            {cat ? <input type="hidden" name="categoria" value={cat} /> : null}
+            {q ? <input type="hidden" name="q" value={q} /> : null}
+            <OrdenTienda valor={orden} opciones={ORDENES} />
+          </form>
+          </div>
         </div>
 
         {products.length === 0 ? (
@@ -162,17 +139,15 @@ export default async function Tienda({ searchParams }) {
               <Search size={24} className="text-coffee/30" />
             </div>
             <p className="font-serif text-xl font-bold text-forest">No encontramos productos</p>
-            <p className="mt-2 text-sm text-coffee/60">Probá con otra palabra o mirá todo el catálogo.</p>
+            <p className="mt-2 text-sm text-coffee/80">Prueba con otra palabra o mira todo el catálogo.</p>
             <Link href="/tienda" className="btn-outline mt-5 inline-flex items-center gap-2">
               <X size={16} /> Limpiar filtros
             </Link>
           </div>
         ) : (
-          <ScrollReveal>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {products.map((p) => <ProductCard key={p.id} p={p} />)}
             </div>
-          </ScrollReveal>
         )}
       </section>
     </>

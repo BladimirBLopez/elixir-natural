@@ -12,7 +12,8 @@ export default function ScrollReveal({ children, className = "", delay = 0 }) {
     }
     const obs = new IntersectionObserver(
       ([e]) => { if (e.isIntersecting) { el.classList.add("visible"); obs.unobserve(el); } },
-      { threshold: 0.15 }
+      // Apenas asoma: con un porcentaje, un bloque muy alto quedaba invisible
+      { threshold: 0 }
     );
     obs.observe(el);
     return () => obs.disconnect();

@@ -15,9 +15,9 @@ const beneficios = [
 ];
 
 const pasos = [
-  { n: "01", icon: ShoppingBag, t: "Elegí tus productos", d: "Explorá la tienda y sumá al carrito." },
-  { n: "02", icon: MessageCircle, t: "Hacé tu pedido", d: "Completá tus datos o pedí por WhatsApp." },
-  { n: "03", icon: Truck, t: "Recibí en casa", d: "Coordinamos la entrega por WhatsApp." },
+  { n: "01", icon: ShoppingBag, t: "Elige tus productos", d: "Mira la tienda y agrega al carrito." },
+  { n: "02", icon: MessageCircle, t: "Haz tu pedido", d: "Completa tus datos y paga con QR." },
+  { n: "03", icon: Truck, t: "Recibe en casa", d: "O recógelo. Coordinamos contigo por WhatsApp." },
 ];
 
 function ColeccionProductos({ eyebrow, titulo, descripcion, href, productos, limite = 4, fondo = false }) {
@@ -30,9 +30,9 @@ function ColeccionProductos({ eyebrow, titulo, descripcion, href, productos, lim
         <ScrollReveal>
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-honey-dark sm:text-xs">{eyebrow}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-honey-dark">{eyebrow}</p>
               <h2 className="mt-2 font-serif text-2xl font-bold leading-tight text-forest sm:text-3xl lg:text-4xl">{titulo}</h2>
-              {descripcion && <p className="mt-2 max-w-xl text-sm leading-relaxed text-coffee/70">{descripcion}</p>}
+              {descripcion && <p className="mt-2 max-w-xl text-sm leading-relaxed text-coffee/80">{descripcion}</p>}
             </div>
             <Link href={href} className="group inline-flex w-fit shrink-0 items-center gap-2 text-sm font-semibold text-forest transition hover:text-honey-dark">
               Ver colección
@@ -70,7 +70,7 @@ function BannerPromocional({ eyebrow, titulo, descripcion, href, cta, image, alt
           </div>
         )}
         <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-honey sm:text-xs">{eyebrow}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-honey">{eyebrow}</p>
           <h3 className="mt-1.5 font-serif text-xl font-bold leading-tight text-white sm:text-2xl md:text-3xl">{titulo}</h3>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-beige-dark/90">{descripcion}</p>
           <Link href={href} className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-honey px-5 py-2.5 text-sm font-semibold text-forest-dark transition hover:bg-honey-light active:scale-95">
@@ -154,7 +154,7 @@ export default async function Home() {
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-forest sm:text-sm">{t}</p>
-                <p className="text-[10px] text-coffee/60 sm:text-xs">{d}</p>
+                <p className="text-xs text-coffee/80">{d}</p>
               </div>
             </div>
           ))}
@@ -167,7 +167,7 @@ export default async function Home() {
           <ScrollReveal>
             <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-honey-dark sm:text-xs">Selección de la casa</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-honey-dark">Selección de la casa</p>
                 <h2 className="mt-2 font-serif text-2xl font-bold text-forest sm:text-3xl lg:text-4xl">Productos destacados</h2>
               </div>
               <Link href="/tienda" className="group inline-flex items-center gap-2 text-sm font-semibold text-forest transition hover:text-honey-dark">
@@ -190,7 +190,7 @@ export default async function Home() {
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
           <ScrollReveal>
             <div className="mb-8 text-center">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-honey-dark sm:text-xs">Especialidades</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-honey-dark">Especialidades</p>
               <h2 className="mt-2 font-serif text-2xl font-bold text-forest sm:text-3xl lg:text-4xl">Hecho artesanalmente</h2>
             </div>
           </ScrollReveal>
@@ -239,7 +239,7 @@ export default async function Home() {
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
           <ScrollReveal>
             <div className="text-center">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-honey sm:text-xs">Simple y directo</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-honey">Simple y directo</p>
               <h2 className="mt-2 font-serif text-2xl font-bold text-beige sm:text-3xl lg:text-4xl">Cómo comprar</h2>
             </div>
           </ScrollReveal>
@@ -250,9 +250,9 @@ export default async function Home() {
                   <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-honey text-forest-dark">
                     <s.icon size={22} />
                   </span>
-                  <span className="mt-3 block font-serif text-xs font-bold text-honey/60">Paso {s.n}</span>
+                  <span className="mt-3 block font-serif text-xs font-bold text-honey">Paso {s.n}</span>
                   <h3 className="mt-1 font-serif text-lg font-bold text-beige">{s.t}</h3>
-                  <p className="mt-1.5 text-sm text-beige-dark/70">{s.d}</p>
+                  <p className="mt-1.5 text-sm text-beige-dark">{s.d}</p>
                 </div>
               </ScrollReveal>
             ))}
@@ -267,7 +267,7 @@ export default async function Home() {
         </ScrollReveal>
         <div className="mt-8 divide-y divide-beige-dark/50 rounded-2xl border border-beige-dark/50 bg-white shadow-sm">
           {[
-            { q: "¿Cómo hago un pedido?", a: "Agregá lo que quieras al carrito y finalizá tu pedido, o escribinos por WhatsApp." },
+            { q: "¿Cómo hago un pedido?", a: "Agrega lo que quieras al carrito, completa tus datos y paga con QR." },
             { q: "¿Cuánto tarda el kéfir a pedido?", a: "Si está disponible, se entrega normal. Si no, lo preparamos en 24 a 48 horas." },
             { q: "¿Cómo se coordina la entrega?", a: "Entregamos en Santa Cruz. Te escribimos por WhatsApp para acordar la hora y el costo del envío. También puedes recoger tu pedido." },
             { q: "¿La panadería se puede pedir cualquier día?", a: "Sí. Si pides hasta el viernes, se elabora ese sábado y lo recibes desde el sábado en la tarde. El pedido se confirma con tu pago." },
@@ -275,9 +275,9 @@ export default async function Home() {
             <details key={f.q} className="group px-5 py-4">
               <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-forest sm:text-base">
                 {f.q}
-                <ChevronDown size={18} className="shrink-0 text-coffee/40 transition-transform duration-300 group-open:rotate-180" />
+                <ChevronDown size={18} className="shrink-0 text-coffee/80 transition-transform duration-300 group-open:rotate-180" />
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-coffee/70">{f.a}</p>
+              <p className="mt-3 text-sm leading-relaxed text-coffee/80">{f.a}</p>
             </details>
           ))}
         </div>
@@ -290,9 +290,9 @@ export default async function Home() {
             <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-honey/10" />
             <div className="absolute -bottom-6 -left-6 h-28 w-28 rounded-full bg-honey/5" />
             <div className="relative">
-              <h2 className="font-serif text-2xl font-bold text-beige sm:text-3xl lg:text-4xl">¿Tenés dudas?</h2>
+              <h2 className="font-serif text-2xl font-bold text-beige sm:text-3xl lg:text-4xl">¿Tienes dudas?</h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-beige-dark/80">
-                Escribinos por WhatsApp y te ayudamos a elegir o coordinar tu pedido.
+                Escríbenos por WhatsApp y te ayudamos a elegir o coordinar tu pedido.
               </p>
               <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-7 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:shadow-xl hover:brightness-110 active:scale-95">
                 <WhatsAppIcon size={20} /> Escribir por WhatsApp

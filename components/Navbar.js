@@ -41,7 +41,7 @@ export default function Navbar({ logo = "" }) {
   const campo = (cls, extra = {}) => (
     <form onSubmit={buscar} role="search" className={cls}>
       <div className="relative mx-auto max-w-6xl">
-        <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-coffee/40" />
+        <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-coffee/80" />
         <input
           type="search"
           value={q}
@@ -121,7 +121,7 @@ export default function Navbar({ logo = "" }) {
             >
               <ShoppingBag size={22} />
               {count > 0 ? (
-                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-honey px-1 text-[11px] font-bold text-forest-dark">
+                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-honey px-1 text-xs font-bold text-forest-dark">
                   {count}
                 </span>
               ) : null}
