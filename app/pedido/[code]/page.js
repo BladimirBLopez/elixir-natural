@@ -3,19 +3,18 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { buscarPedido } from "./actions";
 import PagoQR from "../../../components/PagoQR";
-import SubirComprobante from "../../../components/SubirComprobante";
 import { dia } from "../../../lib/pedido-flujo.mjs";
 import WhatsAppIcon from "../../../components/WhatsAppIcon";
-import { Package, ChefHat, Truck, CheckCircle2, XCircle, Leaf, Search } from "lucide-react";
+import { Package, ChefHat, Truck, CheckCircle2, XCircle, Search } from "lucide-react";
 
 const pasos = [
-  { key: "pendiente", label: "Recibido", icon: Package },
+  { key: "confirmado", label: "Confirmado", icon: Package },
   { key: "preparando", label: "Preparando", icon: ChefHat },
   { key: "enviado", label: "En camino", icon: Truck },
   { key: "entregado", label: "Entregado", icon: CheckCircle2 },
 ];
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
-const money = (n) => "Bs " + Number(n).toFixed(2);
+const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
 
 export default function SeguimientoPedido() {
   const { code } = useParams();
@@ -23,14 +22,35 @@ export default function SeguimientoPedido() {
   const [pedido, setPedido] = useState(null);
   const [error, setError] = useState("");
   const [buscando, setBuscando] = useState(false);
+  const [abriendo, setAbriendo] = useState(true);
 
   // Recien comprado en este celular: se abre sin pedir los 4 digitos
   useEffect(() => {
     try {
       const u = JSON.parse(localStorage.getItem("elixir-last-order") || "null");
-      if (u?.digitos && u.code === String(code).toUpperCase()) { setDigits(u.digitos); buscar(null, u.digitos); }
+      if (u?.digitos && u.code === String(code).toUpperCase()) { setDigits(u.digitos); buscar(null, u.digitos).finally(() => setAbriendo(false)); return; }
     } catch (e) {}
+    setAbriendo(false);
   }, [code]);
+
+  // Se actualiza sola: seguido mientras la tienda debe responder, y al volver a la pagina
+  const tarea = pedido?.tarea;
+  useEffect(() => {
+    if (!tarea || ["entregado", "cancelado"].includes(tarea)) return;
+    let vivo = true, veces = 0, reloj;
+    const parar = () => { clearInterval(reloj); document.removeEventListener("visibilitychange", mirar); };
+    async function mirar() {
+      if (document.hidden) return;
+      try {
+        const r = await buscarPedido(code, digits);
+        if (!vivo) return;
+        if (r.ok) setPedido(r.pedido); else parar();
+      } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", mirar);
+    if (["revisar_pago", "confirmar"].includes(tarea)) reloj = setInterval(() => { if (++veces > 60) clearInterval(reloj); else mirar(); }, 20000);
+    return () => { vivo = false; parar(); };
+  }, [tarea, code]);
 
   async function buscar(e, d = digits) {
     if (e) e.preventDefault();
@@ -41,6 +61,8 @@ export default function SeguimientoPedido() {
     if (!r.ok) return setError(r.mensaje);
     setPedido(r.pedido);
   }
+
+  if (!pedido && abriendo) return <main className="flex min-h-[60vh] items-center justify-center text-coffee" aria-live="polite">Abriendo tu pedido...</main>;
 
   if (!pedido) return (
     <main className="flex min-h-[60vh] items-center justify-center px-4">
@@ -69,97 +91,97 @@ export default function SeguimientoPedido() {
     </main>
   );
 
-  const idx = Math.max(0, pasos.findIndex(p => p.key === pedido.estado));
+  // Quien recoge no tiene paso "En camino"
+  const camino = pasos.filter((p) => p.key !== "enviado" || pedido.metodo === "entrega");
+  const idx = Math.max(0, camino.findIndex((p) => p.key === pedido.estado)), fin = camino.length - 1;
   const wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hola Elixir Natural, te escribo por mi pedido " + pedido.code + ".");
   const cancelado = pedido.estado === "cancelado";
 
+  const pagar = pedido.tarea === "cobrar" && pedido.estado === "pendiente";
+  const vence = pedido.pagaHasta && new Date(pedido.pagaHasta).toLocaleString("es-BO", { timeZone: "America/La_Paz", weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const cantidad = pedido.partes.reduce((n, x) => n + x.items.reduce((m, i) => m + i.qty, 0), 0);
+
+  const detalle = (
+    <>
+      {pedido.fechaPedida && !cancelado && pedido.estado !== "entregado" && <p className="mt-4 text-sm text-coffee">{pedido.metodo === "recojo" ? "Lo recoges" : "Entrega"} el <strong>{dia(pedido.fechaPedida)}</strong></p>}
+      {pedido.partes.map((parte) => (
+        <div key={parte.clave} className="mt-4 space-y-2">
+          {pedido.partes.length > 1 && <p className="text-sm font-semibold text-forest">Lo entrega {parte.quien}</p>}
+          {parte.items.map((item, i) => (
+            <div key={i} className="flex items-center justify-between rounded-xl bg-cream px-4 py-3">
+              <div>
+                <p className="font-medium text-forest">{item.name}</p>
+                <p className="text-sm text-coffee">{item.label} × {item.qty}</p>
+                {!pagar && !cancelado && pedido.estado !== "entregado" && !(pedido.estado === "pendiente" && pedido.fechaPedida) && <p className="mt-0.5 text-sm text-coffee">{item.cuando}</p>}
+              </div>
+              <p className="shrink-0 pl-3 font-semibold text-forest">{money(item.price * item.qty)}</p>
+            </div>
+          ))}
+        </div>
+      ))}
+      {!pagar && pedido.metodo === "entrega" && !cancelado && pedido.estado !== "entregado" && <p className="mt-4 text-sm text-coffee">El envío se coordina aparte{pedido.partes.length > 1 ? ", uno por cada entrega" : ""}.</p>}
+    </>
+  );
+
   return (
-    <main className="mx-auto max-w-md px-4 py-10">
-      <div className="rounded-3xl border border-beige-dark bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="font-serif text-2xl font-bold text-forest">Pedido {pedido.code}</h1>
-            <p className="mt-0.5 text-sm text-coffee/50">
-              {new Date(pedido.fecha).toLocaleDateString("es-BO", { day: "numeric", month: "long", year: "numeric" })}
-            </p>
-          </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-forest/10">
-            <Leaf size={20} className="text-forest" />
-          </div>
+    <main className="mx-auto max-w-md px-4 py-6">
+      <div className="rounded-3xl border border-beige-dark bg-white p-5 shadow-sm">
+        <div className="flex items-baseline justify-between gap-3">
+          <h1 className="font-serif text-xl font-bold text-forest">Pedido {pedido.code}</h1>
+          {!pagar && <p className="text-sm text-coffee">{new Date(pedido.fecha).toLocaleDateString("es-BO", { timeZone: "America/La_Paz", day: "numeric", month: "long" })}</p>}
         </div>
 
-        {cancelado ? (
-          <div className="mt-6 rounded-2xl bg-red-50 p-5 text-center">
-            <XCircle size={40} className="mx-auto text-red-400" />
-            <p className="mt-2 font-serif text-lg font-bold text-red-700">{pedido.titulo}</p>
-            <p className="mt-1 text-sm text-red-700">{pedido.detalle}</p>
-          </div>
-        ) : (
-          <div className="mt-8">
-            <div className="relative flex items-center justify-between">
-              <div className="absolute left-[20px] right-[20px] top-[20px] h-0.5 bg-forest/10" />
-              <div className="absolute left-[20px] top-[20px] h-0.5 bg-forest transition-all duration-500"
-                style={{ width: idx <= 0 ? "0%" : idx >= 3 ? "calc(100% - 40px)" : `calc(${(idx / 3) * 100}% - ${40 * idx / 3}px)` }} />
-              {pasos.map((p, i) => {
-                const Icon = p.icon;
-                const activo = i <= idx;
-                return (
-                  <div key={p.key} className="relative z-10 flex flex-col items-center gap-2">
-                    <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${activo ? "bg-forest text-beige shadow-md shadow-forest/20" : "bg-beige border-2 border-forest/10 text-forest/30"}`}>
-                      <Icon size={18} />
-                    </div>
-                    <span className={`text-xs font-medium ${activo ? "text-forest" : "text-coffee/35"}`}>{p.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-6 rounded-2xl bg-forest/5 p-4">
-              <p className="font-serif text-lg font-bold text-forest">{pedido.titulo}</p>
-              <p className="mt-1 text-sm text-coffee/80">{pedido.detalle}</p>
-            </div>
-          </div>
+        {pagar && pedido.qr && (
+          <>
+            <PagoQR pedido={pedido} digitos={digits} alSubir={setPedido} />
+            {vence && <p className="mt-4 text-center text-sm text-coffee">Tienes hasta el <strong>{vence}</strong></p>}
+            <details className="mt-4 border-t border-beige-dark pt-4">
+              <summary className="cursor-pointer text-sm font-semibold text-forest">Ver mi pedido ({cantidad} {cantidad === 1 ? "producto" : "productos"})</summary>
+              {detalle}
+            </details>
+          </>
         )}
 
-        {pedido.pagaHasta && <p className="mt-4 rounded-xl bg-honey/20 p-3 text-center text-sm font-medium text-honey-dark">Tienes hasta el {new Date(pedido.pagaHasta).toLocaleString("es-BO", { timeZone: "America/La_Paz", weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
-        {pedido.qr && <PagoQR qr={pedido.qr} total={pedido.total} />}
-        {pedido.tarea === "cobrar" && pedido.estado === "pendiente" && <SubirComprobante code={pedido.code} digitos={digits} alSubir={setPedido} />}
-        <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 font-semibold text-white">
-          <WhatsAppIcon size={20} /> Escribir por WhatsApp
-        </a>
+        {pagar && !pedido.qr && <p className="mt-5 rounded-2xl bg-beige p-4 text-sm text-coffee">Tu pedido está registrado. Escríbenos por WhatsApp y te pasamos los datos para pagar <strong>{money(pedido.total)}</strong>.</p>}
 
-        {pedido.partes.map((parte) => (
-          <div key={parte.clave} className="mt-8 space-y-2">
-            <p className="text-sm font-semibold text-forest">
-              {pedido.metodo === "recojo" ? "Lo recoges" : "Lo entrega " + parte.quien}
-            </p>
-            {parte.items.map((item, i) => (
-              <div key={i} className="flex items-center justify-between rounded-xl bg-cream/70 px-4 py-3">
-                <div>
-                  <p className="font-medium text-forest">{item.name}</p>
-                  <p className="text-sm text-coffee/70">{item.label} × {item.qty}</p>
-                  {!cancelado && pedido.estado !== "entregado" && <p className="mt-0.5 text-sm text-honey-dark">{item.cuando}</p>}
-                </div>
-                <p className="shrink-0 pl-3 font-semibold text-forest">{money(item.price * item.qty)}</p>
+        {!pagar && (
+          <>
+            <div aria-live="polite" className={"mt-5 rounded-2xl p-5 text-center " + (cancelado ? "bg-red-50 text-red-800" : "bg-forest/10 text-forest")}>
+              {cancelado ? <XCircle size={36} className="mx-auto" /> : <CheckCircle2 size={36} className="mx-auto" />}
+              <p className="mt-2 font-serif text-xl font-bold">{pedido.titulo}</p>
+              <p className="mt-1 text-sm">{pedido.detalle}</p>
+            </div>
+            {!cancelado && pedido.estado !== "pendiente" && (
+              <div className="relative mt-6 flex items-center justify-between">
+                <div className="absolute left-[20px] right-[20px] top-[20px] h-0.5 bg-forest/10" />
+                <div className="absolute left-[20px] top-[20px] h-0.5 bg-forest transition-all duration-500"
+                  style={{ width: idx <= 0 ? "0%" : `calc(${(idx / fin) * 100}% - ${40 * idx / fin}px)` }} />
+                {camino.map((p, i) => {
+                  const Icon = p.icon;
+                  const activo = i <= idx;
+                  return (
+                    <div key={p.key} className="relative z-10 flex flex-col items-center gap-2">
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${activo ? "bg-forest text-beige" : "border-2 border-beige-dark bg-beige text-coffee/60"}`}>
+                        <Icon size={18} />
+                      </div>
+                      <span className={`text-xs font-medium ${activo ? "text-forest" : "text-coffee/80"}`}>{p.label}</span>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-        ))}
-        {pedido.metodo === "entrega" && !cancelado && <p className="mt-4 text-sm text-coffee/70">El costo del envío se coordina aparte{pedido.partes.length > 1 ? ", uno por cada entrega" : ""}.</p>}
-
-        <div className="mt-5 flex items-center justify-between border-t border-forest/10 pt-4">
-          <span className="font-medium text-coffee/70">Total</span>
-          <span className="font-serif text-2xl font-bold text-forest">{money(pedido.total)}</span>
-        </div>
-
-        {pedido.pagado > 0 && (
-          <div className={`mt-3 flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium ${pedido.pagado >= pedido.total ? "bg-forest/10 text-forest" : "bg-honey/20 text-honey-dark"}`}>
-            <CheckCircle2 size={16} />
-            Pagado: {money(pedido.pagado)} {pedido.pagado >= pedido.total ? " — Completo" : ""}
-          </div>
+            )}
+            {detalle}
+            <div className="mt-5 flex items-center justify-between border-t border-beige-dark pt-4">
+              <span className="font-medium text-coffee">{!cancelado && pedido.pagado >= pedido.total ? "Total pagado" : "Total"}</span>
+              <span className="font-serif text-2xl font-bold text-forest">{money(pedido.total)}</span>
+            </div>
+          </>
         )}
       </div>
 
-      <p className="mt-4 text-center text-xs text-coffee/40">Hola {pedido.nombre}, gracias por tu compra</p>
+      <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-3 flex min-h-[48px] items-center justify-center gap-2 text-sm font-semibold text-forest underline underline-offset-4">
+        <WhatsAppIcon size={18} /> {pagar && pedido.qr ? "¿Problemas para pagar? Escríbenos" : "Escribir por WhatsApp"}
+      </a>
     </main>
   );
 }

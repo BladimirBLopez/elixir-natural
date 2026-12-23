@@ -1,8 +1,12 @@
+"use client";
+import { usePathname } from "next/navigation";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 const WA = process.env.NEXT_PUBLIC_WHATSAPP || "59171312890";
 
 export default function WhatsAppButton() {
+  // Al comprar tapa los campos, y el pedido ya tiene su propio enlace
+  if (/^\/(checkout|pedido)/.test(usePathname() || "")) return null;
   const href = `https://wa.me/${WA}?text=${encodeURIComponent("Hola Elixir Natural, quisiera más información.")}`;
   return (
     <a

@@ -28,8 +28,9 @@ async function comprobar(code, ultimos4) {
 
 async function respuesta(codigo) {
   const pedido = await cargarPedidoCliente(codigo);
-  const qr = pedido.tarea === "cobrar" ? (await getAjustes()).qr_pago_url : "";
-  return { ok: true, pedido: { ...pedido, qr } };
+  if (pedido.tarea !== "cobrar") return { ok: true, pedido };
+  const a = await getAjustes();
+  return { ok: true, pedido: { ...pedido, qr: a.qr_pago_url, titular: a.qr_titular } };
 }
 
 export async function buscarPedido(code, ultimos4) {

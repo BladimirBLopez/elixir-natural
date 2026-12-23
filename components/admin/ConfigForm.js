@@ -344,6 +344,7 @@ export default function ConfigForm({
     instagram: inicial.instagram,
     facebook: inicial.facebook,
     tiktok: inicial.tiktok,
+    qr_titular: inicial.qr_titular || "",
     horario: inicial.horario,
     ciudad: inicial.ciudad,
     zona_entrega: inicial.zona_entrega,
@@ -395,6 +396,9 @@ export default function ConfigForm({
           <input className={campo} value={f.hero_boton} onChange={set("hero_boton")} maxLength={30} />
         </label>
         <p className="pt-2 text-sm font-semibold text-forest">Datos de la tienda</p>
+        <label className="block text-sm text-coffee">Titular del QR de pago
+          <input className={campo} value={f.qr_titular} onChange={set("qr_titular")} maxLength={80} placeholder="Nombre que ve el cliente en su banco" />
+        </label>
         <label className="block text-sm text-coffee">Ciudad
           <input className={campo} value={f.ciudad} onChange={set("ciudad")} />
         </label>

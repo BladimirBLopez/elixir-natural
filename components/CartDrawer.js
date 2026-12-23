@@ -116,7 +116,7 @@ export default function CartDrawer() {
                 <span className="font-serif text-2xl font-bold text-forest">{money(total)}</span>
               </div>
               <p className="mt-1 text-xs text-coffee/50">
-                La entrega y el pago se coordinan por WhatsApp.
+                El envío a domicilio se coordina aparte.
               </p>
               <Link
                 href="/checkout"

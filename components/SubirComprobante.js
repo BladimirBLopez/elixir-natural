@@ -43,9 +43,9 @@ export default function SubirComprobante({ code, digitos, alSubir }) {
   }
 
   return (
-    <div className="mt-4">
-      <label className={"btn-primary w-full cursor-pointer" + (ocupado ? " pointer-events-none opacity-60" : "")}>
-        <Upload size={18} /> {ocupado ? "Subiendo..." : "Subir comprobante"}
+    <div className="mt-3">
+      <label className={"btn-primary min-h-[52px] w-full cursor-pointer text-base focus-within:ring-2 focus-within:ring-honey" + (ocupado ? " pointer-events-none opacity-60" : "")}>
+        <Upload size={18} /> {ocupado ? "Subiendo..." : "Ya pagué, subir comprobante"}
         <input type="file" accept="image/*" onChange={elegir} disabled={ocupado} className="sr-only" />
       </label>
       {error && <p role="alert" className="mt-2 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}

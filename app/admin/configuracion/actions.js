@@ -24,6 +24,7 @@ const esquema = z.object({
   instagram: enlace,
   facebook: enlace,
   tiktok: enlace,
+  qr_titular: z.string().trim().max(80),
   horario: z.string().trim().max(300),
   ciudad: z.string().trim().max(80),
   zona_entrega: z.string().trim().max(200),

@@ -6,7 +6,7 @@ import { useCart } from "../context/CartContext";
 import { crearPedidoAccion, revalidarCarrito } from "../app/checkout/actions";
 
 const money = (n) => "Bs " + Number(n).toFixed(2).replace(/\.00$/, "");
-const campo = "mt-1 w-full rounded-xl border border-beige-dark bg-white px-4 py-3 text-coffee outline-none transition focus:border-honey";
+const campo = "mt-1 w-full rounded-xl border border-beige-dark bg-white px-4 py-3 text-base text-coffee outline-none transition focus:border-honey";
 
 export default function CheckoutForm() {
   const router = useRouter();
@@ -149,9 +149,8 @@ export default function CheckoutForm() {
       {avisoCarrito && <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{avisoCarrito.map((c,i) => <p key={i}>{c.tipo === "no_disponible" ? c.name + " ya no está disponible" : c.tipo === "precio" ? c.name + ": precio cambió de Bs " + c.antes + " a Bs " + c.ahora : c.name + ": solo quedan " + c.disponible + " unidades"}</p>)}</div>}
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button type="submit" disabled={enviando} className="btn-primary w-full disabled:opacity-60">
-        {enviando ? "Enviando..." : "Confirmar pedido"}
+        {enviando ? "Enviando..." : f.method === "recojo" && f.alRecoger ? "Confirmar pedido" : "Continuar al pago"}
       </button>
-      <p className="text-center text-xs text-coffee/60">En el siguiente paso ves tu pedido{f.method === "recojo" && f.alRecoger ? "" : " y el QR para pagar"}.</p>
     </form>
   );
 }
