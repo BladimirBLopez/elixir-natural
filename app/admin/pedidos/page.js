@@ -151,6 +151,9 @@ export default async function AdminPedidos({ searchParams }) {
                     <p className="text-xs font-medium text-coffee/50">{p.id} · {p.fecha}</p>
                     <p className="mt-0.5 truncate text-base font-bold text-forest-dark">{p.cliente}</p>
                     <p className="mt-0.5 truncate text-xs text-coffee/60">{p.entrega}</p>
+                    {p.estado === "cancelado" && eliminable(p) && p.comprobante !== "pendiente" && (
+                      <p className="mt-0.5 text-xs text-coffee/60">Se borra solo 24 horas después de anulado</p>
+                    )}
                   </div>
                   <div className="text-right">
                     <p className="text-lg font-bold text-forest">{fmt(totalPedido(p))}</p>
