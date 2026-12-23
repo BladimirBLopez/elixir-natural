@@ -40,7 +40,7 @@ export default function FichaProducto({ saleMode, brandOrigin, categorySlug, lea
       )}
       <div className="flex items-center gap-2 bg-beige/40 px-3 py-2.5">
         <Truck size={15} className="shrink-0 text-coffee/80" />
-        <span className="text-xs text-coffee/80">Entregas en Santa Cruz · El costo del envío se coordina por WhatsApp</span>
+        <span className="text-xs text-coffee/80">A domicilio en Santa Cruz, o recógelo</span>
       </div>
     </div>
   );

@@ -121,7 +121,6 @@ export default function SeguimientoPedido() {
           ))}
         </div>
       ))}
-      {!pagar && pedido.metodo === "entrega" && !cancelado && pedido.estado !== "entregado" && <p className="mt-4 text-sm text-coffee">El costo del envío se coordina por WhatsApp{pedido.partes.length > 1 ? ", uno por cada entrega" : ""}.</p>}
     </>
   );
 

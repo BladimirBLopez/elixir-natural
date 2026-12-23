@@ -52,6 +52,8 @@ export async function crearPedidoAccion(datos) {
   } catch (e) {
     // si falla el control, no bloqueamos la venta
   }
+  // Con el punto del GPS no hace falta escribir la direccion
+  if (d.method === "entrega" && !d.address && d.ubicacion) d.address = "Ubicación en el mapa";
   const res = await crearPedido({
     name: d.name,
     phone: d.phone,

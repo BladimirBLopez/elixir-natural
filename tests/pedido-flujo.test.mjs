@@ -26,7 +26,7 @@ test("entregado y cancelado", () => {
 test("whatsapp", () => {
   const b = { code: "PED-0001", cliente: "Ana Perez", pago: "verificado" };
   assert.ok(mensajeWhatsApp({ ...b, estado: "preparando", metodo: "recojo" }).texto.includes("recoger"));
-  assert.ok(mensajeWhatsApp({ ...b, estado: "preparando", metodo: "entrega" }).texto.includes("dirección"));
+  assert.ok(mensajeWhatsApp({ ...b, estado: "preparando", metodo: "entrega" }).texto.includes("costo del envío"));
   assert.ok(mensajeWhatsApp({ ...b, estado: "entregado", metodo: "entrega" }).texto.includes("Gracias"));
   assert.ok(mensajeWhatsApp({
     ...b, estado: "cancelado", metodo: "entrega"

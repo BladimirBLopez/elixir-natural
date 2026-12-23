@@ -115,9 +115,6 @@ export default function CartDrawer() {
                 <span className="text-sm font-medium text-coffee/80">Subtotal</span>
                 <span className="text-2xl font-bold tracking-tight text-forest">{money(total)}</span>
               </div>
-              <p className="mt-1 text-xs text-coffee/80">
-                El costo del envío se coordina por WhatsApp.
-              </p>
               <Link
                 href="/checkout"
                 onClick={() => setOpen(false)}

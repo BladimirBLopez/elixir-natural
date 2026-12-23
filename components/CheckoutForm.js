@@ -144,7 +144,7 @@ export default function CheckoutForm() {
             <button type="button" onClick={() => setGuardado(false)} className="-my-2 shrink-0 py-2 font-semibold text-forest underline underline-offset-4">Cambiar</button>
           </div>
           <p>{f.phone}</p>
-          <p className="mt-1">{f.method === "entrega" ? "A domicilio: " + f.address + (f.ubicacion ? " (con ubicación)" : "") : "Lo recoges"}</p>
+          <p className="mt-1">{f.method === "entrega" ? "A domicilio: " + [f.ubicacion && "tu ubicación en el mapa", f.address].filter(Boolean).join(", ") : "Lo recoges"}</p>
         </div>
       ) : (
         <>
@@ -157,10 +157,10 @@ export default function CheckoutForm() {
           <Opciones titulo="Cómo lo recibes" valor={f.method} alElegir={(method) => setF({ ...f, method })} lista={[["entrega", "A domicilio"], ["recojo", "Lo recojo"]]} />
           {f.method === "entrega" && (
             <>
-              <label className="block text-sm font-medium text-forest">Dirección o referencia
-                <input className={campo} value={f.address} onChange={set("address")} autoComplete="street-address" placeholder="Ej: calle 5, portón verde" required maxLength={200} />
-              </label>
               <UbicacionGPS valor={f.ubicacion} alCambiar={(ubicacion) => setF((x) => ({ ...x, ubicacion }))} />
+              <label className="block text-sm font-medium text-forest">{f.ubicacion ? "Referencia (opcional)" : "O escribe tu dirección"}
+                <input className={campo} value={f.address} onChange={set("address")} autoComplete="street-address" placeholder={f.ubicacion ? "Ej: portón verde" : "Ej: calle 5, portón verde"} required={!f.ubicacion} maxLength={200} />
+              </label>
             </>
           )}
           <p className="text-xs text-coffee">Este equipo recordará tus datos para tu próxima compra.{f.name && <> <button type="button" onClick={borrarDatos} className="underline underline-offset-2">Borrar</button></>}</p>
