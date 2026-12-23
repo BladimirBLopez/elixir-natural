@@ -14,7 +14,7 @@ export function PageHeader({ title, subtitle, children }) {
 
 export function Card({ children, className = "" }) {
   return (
-    <div className={"rounded-2xl border border-beige-dark/80 bg-white p-4 shadow-md shadow-black/[0.06] " + className}>
+    <div className={"rounded-2xl border border-beige-dark bg-white p-4 shadow-sm " + className}>
       {children}
     </div>
   );
@@ -23,11 +23,11 @@ export function Card({ children, className = "" }) {
 export function StatCard({ label, value, hint, tone = "forest", icon: Icon }) {
   const color = tone === "alerta" ? "text-red-600" : "text-forest";
   return (
-    <div className="rounded-2xl border border-beige-dark/80 bg-white p-4 shadow-md shadow-black/[0.06] relative overflow-hidden">
+    <div className="rounded-2xl border border-beige-dark bg-white p-4 shadow-sm relative">
       {Icon && (
-        <div className="absolute -right-1 -top-1 text-forest/[0.07]">
-          <Icon size={52} strokeWidth={1.2} />
-        </div>
+        <span className={"absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-xl text-white " + (tone === "alerta" ? "bg-red-600" : "bg-forest")}>
+          <Icon size={18} />
+        </span>
       )}
       <p className="text-xs font-semibold uppercase tracking-wide text-coffee/50">{label}</p>
       <p className={"mt-1.5 text-3xl font-bold tracking-tight " + color}>{value}</p>
@@ -85,7 +85,7 @@ export function Boton({ children, variante = "principal", href, className = "", 
 
 export function Etiqueta({ children, clase = "bg-beige text-coffee", punto = "bg-coffee/50" }) {
   return (
-    <span className={"inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold " + clase}>
+    <span className={"inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ring-black/10 " + clase}>
       <span className={"h-2 w-2 rounded-full " + punto} />
       {children}
     </span>

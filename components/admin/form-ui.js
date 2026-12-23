@@ -46,7 +46,7 @@ export function Dinero({ texto, ayuda, value, onChange, error }) {
   return (
     <CampoTexto texto={texto} ayuda={ayuda} error={error}>
       <div className="relative mt-1">
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-bold text-forest/60">Bs</span>
+        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-bold text-forest">Bs</span>
         <input className={cls(!!error) + " pl-10"} value={value} onChange={onChange} inputMode="decimal" placeholder="0" />
       </div>
     </CampoTexto>

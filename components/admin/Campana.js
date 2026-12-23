@@ -37,17 +37,17 @@ export default function Campana({ avisos = [], oscuro = false }) {
       >
         <Bell size={22} />
         {rojos > 0 && (
-          <span className={"absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold leading-none text-white ring-2 " + (oscuro ? "ring-slate-900" : "ring-white")}>
+          <span className={"absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold leading-none text-white ring-2 " + (oscuro ? "ring-forest-dark" : "ring-white")}>
             {rojos > 9 ? "9+" : rojos}
           </span>
         )}
         {rojos === 0 && avisos.length > 0 && (
-          <span className={"absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 " + (oscuro ? "ring-slate-900" : "ring-white")} />
+          <span className={"absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 " + (oscuro ? "ring-forest-dark" : "ring-white")} />
         )}
       </button>
 
       {abierto && createPortal(
-        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Avisos">
+        <div className="tema-admin fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Avisos">
           <div className="absolute inset-0 bg-slate-900/50" onClick={() => setAbierto(false)} />
           <div
             className="absolute inset-x-0 top-0 max-h-[80vh] overflow-y-auto rounded-b-3xl bg-white shadow-2xl md:inset-x-auto md:right-6 md:top-16 md:w-[26rem] md:rounded-2xl md:border md:border-beige-dark"

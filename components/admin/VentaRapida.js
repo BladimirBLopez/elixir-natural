@@ -121,7 +121,7 @@ export default function VentaRapida({ productos }) {
               <li key={p.id} className={"relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm " + (n > 0 ? "border-forest ring-2 ring-forest/20" : "border-beige-dark") + (sin ? " opacity-60" : "")}>
                 <button type="button" onClick={() => cambiar(p, 1)} disabled={pend || sin} aria-label={"Agregar " + p.producto} className="block w-full text-left disabled:cursor-not-allowed">
                   <span className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-beige">
-                    {src ? <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <span className="font-serif text-4xl text-honey-dark/60">{p.producto.charAt(0).toUpperCase()}</span>}
+                    {src ? <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <span className="font-serif text-4xl text-honey-dark">{p.producto.charAt(0).toUpperCase()}</span>}
                   </span>
                   <span className="block p-3">
                     <span className="line-clamp-2 block text-sm font-semibold leading-tight text-forest">{p.producto}</span>
@@ -132,7 +132,7 @@ export default function VentaRapida({ productos }) {
                 {sin ? (
                   <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white">Sin stock</span>
                 ) : p.stock <= 5 ? (
-                  <span className="absolute left-2 top-2 rounded-full bg-honey px-2 py-0.5 text-[11px] font-semibold text-forest">Quedan {p.stock}</span>
+                  <span className="absolute left-2 top-2 rounded-full bg-honey px-2 py-0.5 text-[11px] font-semibold text-coffee-dark">Quedan {p.stock}</span>
                 ) : null}
                 {n > 0 ? (
                   <div className="mt-auto flex items-center justify-between border-t border-beige-dark bg-beige/60 px-1">

@@ -83,18 +83,18 @@ export default function InventarioPanel({ variantes = [] }) {
       {/* Barra de búsqueda y botón */}
       <div className="flex gap-2 mb-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-coffee/60" />
           <input
             type="text"
             placeholder="Buscar producto..."
             value={buscar}
             onChange={(e) => setBuscar(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-400"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-beige-dark bg-white text-sm focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest"
           />
         </div>
         <button
           onClick={abrirModal}
-          className="flex items-center gap-1.5 px-4 py-2.5 bg-teal-600 text-white rounded-xl text-sm font-medium hover:bg-teal-700 transition-colors"
+          className="flex items-center gap-1.5 px-4 py-2.5 bg-forest text-white rounded-xl text-sm font-medium hover:bg-forest-dark transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Agregar stock</span>
@@ -109,8 +109,8 @@ export default function InventarioPanel({ variantes = [] }) {
             onClick={() => setFiltro(f.key)}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
               filtro === f.key
-                ? "bg-teal-600 text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                ? "bg-forest text-white"
+                : "bg-beige text-coffee hover:bg-beige"
             }`}
           >
             {f.label} ({f.count})
@@ -121,17 +121,17 @@ export default function InventarioPanel({ variantes = [] }) {
       {/* Lista */}
       <div className="space-y-2">
         {ordenados.length === 0 && (
-          <p className="text-center text-gray-400 py-8 text-sm">Sin resultados</p>
+          <p className="text-center text-coffee/60 py-8 text-sm">Sin resultados</p>
         )}
         {ordenados.map((v) => (
           <div
             key={v.id}
-            className="flex items-center justify-between p-3 bg-white rounded-xl border border-gray-100"
+            className="flex items-center justify-between p-3 bg-white rounded-xl border border-beige-dark"
           >
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-gray-800 truncate">{v.producto}</p>
+              <p className="text-sm font-medium text-coffee-dark truncate">{v.producto}</p>
               {v.label && v.label !== v.producto && (
-                <p className="text-xs text-gray-500 truncate">{v.label}</p>
+                <p className="text-xs text-coffee/60 truncate">{v.label}</p>
               )}
             </div>
             <div className="flex items-center gap-2 ml-3">
@@ -144,7 +144,7 @@ export default function InventarioPanel({ variantes = [] }) {
                 {v.stock}
               </span>
               {v.min_stock > 0 && (
-                <span className="text-xs text-gray-400">min {v.min_stock}</span>
+                <span className="text-xs text-coffee/60">min {v.min_stock}</span>
               )}
             </div>
           </div>
@@ -160,24 +160,24 @@ export default function InventarioPanel({ variantes = [] }) {
           />
           <div className="relative bg-white rounded-2xl w-full max-w-md p-6 shadow-xl">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-semibold text-gray-800">Agregar stock</h3>
+              <h3 className="text-lg font-semibold text-coffee-dark">Agregar stock</h3>
               <button
                 onClick={() => !pending && setModal(false)}
-                className="p-1 rounded-lg hover:bg-gray-100"
+                className="p-1 rounded-lg hover:bg-beige"
               >
-                <X className="w-5 h-5 text-gray-400" />
+                <X className="w-5 h-5 text-coffee/60" />
               </button>
             </div>
 
             <div className="space-y-4">
               {/* Producto */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Producto</label>
+                <label className="block text-sm font-medium text-coffee mb-1">Producto</label>
                 <div className="relative">
                   <select
                     value={selProd}
                     onChange={(e) => setSelProd(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                    className="w-full px-3 py-2.5 rounded-xl border border-beige-dark bg-white text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-forest/30"
                   >
                     <option value="">Seleccionar...</option>
                     {soloStock.map((v) => (
@@ -186,13 +186,13 @@ export default function InventarioPanel({ variantes = [] }) {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-coffee/60 pointer-events-none" />
                 </div>
               </div>
 
               {/* Cantidad */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
+                <label className="block text-sm font-medium text-coffee mb-1">Cantidad</label>
                 <input
                   type="number"
                   min="1"
@@ -200,14 +200,14 @@ export default function InventarioPanel({ variantes = [] }) {
                   value={cantidad}
                   onChange={(e) => setCantidad(e.target.value)}
                   placeholder="Ej: 10"
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                  className="w-full px-3 py-2.5 rounded-xl border border-beige-dark text-sm focus:outline-none focus:ring-2 focus:ring-forest/30"
                 />
               </div>
 
               {/* Notas */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Notas <span className="text-gray-400 font-normal">(opcional)</span>
+                <label className="block text-sm font-medium text-coffee mb-1">
+                  Notas <span className="text-coffee/60 font-normal">(opcional)</span>
                 </label>
                 <input
                   type="text"
@@ -215,7 +215,7 @@ export default function InventarioPanel({ variantes = [] }) {
                   onChange={(e) => setNotas(e.target.value)}
                   placeholder="Ej: Lote de proveedor Juan"
                   maxLength={200}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                  className="w-full px-3 py-2.5 rounded-xl border border-beige-dark text-sm focus:outline-none focus:ring-2 focus:ring-forest/30"
                 />
               </div>
 
@@ -231,7 +231,7 @@ export default function InventarioPanel({ variantes = [] }) {
               <button
                 onClick={guardar}
                 disabled={pending}
-                className="w-full py-3 bg-teal-600 text-white rounded-xl text-sm font-semibold hover:bg-teal-700 transition-colors disabled:opacity-50"
+                className="w-full py-3 bg-forest text-white rounded-xl text-sm font-semibold hover:bg-forest-dark transition-colors disabled:opacity-50"
               >
                 {pending ? "Guardando..." : "Agregar stock"}
               </button>

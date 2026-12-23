@@ -1,18 +1,18 @@
 import { Etiqueta } from "./ui";
 
 export const ESTADOS = [
-  { k: "pendiente", t: "Por cobrar", c: "bg-amber-100 text-amber-800", d: "bg-amber-500" },
-  { k: "confirmado", t: "Confirmado", c: "bg-blue-100 text-blue-800", d: "bg-blue-500" },
-  { k: "preparando", t: "Por entregar", c: "bg-purple-100 text-purple-800", d: "bg-purple-500" },
-  { k: "enviado", t: "Enviado", c: "bg-indigo-100 text-indigo-800", d: "bg-indigo-500" },
-  { k: "entregado", t: "Entregado", c: "bg-green-100 text-green-800", d: "bg-green-500" },
-  { k: "cancelado", t: "Anulado", c: "bg-red-100 text-red-800", d: "bg-red-500" },
+  { k: "pendiente", t: "Por cobrar", c: "bg-amber-100 text-amber-900", d: "bg-amber-600" },
+  { k: "confirmado", t: "Confirmado", c: "bg-blue-100 text-blue-900", d: "bg-blue-600" },
+  { k: "preparando", t: "Por entregar", c: "bg-purple-100 text-purple-900", d: "bg-purple-600" },
+  { k: "enviado", t: "Enviado", c: "bg-indigo-100 text-indigo-900", d: "bg-indigo-600" },
+  { k: "entregado", t: "Entregado", c: "bg-green-100 text-green-900", d: "bg-green-600" },
+  { k: "cancelado", t: "Anulado", c: "bg-red-100 text-red-900", d: "bg-red-600" },
 ];
 
 export const PAGOS = {
-  pendiente: { t: "Pago pendiente", c: "bg-amber-100 text-amber-800", d: "bg-amber-500" },
-  verificado: { t: "Pago verificado", c: "bg-green-100 text-green-800", d: "bg-green-500" },
-  rechazado: { t: "Pago rechazado", c: "bg-red-100 text-red-800", d: "bg-red-500" },
+  pendiente: { t: "Pago pendiente", c: "bg-amber-100 text-amber-900", d: "bg-amber-600" },
+  verificado: { t: "Pago verificado", c: "bg-green-100 text-green-900", d: "bg-green-600" },
+  rechazado: { t: "Pago rechazado", c: "bg-red-100 text-red-900", d: "bg-red-600" },
   reembolsado: { t: "Reembolsado", c: "bg-beige text-coffee", d: "bg-coffee/50" },
 };
 

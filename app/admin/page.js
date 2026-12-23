@@ -19,11 +19,11 @@ const bs = (n) => "Bs " + Number(n).toLocaleString("es-BO");
 
 function Metrica({ label, valor, hint, icono: Icon, color = "text-forest" }) {
   return (
-    <div className="rounded-2xl border border-beige-dark/80 bg-white p-4 shadow-sm relative overflow-hidden">
+    <div className="rounded-2xl border border-beige-dark bg-white p-4 shadow-sm relative">
       {Icon && (
-        <div className="absolute -right-1 -top-1 text-forest/[0.06]">
-          <Icon size={48} strokeWidth={1.2} />
-        </div>
+        <span className={"absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-xl text-white " + (color === "text-red-600" ? "bg-red-600" : "bg-forest")}>
+          <Icon size={18} />
+        </span>
       )}
       <p className="text-[11px] font-semibold uppercase tracking-wide text-coffee/50">{label}</p>
       <p className={"mt-1 text-2xl font-bold tracking-tight " + color}>{valor}</p>
@@ -34,8 +34,8 @@ function Metrica({ label, valor, hint, icono: Icon, color = "text-forest" }) {
 
 function TareaCard({ href, icono: Icon, titulo, detalle, cantidad, alerta }) {
   return (
-    <Link href={href} className={"flex items-center gap-3 rounded-2xl border-2 p-3.5 transition-all hover:shadow-md active:scale-[0.98] " + (alerta ? "border-amber-200 bg-amber-50" : "border-beige-dark bg-white")}>
-      <span className={"flex h-10 w-10 shrink-0 items-center justify-center rounded-xl " + (alerta ? "bg-amber-100 text-amber-700" : "bg-forest/10 text-forest")}>
+    <Link href={href} className={"flex items-center gap-3 rounded-2xl border p-3.5 shadow-sm transition-all hover:shadow-md active:scale-[0.98] " + (alerta ? "border-amber-400 bg-amber-50" : "border-beige-dark bg-white")}>
+      <span className={"flex h-10 w-10 shrink-0 items-center justify-center rounded-xl " + (alerta ? "bg-amber-700 text-white" : "bg-forest text-white")}>
         <Icon size={20} />
       </span>
       <div className="min-w-0 flex-1">
@@ -43,7 +43,7 @@ function TareaCard({ href, icono: Icon, titulo, detalle, cantidad, alerta }) {
         {detalle && <p className="text-xs text-coffee/50">{detalle}</p>}
       </div>
       {cantidad != null && (
-        <span className={"flex h-7 min-w-[28px] items-center justify-center rounded-full px-2 text-xs font-bold text-white " + (alerta ? "bg-amber-500" : "bg-forest")}>
+        <span className={"flex h-7 min-w-[28px] items-center justify-center rounded-full px-2 text-xs font-bold text-white " + (alerta ? "bg-amber-700" : "bg-forest")}>
           {cantidad}
         </span>
       )}

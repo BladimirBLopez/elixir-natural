@@ -90,7 +90,7 @@ export default async function AdminPedidos({ searchParams }) {
     "inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold transition-all active:scale-[0.97] " +
     (on ? "border-forest bg-forest text-white shadow-sm" : "border-beige-dark bg-white text-coffee hover:border-forest/40");
   const pillCls = (on) =>
-    "rounded-full px-1.5 text-xs font-bold " + (on ? "bg-white/20 text-white" : "bg-beige text-coffee/70");
+    "rounded-full px-1.5 text-xs font-bold " + (on ? "bg-black/25 text-white" : "bg-beige text-coffee/70");
 
   // Solo el administrador, y solo pedidos sin dinero ni comprobante por revisar
   const eliminable = (p) =>
@@ -164,7 +164,7 @@ export default async function AdminPedidos({ searchParams }) {
                     {["entregado", "cancelado"].includes(p.estado) ? (
                       <EstadoBadge estado={p.estado} />
                     ) : (
-                      <span className="rounded-full bg-beige px-3 py-1 text-xs font-bold text-forest">
+                      <span className="rounded-full bg-forest/10 px-3 py-1 text-xs font-bold text-forest-dark ring-1 ring-inset ring-forest/25">
                         {pasoPedido({
                           ...p,
                           metodo: metodoDe(p.entrega)

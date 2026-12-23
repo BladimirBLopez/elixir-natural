@@ -8,6 +8,9 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+// Color de la barra del navegador en el celular
+export const viewport = { themeColor: "#0a3633" };
+
 export default async function AdminLayout({ children }) {
   const ses = await obtenerSesion();
   let avisos = [];

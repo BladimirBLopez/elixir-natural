@@ -16,17 +16,18 @@
   --c-honey-light: 240 210 140;
 }
 
+/* Panel: fondo gris, tarjetas blancas con borde visible y textos oscuros. La tienda no usa estos colores */
 .tema-admin {
-  --c-forest: 15 118 110;
-  --c-forest-dark: 13 97 90;
-  --c-forest-light: 20 143 119;
-  --c-beige: 241 245 249;
-  --c-beige-dark: 226 232 240;
+  --c-forest: 13 104 97;
+  --c-forest-dark: 10 54 51;
+  --c-forest-light: 17 128 119;
+  --c-beige: 222 230 238;
+  --c-beige-dark: 203 213 225;
   --c-cream: 248 250 252;
-  --c-coffee: 71 85 105;
+  --c-coffee: 51 65 85;
   --c-coffee-dark: 15 23 42;
   --c-honey: 217 164 65;
-  --c-honey-dark: 184 134 43;
+  --c-honey-dark: 133 88 14;
   --c-honey-light: 240 210 140;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
@@ -35,6 +36,12 @@
   font-family: var(--font-sans), system-ui, sans-serif;
   letter-spacing: -0.01em;
 }
+
+/* Los textos secundarios del panel nunca bajan de un gris legible */
+.tema-admin .text-coffee\/80, .tema-admin .text-coffee\/70 { color: #475569; }
+.tema-admin .text-coffee\/60, .tema-admin .text-coffee\/50, .tema-admin .text-coffee\/40 { color: #526077; }
+.tema-admin .text-coffee\/30, .tema-admin .text-coffee\/20 { color: #7c8aa0; }
+.tema-admin ::placeholder { color: #64748b; opacity: 1; }
 
 html { scroll-behavior: smooth; }
 body { background: #fbf8f2; color: #3b2819; -webkit-font-smoothing: antialiased; }

@@ -23,17 +23,17 @@ export default async function InventarioPage() {
 
       {/* Métricas */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-xl bg-white border border-gray-100 p-3 text-center">
-          <p className="text-2xl font-bold text-gray-800">{soloStock.length}</p>
-          <p className="text-xs text-gray-500">Total</p>
+        <div className="rounded-xl bg-white border border-beige-dark p-3 text-center">
+          <p className="text-2xl font-bold text-coffee-dark">{soloStock.length}</p>
+          <p className="text-xs text-coffee/60">Total</p>
         </div>
-        <div className="rounded-xl bg-white border border-gray-100 p-3 text-center">
+        <div className="rounded-xl bg-white border border-beige-dark p-3 text-center">
           <p className="text-2xl font-bold text-red-600">{agotados}</p>
-          <p className="text-xs text-gray-500">Agotados</p>
+          <p className="text-xs text-coffee/60">Agotados</p>
         </div>
-        <div className="rounded-xl bg-white border border-gray-100 p-3 text-center">
+        <div className="rounded-xl bg-white border border-beige-dark p-3 text-center">
           <p className="text-2xl font-bold text-amber-600">{bajos}</p>
-          <p className="text-xs text-gray-500">Stock bajo</p>
+          <p className="text-xs text-coffee/60">Stock bajo</p>
         </div>
       </div>
 

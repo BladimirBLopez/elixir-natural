@@ -93,6 +93,7 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
     ...(rol === "admin" ? [{ href: "/admin/configuracion", label: "Configuración", icon: Settings }] : []),
   ];
   const grupos = [...GRUPOS, ...(sistema.length ? [{ t: "Sistema", items: sistema }] : [])];
+  const actual = grupos.flatMap((g) => g.items.map((it) => ({ ...it, grupo: g.t }))).find((it) => isActive(path, it.href));
   const inicial = (nombre || "U").trim().charAt(0).toUpperCase();
 
   const sideLink = (it) => {
@@ -101,9 +102,8 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
     return (
       <Link key={it.href} href={it.href} aria-current={on ? "page" : undefined}
         className={"relative flex min-h-[40px] items-center gap-3 rounded-xl px-3 text-[13px] transition-all " +
-          (on ? "bg-white/10 font-semibold text-white" : "text-white/70 hover:bg-white/8 hover:text-white")}>
-        {on && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r bg-white" />}
-        <Icon size={17} className={on ? "text-white" : ""} />
+          (on ? "bg-forest font-semibold text-white shadow-sm" : "text-white/80 hover:bg-white/10 hover:text-white")}>
+        <Icon size={18} />
         {it.label}
       </Link>
     );
@@ -137,14 +137,14 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
 
   const tab = (on) =>
     "flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 pb-1 pt-1.5 text-xs font-medium transition-colors " +
-    (on ? "text-forest" : "text-coffee/50");
+    (on ? "font-bold text-forest" : "text-coffee/70");
 
   const tabLink = (it) => {
     const on = isActive(path, it.href);
     const Icon = it.icon;
     return (
       <Link key={it.href} href={it.href} aria-current={on ? "page" : undefined} className={tab(on)}>
-        <span className={"flex h-7 w-12 items-center justify-center rounded-full transition-colors " + (on ? "bg-forest/10" : "")}>
+        <span className={"flex h-7 w-12 items-center justify-center rounded-full transition-colors " + (on ? "bg-forest text-white" : "")}>
           <Icon size={20} />
         </span>
         {it.label}
@@ -153,7 +153,7 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
   };
 
   return (
-    <div className="min-h-screen bg-cream md:flex">
+    <div className="min-h-screen bg-[#eef2f6] md:flex">
       <Toaster position="top-center" richColors />
 
       {/* ── Sidebar desktop ── */}
@@ -168,7 +168,7 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
         <div className="mt-3 flex-1">{sidebar()}</div>
         <div className="border-t border-white/10 pt-2">
           <BotonSalir claro={false} />
-          <Link href="/" className="flex items-center gap-2 px-3 py-2 text-xs text-white/60 hover:text-white">
+          <Link href="/" className="flex items-center gap-2 px-3 py-2 text-xs text-white/70 hover:text-white">
             <ExternalLink size={14} /> Ver tienda
           </Link>
         </div>
@@ -185,12 +185,19 @@ export default function AdminShell({ children, rol, nombre, avisos = [] }) {
 
         </header>
 
-        <div className="hidden justify-end px-8 pt-4 md:flex"><Campana avisos={avisos} /></div>
-        <div className="p-4 pb-24 md:p-8 md:pb-8 md:pt-2">{children}</div>
+        {/* Barra de arriba en PC: dice donde estas */}
+        <div className="sticky top-0 z-30 hidden min-h-[56px] items-center justify-between border-b border-beige-dark bg-white px-8 md:flex">
+          <p className="text-sm text-coffee/70">
+            {actual && actual.grupo !== actual.label && <>{actual.grupo} <span aria-hidden="true" className="px-1">›</span> </>}
+            <span className="font-semibold text-coffee-dark">{actual?.label || "Inicio"}</span>
+          </p>
+          <Campana avisos={avisos} />
+        </div>
+        <div className="p-4 pb-24 md:p-8 md:pt-6">{children}</div>
       </div>
 
       {/* ── Bottom nav mobile ── */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex min-h-[56px] border-t border-beige-dark bg-white/95 backdrop-blur-sm md:hidden"
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex min-h-[56px] border-t border-beige-dark bg-white shadow-[0_-2px_10px_rgb(15_23_42/0.08)] md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
         {BARRA.map(tabLink)}
         {tabLink(VENDER)}

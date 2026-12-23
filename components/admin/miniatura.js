@@ -13,7 +13,7 @@ export function Foto({ url, nombre, tam = "h-12 w-12" }) {
       {src ? (
         <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (
-        <span className="font-serif text-lg text-honey-dark/70">{String(nombre || "?").charAt(0).toUpperCase()}</span>
+        <span className="font-serif text-lg text-honey-dark">{String(nombre || "?").charAt(0).toUpperCase()}</span>
       )}
     </span>
   );
