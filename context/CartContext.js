@@ -1,10 +1,12 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 const Ctx = createContext(null);
 const KEY = "elixir-cart-v2";
 
 export function CartProvider({ children }) {
+  const pathname = usePathname();
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
@@ -22,6 +24,18 @@ export function CartProvider({ children }) {
     if (!ready) return;
     try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
   }, [items, ready]);
+
+  useEffect(() => {
+    if (!ready || !pathname?.startsWith("/pedido/")) return;
+    try {
+      const code = pathname.split("/").pop()?.toUpperCase();
+      const pending = sessionStorage.getItem("elixir-clear-cart");
+      if (pending && pending === code) {
+        setItems([]);
+        sessionStorage.removeItem("elixir-clear-cart");
+      }
+    } catch {}
+  }, [pathname, ready]);
 
   const add = (item, qty = 1, showNotice = true) => {
     setItems((prev) => {

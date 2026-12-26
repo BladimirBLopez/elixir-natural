@@ -129,8 +129,8 @@ export default function CheckoutForm() {
     try { localStorage.setItem(MIS_DATOS, JSON.stringify({ name: f.name, phone: f.phone, address: f.address, ubicacion: f.ubicacion, method: f.method })); } catch (e) {}
     try { localStorage.setItem("elixir-last-order", JSON.stringify({ code: r.code, digitos })); } catch (e) {}
     setListo({ code: r.code });
-    clear();
     llave.current = null;
+    try { sessionStorage.setItem("elixir-clear-cart", r.code); } catch (e) {}
     router.push("/pedido/" + r.code);
   }
 
