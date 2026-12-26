@@ -5,11 +5,11 @@ import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { eliminarPedidoAccion } from "../../app/admin/pedidos/eliminar-actions";
 
-export default function EliminarPedido({ code, cliente, pendiente }) {
+export default function EliminarPedido({ code, cliente, pendiente, pagoDespues }) {
   const router = useRouter();
   const [ocupado, iniciar] = useTransition();
   function eliminar() {
-    const aviso = pendiente ? "Todavía está pendiente: se anula y se borra para siempre." : "Se borra para siempre.";
+    const aviso = pendiente || pagoDespues ? "Se anula y se borra para siempre." : "Se borra para siempre.";
     if (!window.confirm(`¿Eliminar el pedido ${code} de ${cliente}?\n\n${aviso}`)) return;
     iniciar(async () => {
       let r;

@@ -76,14 +76,25 @@ export default function CheckoutForm() {
     if (!ready) return;
     try {
       const mios = JSON.parse(localStorage.getItem(MIS_DATOS) || "null");
-      if (mios?.name && mios?.phone) { setF((x) => ({ ...x, ...mios })); setGuardado(true); }
+      if (mios?.name && mios?.phone) {
+        const phone = String(mios.phone).replace(/\D/g,"").slice(-8);
+        setF((x) => ({ ...x, ...mios, phone }));
+        setGuardado(true);
+      }
     } catch (e) {}
     try {
       const saved = localStorage.getItem("elixir-last-order");
       if (saved) setListo(JSON.parse(saved));
     } catch (e) {}
   }, [ready]);
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const set = (k) => (e) => {
+    if (k === "phone") {
+      const digits = e.target.value.replace(/\D/g, "").slice(-8);
+      setF({ ...f, phone: digits });
+      return;
+    }
+    setF({ ...f, [k]: e.target.value });
+  };
 
   function borrarDatos() {
     try { localStorage.removeItem(MIS_DATOS); } catch (e) {}
@@ -172,7 +183,10 @@ export default function CheckoutForm() {
                 <input className={campo} value={f.name} onChange={set("name")} autoComplete="name" required minLength={2} />
               </label>
               <label className="block text-sm font-medium text-forest">Celular (WhatsApp)
-                <input className={campo} value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" required />
+                <div className="mt-1 flex overflow-hidden rounded-xl border border-beige-dark bg-white focus-within:border-honey">
+                  <span className="flex items-center border-r border-beige-dark bg-beige/60 px-3 text-sm font-semibold text-coffee">+591</span>
+                  <input className="min-h-[48px] min-w-0 flex-1 bg-transparent px-3 text-base text-coffee outline-none" value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" maxLength={8} required placeholder="8 dígitos" />
+                </div>
               </label>
             </>
           )}

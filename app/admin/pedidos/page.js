@@ -96,7 +96,9 @@ export default async function AdminPedidos({ searchParams }) {
   const eliminable = (p) =>
     yo.role === "admin" &&
     !["verificado", "reembolsado"].includes(p.pago) &&
-    (p.estado === "cancelado" || (p.estado === "pendiente" && p.comprobante !== "pendiente"));
+    (p.estado === "cancelado" ||
+      (p.estado === "pendiente" && p.comprobante !== "pendiente") ||
+      (p.estado === "confirmado" && p.pagoDespues && p.comprobante !== "pendiente"));
 
   const hayFiltro = Boolean(estado || q || filtro !== "todos");
 
@@ -182,7 +184,7 @@ export default async function AdminPedidos({ searchParams }) {
                 </div>
               </Card>
             </Link>
-            {eliminable(p) && <EliminarPedido code={p.id} cliente={p.cliente} pendiente={p.estado === "pendiente"} />}
+            {eliminable(p) && <EliminarPedido code={p.id} cliente={p.cliente} pendiente={p.estado === "pendiente"} pagoDespues={p.pagoDespues} />}
           </li>
         ))}
       </ul>

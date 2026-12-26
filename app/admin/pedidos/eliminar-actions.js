@@ -15,7 +15,11 @@ export async function eliminarPedidoAccion(datos) {
     const sql = getSql();
     const r = await sql.transaction([
       sql`select cancelar_pedido(o.code, 'Eliminado de la lista', ${yo.id}::int) from orders o
-        where o.code = ${code} and o.status = 'pendiente'
+        where o.code = ${code}
+          and (
+            o.status = 'pendiente'
+            or (o.status = 'confirmado' and o.pago_despues = true)
+          )
           and not exists (select 1 from payments p where p.order_id = o.id and p.status in ('verificado', 'reembolsado'))
           and not exists (select 1 from comprobantes k where k.order_id = o.id and k.estado = 'pendiente')`,
       borrarAnulados(sql, sql`code = ${code}`, yo.id),
