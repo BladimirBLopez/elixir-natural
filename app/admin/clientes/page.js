@@ -2,6 +2,7 @@ import { usuarioActual } from "../../../lib/guard";
 import { Users, AlertTriangle, MessageCircle, Phone } from "lucide-react";
 import { listarClientes } from "../../../lib/services/clientes";
 import { actualizarPagoDespuesAccion } from "./actions";
+import ClienteAcciones from "../../../components/admin/ClienteAcciones";
 import { PageHeader, Card, EmptyState, Boton, claseBoton } from "../../../components/admin/ui";
 
 export const metadata = { title: "Clientes | Admin" };
@@ -81,6 +82,7 @@ export default async function AdminClientes() {
                           {c.puedePagarDespues ? "Quitar pago después" : "Permitir pagar después"}
                         </button>
                       </form>
+                      <ClienteAcciones cliente={c} />
                     </div>
                   </div>
                 </Card>
