@@ -5,75 +5,10 @@ import { getSql } from "../../../lib/db";
 import { usuarioActual, exigirAdmin } from "../../../lib/guard";
 import { fijarFecha } from "../../../lib/services/fechas";
 
-const esqCode = z.object({
-  code: z.string().trim().regex(/^PED-[0-9]{4,}$/),
-  estado: z.enum([
-    "pendiente", "confirmado",
-    "preparando", "enviado"
-  ])
-});
 const esqCancelar = z.object({ code: z.string().trim().regex(/^PED-[0-9]{4,}$/), motivo: z.string().trim().min(3).max(200) });
 
-export async function cambiarEstadoAccion(datos) {
-  const yo = await usuarioActual();
-  const ok = esqCode.safeParse(datos);
-
-  if (!ok.success) {
-    return { error: "Datos no validos" };
-  }
-
-  const d = ok.data;
-
-  try {
-    const sql = getSql();
-
-    await sql`
-      select public.avanzar_estado_pedido(
-        ${d.code}::text,
-        ${d.estado}::text,
-        ${yo.id}::integer
-      )
-    `;
-
-  } catch (e) {
-    const msg = String(e?.message || e);
-
-    const mensajes = {
-      PEDIDO_NO_EXISTE:
-        "Pedido no encontrado.",
-      PEDIDO_MODIFICADO:
-        "El pedido fue modificado. Recarga la pagina.",
-      ESTADO_NO_PERMITIDO:
-        "Este pedido no puede avanzar.",
-      FALTA_PAGO:
-        "Primero registra el pago verificado.",
-      PRODUCCION_INCOMPLETA:
-        "Todavia hay productos pendientes de elaborar.",
-      LOTES_NO_ENTREGABLES:
-        "El pedido contiene lotes bloqueados, vencidos o inconsistentes. Revisa el inventario.",
-      RESERVA_INCONSISTENTE:
-        "Las reservas del pedido no coinciden con sus cantidades. Revisa el inventario antes de entregar.",
-      USUARIO_INVALIDO:
-        "No tienes permiso para realizar esta operacion."
-    };
-
-    for (const clave of Object.keys(mensajes)) {
-      if (msg.includes(clave)) {
-        return { error: mensajes[clave] };
-      }
-    }
-
-    return {
-      error: "PED-510: no se pudo cambiar el estado."
-    };
-  }
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/pedidos");
-  revalidatePath("/admin/pedidos/" + d.code);
-
-  return { ok: true };
-}
+// El pedido de un cliente autorizado sigue en "confirmado" hasta que sale o se entrega
+const empezar = (sql, code, user) => sql`select avanzar_estado_pedido(code, 'confirmado'::text, ${user}::int) from orders where code = ${code} and status = 'confirmado' and pago_despues`;
 
 const esqEnviar = z.object({ code: z.string().trim().regex(/^PED-[0-9]{4,}$/) });
 
@@ -84,7 +19,10 @@ export async function marcarEnviadoAccion(datos) {
   const { code } = ok.data;
   try {
     const sql = getSql();
-    await sql`select public.marcar_enviado_pedido(${code}::text, ${yo.id}::integer)`;
+    await sql.transaction([
+      empezar(sql, code, yo.id),
+      sql`select public.marcar_enviado_pedido(${code}::text, ${yo.id}::integer)`,
+    ]);
   } catch (e) {
     const msg = String(e?.message || e);
     const mensajes = {
@@ -201,7 +139,7 @@ export async function marcarPedidoAccion(datos) {
 }
 
 // Entrega una parte. Cuando no queda ninguna, el pedido termina solo.
-// "cobrar" registra el efectivo de quien paga al recoger.
+// "cobrar" registra el efectivo recibido al entregar. El cliente autorizado puede quedar debiendo.
 export async function entregarAccion(datos) {
   const yo = await usuarioActual();
   const ok = z.object({ code: esqEnviar.shape.code, ids: esqItems, cobrar: z.boolean().optional() }).safeParse(datos);
@@ -209,15 +147,15 @@ export async function entregarAccion(datos) {
   const { code, ids, cobrar } = ok.data;
   const sql = getSql();
   const items = await sql`select id::text as id, se_elabora, qty, qty_produced, directo, falta, entregado_at from items_pedido where code = ${code}`;
-  const [o] = await sql`select status, pago_al_recoger, exists (select 1 from payments p where p.order_id = orders.id and p.status = 'verificado') as pagado from orders where code = ${code}`;
+  const [o] = await sql`select status, pago_al_recoger, pago_despues, exists (select 1 from payments p where p.order_id = orders.id and p.status = 'verificado') as pagado from orders where code = ${code}`;
   if (!o || !["confirmado", "preparando", "enviado"].includes(o.status)) return { error: "El estado del pedido no permite entregarlo." };
   const ahora = items.filter((i) => ids.includes(i.id) && !i.entregado_at);
   if (!ahora.length) return { error: "Ya estaba entregado. Recarga la página." };
   if (ahora.some((i) => i.falta && !i.directo)) return { error: "Todavía falta un producto de esta entrega." };
-  if (!o.pagado && !(cobrar && o.pago_al_recoger)) return { error: "Primero registra el pago." };
+  if (!o.pagado && !o.pago_despues && !(cobrar && o.pago_al_recoger)) return { error: "Primero registra el pago." };
   const ultima = items.every((i) => i.entregado_at || ids.includes(i.id));
   const pasos = [];
-  if (!o.pagado) pasos.push(sql`select registrar_pago(${code}::text, 'efectivo'::text, null::text, ${yo.id}::int)`);
+  if (!o.pagado && cobrar) pasos.push(sql`select registrar_pago(${code}::text, 'efectivo'::text, null::text, ${yo.id}::int)`);
   // Lo que entrega el proveedor directo se marca listo y entregado a la vez
   for (const i of ahora.filter((x) => x.falta)) {
     pasos.push(i.se_elabora
@@ -225,7 +163,7 @@ export async function entregarAccion(datos) {
       : sql`update order_items set llego_at = now() where id = ${i.id}::bigint`);
   }
   pasos.push(sql`update order_items set entregado_at = now() where id = any(${ahora.map((i) => i.id)}::bigint[])`);
-  if (ultima) pasos.push(sql`select avanzar_estado_pedido(${code}::text, ${o.status === "enviado" ? "enviado" : "preparando"}::text, ${yo.id}::int)`);
+  if (ultima) pasos.push(empezar(sql, code, yo.id), sql`select avanzar_estado_pedido(${code}::text, ${o.status === "enviado" ? "enviado" : "preparando"}::text, ${yo.id}::int)`);
   try {
     await sql.transaction(pasos);
   } catch (e) {
@@ -266,7 +204,7 @@ export async function quitarFaltanteAccion(datos) {
     const [r] = await sql`select quitar_faltante(${code}::text, ${id}::bigint, ${yo.id}::int) as monto`;
     // Si solo quedaban partes ya entregadas, el pedido termina
     const [q] = await sql`select count(*) filter (where entregado_at is null)::int as n from items_pedido where code = ${code}`;
-    if (q.n === 0) await sql`select avanzar_estado_pedido(${code}::text, 'preparando'::text, ${yo.id}::int)`;
+    if (q.n === 0) await sql.transaction([empezar(sql, code, yo.id), sql`select avanzar_estado_pedido(${code}::text, 'preparando'::text, ${yo.id}::int)`]);
     refrescar([code]);
     return { ok: true, monto: Number(r.monto) };
   } catch (e) {

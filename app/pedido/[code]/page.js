@@ -101,7 +101,7 @@ export default function SeguimientoPedido() {
   // Nunca promete antes de lo posible
   const fecha = [pedido.estimada, pedido.fechaPedida].filter(Boolean).sort().pop();
   const pagar = pedido.tarea === "cobrar" && pedido.estado === "pendiente";
-  const pagarDespues = pedido.pagoDespues && pedido.estado !== "cancelado" && pedido.estado !== "entregado" && pedido.pagado < pedido.total;
+  const pagarDespues = pedido.pagoDespues && ["preparar", "recoger", "enviar", "en_camino", "debe"].includes(pedido.tarea) && pedido.pagado < pedido.total;
   const vence = pedido.pagaHasta && new Date(pedido.pagaHasta).toLocaleString("es-BO", { timeZone: "America/La_Paz", weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const cantidad = pedido.partes.reduce((n, x) => n + x.items.reduce((m, i) => m + i.qty, 0), 0);
 
@@ -150,6 +150,7 @@ export default function SeguimientoPedido() {
         {pagarDespues && (
           <div className="mt-5 rounded-2xl border border-beige-dark bg-white p-4">
             <p className="font-semibold text-forest">Pago posterior</p>
+            {pedido.rechazado && <p className="mt-1 text-sm font-semibold text-red-700">El comprobante anterior no coincide. Sube el correcto o escríbenos.</p>}
             <p className="mt-1 text-sm text-coffee">Cuando pagues, sube el comprobante aquí.</p>
             <SubirComprobante code={pedido.code} digitos={digits} alSubir={setPedido} />
           </div>

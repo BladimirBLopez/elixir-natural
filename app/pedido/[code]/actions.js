@@ -53,7 +53,7 @@ export async function subirComprobante(code, ultimos4, datos) {
       select id from orders where id = ${c.id}
         and (
           (status = 'pendiente' and not pago_al_recoger)
-          or (status = 'confirmado' and pago_despues = true)
+          or (status in ('confirmado', 'preparando', 'enviado', 'entregado') and pago_despues)
         )
         and not exists (select 1 from payments p where p.order_id = ${c.id} and p.status = 'verificado')
         and (select count(*) from comprobantes x where x.order_id = ${c.id}) < 5

@@ -42,32 +42,7 @@ export async function registrarPagoAccion(datos) {
     await sql`update comprobantes set estado = 'aceptado' where estado = 'pendiente' and order_id = (select id from orders where code = ${d.code})`;
     await fijarFecha(sql, d.code);
   } catch (e) { console.error("registrarPago, fechas:", e?.message || e); }
-  revalidatePath("/admin/pedidos");
-  revalidatePath("/admin/pedidos/" + d.code);
-  return { ok: true };
-}
-
-export async function confirmarPedidoPagoAccion(datos) {
-  const yo = await exigirAdmin();
-  const ok = esqPago.safeParse(datos);
-  if (!ok.success) return { error: "Datos de pago no validos" };
-  const d = ok.data;
-
-  try {
-    const sql = getSql();
-    await sql.transaction([
-      sql`select registrar_pago(${d.code}::text, ${d.metodo}::text, ${d.ref || null}::text, ${yo.id}::int) as r`,
-      sql`update orders
-          set status = 'confirmado', confirmed_at = coalesce(confirmed_at, now()), updated_at = now()
-          where code = ${d.code} and status = 'pendiente'`,
-    ]);
-    await fijarFecha(sql, d.code);
-  } catch (e) {
-    return { error: traducir(e, "PAG-502: no se pudo confirmar el pedido y registrar el pago.") };
-  }
-
   revalidatePath("/admin", "layout");
-  revalidatePath("/admin/pedidos");
   revalidatePath("/admin/pedidos/" + d.code);
   return { ok: true };
 }
@@ -90,7 +65,7 @@ export async function reembolsarPagoAccion(datos) {
   return { ok: true };
 }
 
-// El dinero no esta en el banco: el cliente lo ve en su pedido y tiene 12 horas para subir el correcto
+// El dinero no esta en el banco: el cliente lo ve en su pedido y puede subir el correcto (en 12 horas, salvo que pague despues)
 export async function rechazarComprobanteAccion(datos) {
   const yo = await exigirAdmin();
   const ok = z.object({ code }).safeParse(datos);
@@ -101,8 +76,8 @@ export async function rechazarComprobanteAccion(datos) {
     const [k] = await sql`
       with k as (
         update comprobantes set estado = 'rechazado' where estado = 'pendiente'
-          and order_id = (select id from orders where code = ${d.code} and status = 'pendiente') returning id, order_id
-      ), o as (update orders set paga_hasta = now() + interval '12 hours' where id in (select order_id from k) returning id)
+          and order_id = (select id from orders where code = ${d.code} and (status = 'pendiente' or pago_despues)) returning id, order_id
+      ), o as (update orders set paga_hasta = now() + interval '12 hours' where status = 'pendiente' and id in (select order_id from k) returning id)
       select id from k`;
     if (!k) return { error: "Ese comprobante ya fue revisado. Recarga la página." };
     await sql`insert into audit_log (user_id, action, entity, entity_id) values (${yo.id}, 'rechazar_comprobante', 'orders', ${d.code})`;

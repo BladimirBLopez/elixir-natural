@@ -37,7 +37,7 @@ export async function crearPedidoManualAccion(datos) {
   let cliente;
   if (d.customerId) {
     const clientes = await sql`
-      select id, name, phone, address
+      select id, name, phone, address, puede_pagar_despues
       from customers
       where id = ${d.customerId}
         and phone <> 'MOSTRADOR'
@@ -50,7 +50,7 @@ export async function crearPedidoManualAccion(datos) {
     if (!/^[67][0-9]{7}$/.test(phone)) return { error: "El celular debe tener 8 dígitos y comenzar con 6 o 7." };
 
     const existentes = await sql`
-      select id, name, phone, address
+      select id, name, phone, address, puede_pagar_despues
       from customers
       where right(regexp_replace(phone, '[^0-9]', '', 'g'), 8) = ${phone}
         and phone <> 'MOSTRADOR'
@@ -85,6 +85,7 @@ export async function crearPedidoManualAccion(datos) {
       notes: d.notes || null,
       items: d.items,
       idempotencyKey: crypto.randomUUID(),
+      pagoDespues: !d.confirmarPagado && cliente.puede_pagar_despues === true,
     });
     if (!result.ok) return { error: result.mensaje || "No se pudo crear el pedido." };
 

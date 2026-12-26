@@ -8,7 +8,7 @@ import ListaProveedor from "../../../../components/admin/ListaProveedor";
 import BotonImprimir from "../../../../components/admin/BotonImprimir";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Preparar y pedir | Admin" };
+export const metadata = { title: "Preparar | Admin" };
 
 export default async function Preparar() {
   await usuarioActual();
@@ -19,7 +19,7 @@ export default async function Preparar() {
       <Link href="/admin/pedidos" className="no-imprimir inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-coffee">
         <ArrowLeft size={18} /> Pedidos
       </Link>
-      <PageHeader title="Preparar y pedir" subtitle="Solo pedidos pagados o confirmados.">
+      <PageHeader title="Preparar" subtitle="Solo pedidos pagados o de clientes que pagan después.">
         {grupos.length > 0 && <BotonImprimir />}
       </PageHeader>
 

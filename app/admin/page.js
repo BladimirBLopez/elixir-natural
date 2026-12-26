@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ShoppingBag, ClipboardList, Package, Factory,
+  ShoppingBag, Factory,
   ChevronRight, AlertTriangle, TrendingUp, DollarSign,
   Wallet, Truck,
 } from "lucide-react";
@@ -9,6 +9,7 @@ import { cargarDashboard } from "../../lib/services/dashboard";
 import { cargarFinanzas } from "../../lib/services/finanzas";
 import { listarPedidos } from "../../lib/services/pedidos-admin";
 import { cargarPorPreparar } from "../../lib/services/proveedores";
+import { etapaDe } from "../../lib/pedido-flujo.mjs";
 import SalesChart from "../../components/admin/SalesChart";
 import { PageHeader, Card, Boton } from "../../components/admin/ui";
 
@@ -65,19 +66,18 @@ export default async function AdminHome() {
     try { fin = await cargarFinanzas(); } catch { fin = null; }
   }
 
-  const n = (...tareas) => pedidos.filter((p) => tareas.includes(p.tarea)).length;
+  const n = (etapa) => pedidos.filter((p) => etapaDe(p.tarea) === etapa).length;
+  const porRevisar = pedidos.filter((p) => ["revisar_pago", "confirmar", "revisar"].includes(p.tarea)).length;
+  const porPreparar = new Set(grupos.flatMap((g) => g.codigos)).size;
   const porPedir = grupos.filter((g) => g.afuera && g.faltaPedir).length;
   const atrasados = grupos.filter((g) => g.atrasado).length;
 
-  // Una sola lista: solo aparece lo que hay que hacer
+  // Las mismas etapas que en Pedidos, en el orden en que ocurren
   const tareas = [
-    { t: "Revisar comprobantes", d: "Mira tu banco y confirma", n: n("revisar_pago"), h: "/admin/pedidos?tarea=revisar_pago", i: Wallet, a: true },
-    { t: "Confirmar pedidos", d: "Pagan en efectivo al recoger", n: n("confirmar"), h: "/admin/pedidos?tarea=confirmar", i: ClipboardList, a: true },
-    { t: "Preparar y pedir", d: atrasados ? "Hay algo atrasado" : porPedir ? "Falta enviar a tu proveedor" : "Marca lo que ya llegó", n: grupos.length, h: "/admin/pedidos/preparar", i: Factory, a: atrasados > 0 || porPedir > 0 },
-    { t: "Entregar", d: "Coordina el envío o el recojo", n: n("recoger", "enviar"), h: "/admin/pedidos?tarea=entregar", i: Package, a: true },
-    { t: "En camino", d: "Márcalos cuando lleguen", n: n("en_camino"), h: "/admin/pedidos?tarea=en_camino", i: Truck },
-    { t: "Esperando pago", d: "Se anulan solos si no pagan", n: n("cobrar"), h: "/admin/pedidos?tarea=cobrar", i: Wallet },
-    { t: "Revisar pedidos", d: "Les falta una confirmación", n: n("revisar"), h: "/admin/pedidos?tarea=activos", i: ClipboardList, a: true },
+    { t: "Pago", d: porRevisar ? "Te toca revisar " + porRevisar : "Esperando que paguen", n: n("pago"), h: "/admin/pedidos?tarea=pago", i: Wallet, a: porRevisar > 0 },
+    { t: "Preparar", d: atrasados ? "Hay algo atrasado" : porPedir ? "Falta pedir a tu proveedor" : "Marca lo que ya está listo", n: porPreparar, h: "/admin/pedidos/preparar", i: Factory, a: true },
+    { t: "Entregar", d: "Avisa al cliente y márcalo al entregar", n: n("entregar"), h: "/admin/pedidos?tarea=entregar", i: Truck, a: true },
+    { t: "Me deben", d: "Ya recibieron y falta que paguen", n: n("debe"), h: "/admin/pedidos?tarea=debe", i: DollarSign },
   ].filter((x) => x.n > 0);
 
   const stockBajo = d.stock.filter(

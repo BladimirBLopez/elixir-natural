@@ -4,7 +4,7 @@ import { ArrowLeft, Phone, Calendar, MapPin, FileText } from "lucide-react";
 import { usuarioActual } from "../../../../lib/guard";
 import { obtenerPedido } from "../../../../lib/services/pedidos-admin";
 import { fmt } from "../../../../lib/catalog";
-import { EstadoBadge, PagoBadge, totalPedido } from "../../../../components/admin/pedido-ui";
+import { MarcasPedido, totalPedido } from "../../../../components/admin/pedido-ui";
 import { Card, Section } from "../../../../components/admin/ui";
 import PedidoAcciones from "../../../../components/admin/PedidoAcciones";
 import PedidoWhatsApp from "../../../../components/admin/PedidoWhatsApp";
@@ -23,7 +23,7 @@ export default async function AdminPedido({ params }) {
   if (!p) notFound();
 
   const porElaborar = p.items.filter((i) => i.falta).length;
-  const situacion = { estado: p.estado, pago: p.pago, metodo: metodoDe(p.entrega), porElaborar, alRecoger: p.alRecoger, comprobante: p.comprobante?.estado };
+  const situacion = { estado: p.estado, pago: p.pago, metodo: metodoDe(p.entrega), porElaborar, alRecoger: p.alRecoger, pagoDespues: p.pagoDespues, comprobante: p.comprobante?.estado };
   const tarea = tareaPedido(situacion);
   const paso = pasoPedido(situacion);
   const tonos = {
@@ -31,7 +31,7 @@ export default async function AdminPedido({ params }) {
     verde: "border-green-300 bg-green-50 text-green-900",
     rojo: "border-red-300 bg-red-50 text-red-900",
   };
-  const terminado = ["entregado", "cancelado"].includes(p.estado);
+  const terminado = ["entregado", "cancelado"].includes(tarea);
 
   const thCls = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-coffee/50";
   const thR = "px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-coffee/50";
@@ -59,8 +59,7 @@ export default async function AdminPedido({ params }) {
             <p className="mt-1 truncate text-lg font-bold text-forest-dark">{p.cliente}</p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-2">
-            <EstadoBadge estado={p.estado} />
-            <PagoBadge pago={p.pago} />
+            <MarcasPedido situacion={situacion} total={totalPedido(p)} />
           </div>
         </div>
 

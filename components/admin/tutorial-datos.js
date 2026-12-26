@@ -24,11 +24,11 @@ export const TOURS = [
   ]},
   { id: "pedidos", grupo: "panel", ruta: "/admin/pedidos", titulo: "Pedidos", icono: "package", pasos: [
     { titulo: "Pedidos de tu tienda", texto: "Cuando un cliente compra en la tienda, su pedido aparece aquí. Si todavía no hay ninguno, verás «Aún no hay pedidos»." },
-    { titulo: "Qué hacer ahora", texto: "En Inicio solo aparece lo que debes atender: revisar comprobantes, confirmar pedidos, preparar, pedir o entregar. Cada tarjeta desaparece cuando la resuelves." },
+    { titulo: "Qué hacer ahora", texto: "Cada pedido pasa por tres etapas: Pago, Preparar y Entregar. Inicio te muestra cuántos hay en cada una. «Me deben» son los que ya recibieron y todavía no pagan." },
     { titulo: "Buscar un pedido", texto: "Escribe el código del pedido o el nombre del cliente y pulsa «Buscar». Con «Limpiar» vuelves a ver todos." },
     { titulo: "Abrir un pedido", texto: "Dentro de cada pedido ves un solo botón con lo que toca hacer. Los pasos siguientes ocurren ahí.", sel: 'a[href^="/admin/pedidos/"]:not([href$="preparar"])' },
     { titulo: "Revisar el pago", texto: "El cliente sube su comprobante en la tienda. Mira tu banco: si el dinero llegó completo, toca «Sí llegó». Si no, toca «No coincide» y podrá subir el correcto. Quien no paga en 24 horas se anula solo." },
-    { titulo: "Preparar y pedir", texto: "En Inicio, «Preparar y pedir» junta lo que falta por proveedor. Envía la lista por WhatsApp y, cuando llegue, toca «Llegó todo»: se marca en todos los pedidos a la vez." },
+    { titulo: "Preparar", texto: "En Inicio, «Preparar» junta lo que falta por proveedor. Envía la lista por WhatsApp y, cuando llegue, toca «Llegó todo»: se marca en todos los pedidos a la vez." },
     { titulo: "Entregar", texto: "Toca «Marcar en camino» cuando salga y «Marcar entregado» cuando lo reciban. Si una parte la lleva tu proveedor, esa parte tiene su propio botón." },
     { titulo: "Si hubo un problema", texto: "En «Hubo un problema» puedes quitar un producto que no va a llegar o anular el pedido. El panel te dice cuánto dinero debes devolver." },
   ]},

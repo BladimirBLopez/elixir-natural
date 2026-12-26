@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { metodoDe, pasoPedido, mensajeWhatsApp, tareaPedido, textoCliente, cuandoEsta, partesPedido } from "../lib/pedido-flujo.mjs";
+import { metodoDe, pasoPedido, mensajeWhatsApp, tareaPedido, textoCliente, cuandoEsta, partesPedido, etapaDe, marcaDinero, ETAPAS } from "../lib/pedido-flujo.mjs";
 
 test("metodoDe", () => {
   assert.equal(metodoDe("Recojo"), "recojo");
@@ -8,16 +8,16 @@ test("metodoDe", () => {
 });
 test("falta cobrar manda primero", () => {
   const p = pasoPedido({ estado: "preparando", pago: "pendiente", metodo: "recojo", porElaborar: 2 });
-  assert.equal(p.titulo, "Falta cobrar");
-  assert.ok(p.detalle.includes("2 productos"));
+  assert.equal(p.titulo, "Esperando pago");
 });
 test("falta elaborar", () => {
   const p = pasoPedido({ estado: "preparando", pago: "verificado", metodo: "entrega", porElaborar: 1 });
-  assert.equal(p.titulo, "Falta elaborar 1 producto");
+  assert.equal(p.titulo, "Preparar");
+  assert.ok(p.detalle.includes("1 producto"));
 });
 test("listo recojo vs entrega", () => {
-  assert.equal(pasoPedido({ estado: "preparando", pago: "verificado", metodo: "recojo" }).titulo, "Listo para recoger");
-  assert.equal(pasoPedido({ estado: "preparando", pago: "verificado", metodo: "entrega" }).titulo, "Listo para enviar");
+  assert.equal(pasoPedido({ estado: "preparando", pago: "verificado", metodo: "recojo" }).titulo, "Entregar");
+  assert.equal(pasoPedido({ estado: "preparando", pago: "verificado", metodo: "entrega" }).titulo, "Entregar");
 });
 test("entregado y cancelado", () => {
   assert.equal(pasoPedido({ estado: "entregado", pago: "verificado" }).tono, "verde");
@@ -163,4 +163,27 @@ test("partes del pedido", () => {
   const items = [{ proveedor: "De la casa" }, { proveedor: "Calei", semanal: true }, { proveedor: "La Familia", directo: true }];
   assert.equal(partesPedido(items, false).length, 2);
   assert.equal(partesPedido(items, true).length, 3);
+});
+test("cliente autorizado que paga despues", () => {
+  const b = { estado: "confirmado", pago: "pendiente", metodo: "entrega", pagoDespues: true };
+  assert.equal(tareaPedido({ ...b, porElaborar: 1 }), "preparar");
+  assert.equal(tareaPedido(b), "enviar");
+  assert.equal(tareaPedido({ ...b, estado: "enviado" }), "en_camino");
+  assert.equal(tareaPedido({ ...b, comprobante: "pendiente" }), "revisar_pago");
+  assert.equal(tareaPedido({ ...b, comprobante: "rechazado" }), "enviar");
+  const e = { ...b, estado: "entregado" };
+  assert.equal(tareaPedido(e), "debe");
+  assert.equal(tareaPedido({ ...e, comprobante: "pendiente" }), "revisar_pago");
+  assert.equal(tareaPedido({ ...e, pago: "verificado" }), "entregado");
+  assert.equal(tareaPedido({ ...e, pago: "reembolsado" }), "entregado");
+  assert.equal(tareaPedido({ ...e, pagoDespues: false }), "entregado");
+  const m = mensajeWhatsApp({ ...e, code: "PED-0001", cliente: "Ana", total: 80 });
+  assert.ok(m.texto.includes("pendiente de pago") && m.texto.includes("/pedido/PED-0001"));
+});
+test("etapas y marca de dinero", () => {
+  const claves = ETAPAS.map((x) => x.k);
+  for (const t of ["cobrar", "revisar_pago", "confirmar", "revisar", "preparar", "recoger", "enviar", "en_camino", "debe", "entregado", "cancelado"]) assert.ok(claves.includes(etapaDe(t)));
+  assert.equal(marcaDinero({ pago: "verificado", tarea: "preparar", total: 80 }).t, "Pagado");
+  assert.equal(marcaDinero({ pago: "pendiente", tarea: "preparar", total: 80 }).t, "Debe Bs 80");
+  assert.equal(marcaDinero({ pago: "pendiente", tarea: "cobrar", total: 80 }), null);
 });

@@ -3,11 +3,11 @@ import { Search, SearchX, ClipboardList, ChevronRight } from "lucide-react";
 import { usuarioActual } from "../../../lib/guard";
 import { listarPedidos } from "../../../lib/services/pedidos-admin";
 import { fmt } from "../../../lib/catalog";
-import { EstadoBadge, PagoBadge, totalPedido } from "../../../components/admin/pedido-ui";
+import { MarcasPedido, totalPedido } from "../../../components/admin/pedido-ui";
 import EliminarPedido from "../../../components/admin/EliminarPedido";
 import { PageHeader, Card, EmptyState, Boton } from "../../../components/admin/ui";
 
-import { pasoPedido, metodoDe, dia } from "../../../lib/pedido-flujo.mjs";
+import { ETAPAS, etapaDe, metodoDe, dia } from "../../../lib/pedido-flujo.mjs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pedidos | Admin" };
@@ -17,48 +17,23 @@ export default async function AdminPedidos({ searchParams }) {
   const todos = await listarPedidos();
 
   const sp = (await searchParams) || {};
-  const estado = sp.estado ? String(sp.estado) : "";
   const q = sp.q
     ? String(sp.q).trim().toLowerCase().slice(0, 60)
     : "";
 
+  // Las mismas etapas en todo el panel. Al buscar se mira en todos los pedidos
   const filtros = [
-    { k: "activos", t: "Pendientes" },
-    { k: "revisar_pago", t: "Revisar pago" },
-    { k: "confirmar", t: "Confirmar" },
-    { k: "cobrar", t: "Por cobrar" },
-    { k: "preparar", t: "En preparación" },
-    { k: "entregar", t: "Por entregar" },
-    { k: "en_camino", t: "En camino" },
-    { k: "historial", t: "Historial" },
+    { k: "activos", t: "Por hacer" },
+    ...ETAPAS,
     { k: "todos", t: "Todos" },
   ];
-
-  const filtro = filtros.some(
-    (f) => f.k === sp.tarea
-  )
-    ? String(sp.tarea)
-    : estado || q ? "todos" : "activos";
+  const filtro = filtros.some((f) => f.k === sp.tarea) ? String(sp.tarea) : q ? "todos" : "activos";
 
   function coincide(p, k) {
+    const etapa = etapaDe(p.tarea);
     if (k === "todos") return true;
-
-    if (k === "activos") {
-      return !["entregado", "cancelado"]
-        .includes(p.estado);
-    }
-
-    if (k === "historial") {
-      return ["entregado", "cancelado"]
-        .includes(p.estado);
-    }
-
-    if (k === "entregar") {
-      return ["recoger", "enviar"]
-        .includes(p.tarea);
-    }
-
-    return p.tarea === k;
+    if (k === "activos") return ["pago", "preparar", "entregar"].includes(etapa);
+    return etapa === k;
   }
 
   const porBusqueda = q
@@ -68,10 +43,7 @@ export default async function AdminPedidos({ searchParams }) {
       )
     : todos;
 
-  const lista = porBusqueda.filter(
-    (p) => coincide(p, filtro) &&
-      (!estado || p.estado === estado)
-  );
+  const lista = porBusqueda.filter((p) => coincide(p, filtro));
 
   const cuenta = (k) =>
     porBusqueda.filter((p) => coincide(p, k)).length;
@@ -94,19 +66,21 @@ export default async function AdminPedidos({ searchParams }) {
 
   // Solo el administrador, y solo pedidos sin dinero ni comprobante por revisar
   const eliminable = (p) =>
-    yo.role === "admin";
+    yo.role === "admin" &&
+    !["verificado", "reembolsado"].includes(p.pago) &&
+    p.comprobante !== "pendiente" &&
+    (["pendiente", "cancelado"].includes(p.estado) || (p.estado === "confirmado" && p.pagoDespues));
 
-  const hayFiltro = Boolean(estado || q || filtro !== "todos");
+  const hayFiltro = Boolean(q || filtro !== "todos");
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Pedidos" subtitle={cuenta("activos") + " pedidos activos"}>
+      <PageHeader title="Pedidos" subtitle={cuenta("activos") + " por hacer"}>
         <Boton href="/admin/pedidos/nuevo">Nuevo pedido</Boton>
       </PageHeader>
 
       {/* ── Búsqueda ── */}
       <form action="/admin/pedidos" method="get" className="flex gap-2">
-        {estado && <input type="hidden" name="estado" value={estado} />}
         <div className="relative flex-1">
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-coffee/40" />
           <input name="q" defaultValue={q} placeholder="Buscar pedido o cliente"
@@ -118,7 +92,7 @@ export default async function AdminPedidos({ searchParams }) {
 
       {/* ── Filtros ── */}
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-        {filtros.filter((f) => ["activos", "historial", "todos", filtro].includes(f.k) || cuenta(f.k) > 0).map((f) => (
+        {filtros.filter((f) => !["debe", "todos"].includes(f.k) || f.k === filtro || (f.k === "debe" && cuenta("debe") > 0)).map((f) => (
           <Link
             key={f.k}
             href={href(f.k)}
@@ -132,12 +106,16 @@ export default async function AdminPedidos({ searchParams }) {
         ))}
       </div>
 
+      {filtro === "preparar" && lista.length > 0 && (
+        <Boton href="/admin/pedidos/preparar" variante="secundario">Ver todo junto por proveedor</Boton>
+      )}
+
       {/* ── Lista ── */}
       {lista.length === 0 && todos.length === 0 && (
         <EmptyState icono={ClipboardList} title="Aún no hay pedidos" text="Cuando un cliente compre, el pedido aparece aquí." />
       )}
       {lista.length === 0 && todos.length > 0 && hayFiltro && (
-        <EmptyState icono={SearchX} title="Sin resultados" text="No hay pedidos en esta categoria."
+        <EmptyState icono={SearchX} title="Sin resultados" text="No hay pedidos aquí."
           accion={<Boton href={href("todos")} variante="secundario">Ver todos</Boton>} />
       )}
 
@@ -162,17 +140,7 @@ export default async function AdminPedidos({ searchParams }) {
                 </div>
                 <div className="mt-3 flex items-center justify-between">
                   <div className="flex flex-wrap gap-2">
-                    {["entregado", "cancelado"].includes(p.estado) ? (
-                      <EstadoBadge estado={p.estado} />
-                    ) : (
-                      <span className="rounded-full bg-forest/10 px-3 py-1 text-xs font-bold text-forest-dark ring-1 ring-inset ring-forest/25">
-                        {pasoPedido({
-                          ...p,
-                          metodo: metodoDe(p.entrega)
-                        }).titulo}
-                      </span>
-                    )}
-                    <PagoBadge pago={p.pago} />
+                    <MarcasPedido situacion={{ ...p, metodo: metodoDe(p.entrega) }} total={totalPedido(p)} />
                   </div>
                   {eliminable(p)
                     ? <span className="w-9 shrink-0" />
@@ -180,7 +148,7 @@ export default async function AdminPedidos({ searchParams }) {
                 </div>
               </Card>
             </Link>
-            {eliminable(p) && <EliminarPedido code={p.id} cliente={p.cliente} pendiente={p.estado === "pendiente"} pagoDespues={p.pagoDespues} />}
+            {eliminable(p) && <EliminarPedido code={p.id} cliente={p.cliente} />}
           </li>
         ))}
       </ul>

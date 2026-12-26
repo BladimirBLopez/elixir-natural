@@ -239,8 +239,11 @@ export default function NuevoPedidoManual({ clientes, productos }) {
                 </div>
               </fieldset>
             )}
+            {!confirmarPagado && (
+              <p className="mt-3 text-sm text-coffee/70">{modoCliente === "existente" && cliente?.puedePagarDespues ? "Cliente autorizado: puedes prepararlo y entregarlo, y te paga después." : "Quedará esperando el pago antes de prepararlo."}</p>
+            )}
             <button type="button" disabled={pendiente} onClick={enviar} className="mt-5 min-h-[48px] w-full rounded-xl bg-forest px-4 font-semibold text-white disabled:opacity-60">
-              {pendiente ? "Guardando..." : confirmarPagado ? "Guardar pedido y registrar pago" : "Guardar pedido pendiente"}
+              {pendiente ? "Guardando..." : confirmarPagado ? "Guardar pedido y registrar pago" : "Guardar pedido"}
             </button>
           </aside>
         </section>

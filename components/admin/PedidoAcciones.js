@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { marcarEnviadoAccion, cancelarPedidoAccion, confirmarPedidoAccion, marcarListoAccion, entregarAccion, adelantarPanAccion, quitarFaltanteAccion } from "../../app/admin/pedidos/actions";
-import { registrarPagoAccion, confirmarPedidoPagoAccion, rechazarComprobanteAccion, reembolsarPagoAccion } from "../../app/admin/pedidos/pago-actions";
+import { registrarPagoAccion, rechazarComprobanteAccion, reembolsarPagoAccion } from "../../app/admin/pedidos/pago-actions";
 import { partesPedido, dia } from "../../lib/pedido-flujo.mjs";
 import { claseBoton } from "./ui";
 
@@ -37,6 +37,17 @@ export default function PedidoAcciones({ pedido: p, tarea, esAdmin }) {
   const pagado = p.pago === "verificado";
   const pedidoAfuera = p.items.some((i) => i.pedido);
   const seCobra = !pagado && p.alRecoger;
+  const fia = !pagado && p.pagoDespues;
+
+  const cobro = (
+    <>
+      <select aria-label="Cómo te pagó" value={metodo} onChange={(e) => setMetodo(e.target.value)} className={campo}>
+        <option value="transferencia">Transferencia o QR</option>
+        <option value="efectivo">Efectivo</option>
+      </select>
+      <Btn onClick={() => correr(registrarPagoAccion, { code, metodo, ref: "" }, "Pago registrado")}>Ya me pagó {bs(p.total)}</Btn>
+    </>
+  );
 
   return (
     <div className="space-y-3">
@@ -63,13 +74,11 @@ export default function PedidoAcciones({ pedido: p, tarea, esAdmin }) {
       {tarea === "cobrar" && esAdmin && (
         <>
           {p.pagaHasta && <p className="text-sm text-coffee/70">Se anula solo el {p.pagaHasta} si no paga.</p>}
-          <select aria-label="Cómo te pagó" value={metodo} onChange={(e) => setMetodo(e.target.value)} className={campo}>
-            <option value="transferencia">Transferencia o QR</option>
-            <option value="efectivo">Efectivo</option>
-          </select>
-          <Btn onClick={() => correr(confirmarPedidoPagoAccion, { code, metodo, ref: "" }, "Pedido confirmado y pago registrado")}>Confirmar pedido y pago · {bs(p.total)}</Btn>
+          {cobro}
         </>
       )}
+      {["cobrar", "debe"].includes(tarea) && !esAdmin && <p className="text-sm text-coffee/70">El administrador debe registrar el pago.</p>}
+      {tarea === "debe" && esAdmin && cobro}
 
       {adelantable && esAdmin && activo && (
         <div className="rounded-xl bg-beige p-3 text-sm text-coffee">
@@ -90,12 +99,19 @@ export default function PedidoAcciones({ pedido: p, tarea, esAdmin }) {
               ? <Btn onClick={() => correr(entregarAccion, { code, ids: ids(quedan) }, "Entrega registrada")}>{parte.quien} ya lo entregó</Btn>
               : faltan.length > 0
                 ? <Btn v="secundario" onClick={() => correr(marcarListoAccion, { ids: ids(faltan) }, "Marcado como listo")}>Ya está listo: {faltan.map((i) => i.cantidad + " " + i.producto).join(", ")}</Btn>
-                : !porPartes && p.entrega !== "Recojo" && p.estado === "preparando"
+                : !porPartes && p.entrega !== "Recojo" && ["confirmado", "preparando"].includes(p.estado)
                   ? <Btn onClick={() => correr(marcarEnviadoAccion, { code }, "En camino")}>Marcar en camino</Btn>
-                  : <Btn onClick={() => correr(entregarAccion, { code, ids: ids(quedan), cobrar: seCobra }, (r) => r.termino ? "Pedido terminado" : "Entrega registrada")}>{seCobra ? "Cobré " + bs(p.total) + " y entregué" : "Marcar entregado"}</Btn>}
+                  : <Btn onClick={() => correr(entregarAccion, { code, ids: ids(quedan), cobrar: seCobra }, (r) => r.termino ? "Pedido terminado" : "Entrega registrada")}>{seCobra ? "Cobré " + bs(p.total) + " y entregué" : fia ? "Entregado, paga después" : "Marcar entregado"}</Btn>}
           </div>
         );
       })}
+
+      {fia && activo && esAdmin && tarea !== "revisar_pago" && (
+        <details className="rounded-xl border border-beige-dark bg-white p-3">
+          <summary className="cursor-pointer text-sm font-semibold text-coffee">Ya me pagó</summary>
+          <div className="mt-3 space-y-3">{cobro}</div>
+        </details>
+      )}
 
       {esAdmin && (anulable || (pagado && p.estado === "entregado")) && (
         <details className="rounded-xl border border-beige-dark bg-white p-3">
