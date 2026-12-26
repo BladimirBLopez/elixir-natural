@@ -63,6 +63,12 @@ export default function SeguimientoPedido() {
     setPedido(r.pedido);
   }
 
+  // Deja atras el QR y sube la pantalla para que se vea que ya se recibio
+  function comprobanteSubido(p) {
+    setPedido(p);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   if (!pedido && abriendo) return <main className="flex min-h-[60vh] items-center justify-center text-coffee" aria-live="polite">Abriendo tu pedido...</main>;
 
   if (!pedido) return (
@@ -136,7 +142,7 @@ export default function SeguimientoPedido() {
 
         {pagar && pedido.qr && (
           <>
-            <PagoQR pedido={pedido} digitos={digits} alSubir={setPedido} />
+            <PagoQR pedido={pedido} digitos={digits} alSubir={comprobanteSubido} />
             {vence && <p className="mt-4 text-center text-sm text-coffee">Tienes hasta el <strong>{vence}</strong></p>}
             <details className="mt-4 border-t border-beige-dark pt-4">
               <summary className="cursor-pointer text-sm font-semibold text-forest">Ver mi pedido ({cantidad} {cantidad === 1 ? "producto" : "productos"})</summary>
@@ -152,7 +158,7 @@ export default function SeguimientoPedido() {
             <p className="font-semibold text-forest">Pago posterior</p>
             {pedido.rechazado && <p className="mt-1 text-sm font-semibold text-red-700">El comprobante anterior no coincide. Sube el correcto o escríbenos.</p>}
             <p className="mt-1 text-sm text-coffee">Cuando pagues, sube el comprobante aquí.</p>
-            <SubirComprobante code={pedido.code} digitos={digits} alSubir={setPedido} />
+            <SubirComprobante code={pedido.code} digitos={digits} alSubir={comprobanteSubido} />
           </div>
         )}
 

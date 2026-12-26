@@ -60,8 +60,12 @@ export async function subirComprobante(code, ultimos4, datos) {
         and not exists (select 1 from comprobantes x where x.order_id = ${c.id} and x.estado = 'pendiente')
     ), para as (update orders set paga_hasta = null where id in (select id from o) returning id)
     insert into comprobantes (order_id, imagen, huella) select id, decode(${imagen}, 'base64'), ${huella} from para returning id`;
-  if (!k) return { ok: false, mensaje: "Este pedido ya no recibe comprobantes. Escríbenos por WhatsApp." };
   const r = await respuesta(c.codigo);
+  if (!k) {
+    // Ya habia llegado (por ejemplo, se corto la conexion al responder): sigue adelante en vez de quedarse en el QR
+    if (r.pedido.tarea === "revisar_pago" || r.pedido.pagado >= r.pedido.total) return r;
+    return { ok: false, mensaje: "Este pedido ya no recibe comprobantes. Escríbenos por WhatsApp." };
+  }
   after(() => avisarTienda({
     titulo: r.pedido.nombre.split(" ")[0] + " subió su comprobante",
     lineas: [c.codigo + " · Bs " + r.pedido.total, "Mira tu banco. Si el dinero llegó completo, confirma el pago."],
