@@ -94,11 +94,7 @@ export default async function AdminPedidos({ searchParams }) {
 
   // Solo el administrador, y solo pedidos sin dinero ni comprobante por revisar
   const eliminable = (p) =>
-    yo.role === "admin" &&
-    !["verificado", "reembolsado"].includes(p.pago) &&
-    (p.estado === "cancelado" ||
-      (p.estado === "pendiente" && p.comprobante !== "pendiente") ||
-      (p.estado === "confirmado" && p.pagoDespues && p.comprobante !== "pendiente"));
+    yo.role === "admin";
 
   const hayFiltro = Boolean(estado || q || filtro !== "todos");
 
