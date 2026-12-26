@@ -44,14 +44,17 @@ export async function crearPedidoAccion(datos) {
   d.phone = tel;
   const sqlCliente = getSql();
   const [clienteExistente] = await sqlCliente`
-    select phone
+    select id, name, phone
     from customers
     where right(regexp_replace(phone, '[^0-9]', '', 'g'), 8) = ${tel}
       and phone <> 'MOSTRADOR'
     order by id desc
     limit 1
   `;
-  if (clienteExistente?.phone) d.phone = clienteExistente.phone;
+  if (clienteExistente?.phone) {
+    d.phone = clienteExistente.phone;
+    d.name = clienteExistente.name || d.name;
+  }
   const sqlPermiso = getSql();
   const [clienteAutorizado] = await sqlPermiso`
     select puede_pagar_despues
@@ -64,7 +67,7 @@ export async function crearPedidoAccion(datos) {
   const pagoDespues = clienteAutorizado?.puede_pagar_despues === true;
   try {
     const sql = getSql();
-    const r = await sql`select count(*)::int as n from orders o join customers c on c.id = o.customer_id where c.phone = ${d.phone} and o.created_at > now() - interval '1 hour'`;
+    const r = await sql`select count(*)::int as n from orders o join customers c on c.id = o.customer_id where right(regexp_replace(c.phone, '[^0-9]', '', 'g'), 8) = ${tel} and o.created_at > now() - interval '1 hour'`;
     if (r[0].n >= 3) {
       await registrarFallo(d.phone, d.name, "PED-003", "Rate limit", d.items);
       return { ok: false, codigo: "PED-003", mensaje: "Hiciste varios pedidos seguidos. Intenta de nuevo en un rato o escríbenos por WhatsApp." };
@@ -88,7 +91,7 @@ export async function crearPedidoAccion(datos) {
     pagoDespues,
   });
   if (!res.ok) await registrarFallo(d.phone, d.name, res.codigo || "ERR", res.mensaje, d.items);
-  if (res.ok) await avisarPedidoNuevo(res, d);
+  if (res.ok) await avisarPedidoNuevo(res, { ...d, phone: tel });
   return res;
 }
 
