@@ -42,6 +42,7 @@ export default function CheckoutForm() {
   const [error, setError] = useState("");
   const [campoError, setCampoError] = useState("");
   const [avisoCarrito, setAvisoCarrito] = useState(null);
+  const [paso, setPaso] = useState(1);
   // Lo que se tiene antes que el pan puede ir en una primera entrega
   const puedePartes = f.method === "entrega" && items.some((x) => x.semanal) && items.some((x) => !x.semanal && !x.directo);
   const directos = [...new Set(items.filter((x) => x.directo).map((x) => x.proveedor))];
@@ -107,6 +108,19 @@ export default function CheckoutForm() {
     router.push("/pedido/" + r.code);
   }
 
+  function continuar() {
+    setError("");
+    if (!guardado && (f.name.trim().length < 2 || f.phone.replace(/\D/g, "").length < 7)) {
+      setError("Completa tu nombre y celular.");
+      return;
+    }
+    if (f.method === "entrega" && !f.ubicacion && !f.address.trim()) {
+      setError("Indica una dirección o comparte tu ubicación.");
+      return;
+    }
+    setPaso(2);
+  }
+
   if (items.length === 0) {
     return (
       <div className="mt-8 rounded-2xl border border-dashed border-beige-dark bg-white p-8 text-center">
@@ -120,71 +134,90 @@ export default function CheckoutForm() {
 
   return (
     <form onSubmit={enviar} className="mt-8 space-y-4">
-      <div>
-        <h2 className="font-serif text-xl font-bold text-forest">Tu pedido</h2>
-        <ul className="mt-2 divide-y divide-beige-dark rounded-2xl border border-beige-dark bg-white px-4">
-          {items.map((x) => (
-            <li key={x.id} className="flex justify-between gap-3 py-3 text-sm">
-              <span>{x.qty} x {x.name} ({x.label})</span>
-              <span className="font-semibold">{money(x.qty * x.price)}</span>
-            </li>
-          ))}
-          <li className="flex justify-between py-3 font-bold text-forest"><span>Total</span><span>{money(total)}</span></li>
-        </ul>
-      </div>
-      {estimada !== undefined && <p className="rounded-xl bg-honey/20 px-4 py-3 text-sm text-coffee">
-        {estimada ? <>Fecha estimada: <strong>{dia(estimada)}</strong>. La confirmamos con tu pago.</> : "Disponible. Coordinamos contigo por WhatsApp."}
-      </p>}
+      <nav aria-label="Progreso del pedido" className="grid grid-cols-2 gap-2 rounded-2xl border border-beige-dark bg-white p-2">
+        {[["Datos y entrega", 1], ["Revisar", 2]].map(([label, n]) => (
+          <button type="button" key={n} onClick={() => n <= paso && setPaso(n)} className={"min-h-[44px] rounded-xl text-sm font-semibold " + (paso === n ? "bg-forest text-white" : n < paso ? "bg-forest/10 text-forest" : "text-coffee/50")}>{n}. {label}</button>
+        ))}
+      </nav>
 
-      <h2 className="pt-2 font-serif text-xl font-bold text-forest">Tus datos</h2>
-      {guardado ? (
-        <div className="rounded-2xl border border-beige-dark bg-white p-4 text-sm text-coffee">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-base font-semibold text-forest">{f.name}</p>
-            <button type="button" onClick={() => setGuardado(false)} className="-my-2 shrink-0 py-2 font-semibold text-forest underline underline-offset-4">Cambiar</button>
-          </div>
-          <p>{f.phone}</p>
-          <p className="mt-1">{f.method === "entrega" ? "A domicilio: " + [f.ubicacion && "tu ubicación en el mapa", f.address].filter(Boolean).join(", ") : "Lo recoges"}</p>
-        </div>
-      ) : (
+      {paso === 1 ? (
         <>
-          <label className="block text-sm font-medium text-forest">Nombre
-            <input className={campo} value={f.name} onChange={set("name")} autoComplete="name" required minLength={2} />
-          </label>
-          <label className="block text-sm font-medium text-forest">Celular (WhatsApp)
-            <input className={campo} value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" required />
-          </label>
+          <h2 className="font-serif text-xl font-bold text-forest">Tus datos y entrega</h2>
+          {guardado ? (
+            <div className="rounded-2xl border border-beige-dark bg-white p-4 text-sm text-coffee">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-base font-semibold text-forest">{f.name}</p>
+                <button type="button" onClick={() => setGuardado(false)} className="-my-2 shrink-0 py-2 font-semibold text-forest underline underline-offset-4">Cambiar</button>
+              </div>
+              <p>{f.phone}</p>
+            </div>
+          ) : (
+            <>
+              <label className="block text-sm font-medium text-forest">Nombre
+                <input className={campo} value={f.name} onChange={set("name")} autoComplete="name" required minLength={2} />
+              </label>
+              <label className="block text-sm font-medium text-forest">Celular (WhatsApp)
+                <input className={campo} value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" required />
+              </label>
+            </>
+          )}
+
           <Opciones titulo="Cómo lo recibes" valor={f.method} alElegir={(method) => setF({ ...f, method })} lista={[["entrega", "A domicilio"], ["recojo", "Lo recojo"]]} />
           {f.method === "entrega" && (
             <>
               <UbicacionGPS valor={f.ubicacion} alCambiar={(ubicacion) => setF((x) => ({ ...x, ubicacion }))} />
-              <label className="block text-sm font-medium text-forest">{f.ubicacion ? "Referencia (opcional)" : "O escribe tu dirección"}
+              <label className="block text-sm font-medium text-forest">{f.ubicacion ? "Referencia (opcional)" : "Dirección"}
                 <input className={campo} value={f.address} onChange={set("address")} autoComplete="street-address" placeholder={f.ubicacion ? "Ej: portón verde" : "Ej: calle 5, portón verde"} required={!f.ubicacion} maxLength={200} />
               </label>
+              <p className="text-sm text-coffee">Solo en Santa Cruz. El costo del envío no está incluido y se coordina por WhatsApp.{directos.length > 0 ? " Los productos de " + directos.join(" y ") + " los entregan ellos." : ""}</p>
             </>
           )}
-          <p className="text-xs text-coffee">Este equipo recordará tus datos para tu próxima compra.{f.name && <> <button type="button" onClick={borrarDatos} className="underline underline-offset-2">Borrar</button></>}</p>
+          {puedePartes && (
+            <label className="flex items-start gap-3 text-sm text-coffee">
+              <input type="checkbox" className="mt-0.5 h-5 w-5 accent-forest" checked={f.enPartes} onChange={(e) => setF({ ...f, enPartes: e.target.checked })} />
+              <span>Quiero recibir antes lo que ya está listo. Pago también el segundo envío.</span>
+            </label>
+          )}
+          {nota ? (
+            <label className="block text-sm font-medium text-forest">Nota
+              <textarea className={campo} rows={2} value={f.notes} onChange={set("notes")} maxLength={300} autoFocus />
+            </label>
+          ) : <button type="button" onClick={() => setNota(true)} className="min-h-[44px] text-sm font-semibold text-forest underline underline-offset-4">Agregar una nota</button>}
+          {!guardado && <p className="text-xs text-coffee">Este equipo recordará tus datos para tu próxima compra.{f.name && <> <button type="button" onClick={borrarDatos} className="underline underline-offset-2">Borrar</button></>}</p>}
+          {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          <button type="button" onClick={continuar} className="btn-primary w-full">Revisar pedido</button>
+        </>
+      ) : (
+        <>
+          <h2 className="font-serif text-xl font-bold text-forest">Revisa tu pedido</h2>
+          <ul className="divide-y divide-beige-dark rounded-2xl border border-beige-dark bg-white px-4">
+            {items.map((x) => (
+              <li key={x.id} className="flex justify-between gap-3 py-3 text-sm">
+                <span>{x.qty} x {x.name} ({x.label})</span>
+                <span className="font-semibold">{money(x.qty * x.price)}</span>
+              </li>
+            ))}
+            <li className="flex justify-between py-3 font-bold text-forest"><span>Total productos</span><span>{money(total)}</span></li>
+          </ul>
+          <div className="rounded-2xl border border-beige-dark bg-white p-4 text-sm text-coffee">
+            <p className="font-semibold text-forest">{f.name}</p>
+            <p>{f.phone}</p>
+            <p className="mt-1">{f.method === "recojo" ? "Recoge en tienda" : "Entrega: " + (f.address || "ubicación compartida")}</p>
+            {f.notes && <p className="mt-2"><strong>Nota:</strong> {f.notes}</p>}
+          </div>
+          {estimada !== undefined && <p className="rounded-xl bg-honey/20 px-4 py-3 text-sm text-coffee">
+            {estimada ? <>Fecha estimada: <strong>{dia(estimada)}</strong>. La confirmamos con tu pago.</> : "Disponible. Coordinamos contigo por WhatsApp."}
+          </p>}
+          {avisoCarrito && <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{avisoCarrito.map((c,i) => <p key={i}>{c.tipo === "no_disponible" ? c.name + " ya no está disponible" : c.tipo === "precio" ? c.name + ": precio cambió de Bs " + c.antes + " a Bs " + c.ahora : c.name + ": solo quedan " + c.disponible + " unidades"}</p>)}</div>}
+          {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setPaso(1)} className="btn-outline flex-1">Atrás</button>
+            <button type="submit" disabled={enviando} className="btn-primary flex-[2] disabled:opacity-60">
+              {enviando ? "Creando pedido..." : "Crear pedido"}
+            </button>
+          </div>
         </>
       )}
-      {f.method === "entrega" && (
-        <p className="text-sm text-coffee">Solo en Santa Cruz. El costo del envío no está incluido: lo coordinamos por WhatsApp.{directos.length > 0 ? " Los productos de " + directos.join(" y ") + " los entregan ellos." : ""}</p>
-      )}
-      {puedePartes && (
-        <label className="flex items-start gap-3 text-sm text-coffee">
-          <input type="checkbox" className="mt-0.5 h-5 w-5 accent-forest" checked={f.enPartes} onChange={(e) => setF({ ...f, enPartes: e.target.checked })} />
-          <span>Quiero recibir antes lo que ya está listo. Pago también el segundo envío.</span>
-        </label>
-      )}
-      {nota ? (
-        <label className="block text-sm font-medium text-forest">Nota
-          <textarea className={campo} rows={2} value={f.notes} onChange={set("notes")} maxLength={300} autoFocus />
-        </label>
-      ) : <button type="button" onClick={() => setNota(true)} className="min-h-[44px] text-sm font-semibold text-forest underline underline-offset-4">Agregar una nota</button>}
-      {avisoCarrito && <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{avisoCarrito.map((c,i) => <p key={i}>{c.tipo === "no_disponible" ? c.name + " ya no está disponible" : c.tipo === "precio" ? c.name + ": precio cambió de Bs " + c.antes + " a Bs " + c.ahora : c.name + ": solo quedan " + c.disponible + " unidades"}</p>)}</div>}
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      <button type="submit" disabled={enviando} className="btn-primary w-full disabled:opacity-60">
-        {enviando ? "Enviando..." : "Continuar al pago"}
-      </button>
     </form>
   );
 }

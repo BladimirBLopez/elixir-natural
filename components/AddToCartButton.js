@@ -4,12 +4,11 @@ import { Check, ShoppingBag } from "lucide-react";
 import { useCart } from "../context/CartContext";
 
 export default function AddToCartButton({ item }) {
-  const { add, setOpen } = useCart();
+  const { add } = useCart();
   const [hecho, setHecho] = useState(false);
   function agregar() {
     add(item, 1);
     setHecho(true);
-    setOpen(true);
     setTimeout(() => setHecho(false), 1500);
   }
   return (

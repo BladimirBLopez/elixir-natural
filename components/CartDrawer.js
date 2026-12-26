@@ -120,8 +120,9 @@ export default function CartDrawer() {
                 onClick={() => setOpen(false)}
                 className="btn-primary mt-4 flex w-full items-center justify-center gap-2"
               >
-                Finalizar pedido <ArrowRight size={16} />
+                Continuar pedido <ArrowRight size={16} />
               </Link>
+              <p className="mt-2 text-center text-xs text-coffee/70">Entrega coordinada por WhatsApp. No está incluida en el total.</p>
               <button
                 onClick={clear}
                 className="mt-2 min-h-[44px] w-full text-center text-xs font-medium text-coffee/80 transition hover:text-coffee/70"

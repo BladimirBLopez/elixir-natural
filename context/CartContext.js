@@ -28,7 +28,6 @@ export function CartProvider({ children }) {
       if (f) return prev.map((x) => (x.id === item.id ? { ...x, ...item, qty: Math.min(50, x.qty + qty) } : x));
       return [...prev, { ...item, qty }];
     });
-    setOpen(true);
   };
   const setQty = (id, qty) =>
     setItems((prev) => (qty <= 0 ? prev.filter((x) => x.id !== id) : prev.map((x) => (x.id === id ? { ...x, qty: Math.min(50, qty) } : x))));
