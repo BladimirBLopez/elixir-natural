@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { marcarEnviadoAccion, cancelarPedidoAccion, confirmarPedidoAccion, marcarListoAccion, entregarAccion, adelantarPanAccion, quitarFaltanteAccion } from "../../app/admin/pedidos/actions";
-import { confirmarPedidoPagoAccion, rechazarComprobanteAccion, reembolsarPagoAccion } from "../../app/admin/pedidos/pago-actions";
+import { registrarPagoAccion, confirmarPedidoPagoAccion, rechazarComprobanteAccion, reembolsarPagoAccion } from "../../app/admin/pedidos/pago-actions";
 import { partesPedido, dia } from "../../lib/pedido-flujo.mjs";
 import { claseBoton } from "./ui";
 
