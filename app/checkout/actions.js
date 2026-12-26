@@ -42,6 +42,16 @@ export async function crearPedidoAccion(datos) {
     return { ok: false, codigo: "PED-004", mensaje: "Escribe un celular de Bolivia de 8 dígitos (empieza con 6 o 7) para avisarte por WhatsApp." };
   }
   d.phone = tel;
+  const sqlPermiso = getSql();
+  const [clienteAutorizado] = await sqlPermiso`
+    select puede_pagar_despues
+    from customers
+    where right(regexp_replace(phone, '[^0-9]', '', 'g'), 8) = ${tel}
+      and phone <> 'MOSTRADOR'
+    order by id desc
+    limit 1
+  `;
+  const pagoDespues = clienteAutorizado?.puede_pagar_despues === true;
   try {
     const sql = getSql();
     const r = await sql`select count(*)::int as n from orders o join customers c on c.id = o.customer_id where c.phone = ${d.phone} and o.created_at > now() - interval '1 hour'`;
@@ -65,10 +75,27 @@ export async function crearPedidoAccion(datos) {
     enPartes: d.method === "entrega" && d.enPartes === true,
     items: d.items,
     idempotencyKey: d.idempotencyKey || null,
+    pagoDespues,
   });
   if (!res.ok) await registrarFallo(d.phone, d.name, res.codigo || "ERR", res.mensaje, d.items);
   if (res.ok) await avisarPedidoNuevo(res, d);
   return res;
+}
+
+export async function consultarPagoDespues(phone) {
+  let tel = String(phone || "").replace(/[^0-9]/g, "");
+  if (tel.length === 11 && tel.startsWith("591")) tel = tel.slice(3);
+  if (!/^[67][0-9]{7}$/.test(tel)) return { autorizado: false };
+  const sql = getSql();
+  const [cliente] = await sql`
+    select puede_pagar_despues
+    from customers
+    where right(regexp_replace(phone, '[^0-9]', '', 'g'), 8) = ${tel}
+      and phone <> 'MOSTRADOR'
+    order by id desc
+    limit 1
+  `;
+  return { autorizado: cliente?.puede_pagar_despues === true };
 }
 
 export async function revalidarCarrito(items) {

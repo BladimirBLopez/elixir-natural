@@ -1,6 +1,7 @@
 import { usuarioActual } from "../../../lib/guard";
 import { Users, AlertTriangle, MessageCircle, Phone } from "lucide-react";
 import { listarClientes } from "../../../lib/services/clientes";
+import { actualizarPagoDespuesAccion } from "./actions";
 import { PageHeader, Card, EmptyState, claseBoton } from "../../../components/admin/ui";
 
 export const metadata = { title: "Clientes | Admin" };
@@ -62,14 +63,23 @@ export default async function AdminClientes() {
                     </div>
                   </div>
                   <div className="mt-3 border-t border-beige-dark pt-3">
-                    {wa ? (
-                      <a href={wa} target="_blank" rel="noopener noreferrer" className={claseBoton("secundario", "w-full sm:w-auto")}>
-                        <MessageCircle size={18} />
-                        WhatsApp
-                      </a>
-                    ) : (
-                      <span className="text-xs text-coffee/70">Telefono no valido</span>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                      {wa ? (
+                        <a href={wa} target="_blank" rel="noopener noreferrer" className={claseBoton("secundario")}>
+                          <MessageCircle size={18} />
+                          WhatsApp
+                        </a>
+                      ) : (
+                        <span className="text-xs text-coffee/70">Telefono no valido</span>
+                      )}
+                      <form action={actualizarPagoDespuesAccion}>
+                        <input type="hidden" name="id" value={c.id} />
+                        <input type="hidden" name="permitido" value={c.puedePagarDespues ? "no" : "si"} />
+                        <button type="submit" className={claseBoton(c.puedePagarDespues ? "secundario" : "principal")}>
+                          {c.puedePagarDespues ? "Quitar pago después" : "Permitir pagar después"}
+                        </button>
+                      </form>
+                    </div>
                   </div>
                 </Card>
               </li>

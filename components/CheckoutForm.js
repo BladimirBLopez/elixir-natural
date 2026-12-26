@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "../context/CartContext";
-import { crearPedidoAccion, revalidarCarrito } from "../app/checkout/actions";
+import { consultarPagoDespues, crearPedidoAccion, revalidarCarrito } from "../app/checkout/actions";
 import { dia } from "../lib/pedido-flujo.mjs";
 import UbicacionGPS from "./UbicacionGPS";
 
@@ -43,6 +43,7 @@ export default function CheckoutForm() {
   const [campoError, setCampoError] = useState("");
   const [avisoCarrito, setAvisoCarrito] = useState(null);
   const [paso, setPaso] = useState(1);
+  const [pagoDespues, setPagoDespues] = useState(false);
   // Lo que se tiene antes que el pan puede ir en una primera entrega
   const puedePartes = f.method === "entrega" && items.some((x) => x.semanal) && items.some((x) => !x.semanal && !x.directo);
   const directos = [...new Set(items.filter((x) => x.directo).map((x) => x.proveedor))];
@@ -57,6 +58,20 @@ export default function CheckoutForm() {
     return precios.length > 0;
   }
   useEffect(() => { if (items.length > 0) revalidarCarrito(items).then(aplicarCambios).catch(() => {}); }, [items.length]);
+  useEffect(() => {
+    let vivo = true;
+    const digits = f.phone.replace(/\D/g, "");
+    let tel = digits;
+    if (tel.length === 11 && tel.startsWith("591")) tel = tel.slice(3);
+    setPagoDespues(false);
+    if (!/^[67][0-9]{7}$/.test(tel)) return;
+    const timer = setTimeout(() => {
+      consultarPagoDespues(tel).then((r) => {
+        if (vivo) setPagoDespues(r.autorizado === true);
+      }).catch(() => {});
+    }, 250);
+    return () => { vivo = false; clearTimeout(timer); };
+  }, [f.phone]);
   useEffect(() => {
     if (!ready) return;
     try {
@@ -213,7 +228,7 @@ export default function CheckoutForm() {
           <div className="flex gap-2">
             <button type="button" onClick={() => setPaso(1)} className="btn-outline flex-1">Atrás</button>
             <button type="submit" disabled={enviando} className="btn-primary flex-[2] disabled:opacity-60">
-              {enviando ? "Creando pedido..." : "Crear pedido"}
+            {enviando ? "Creando pedido..." : pagoDespues ? "Confirmar pedido" : "Crear pedido"}
             </button>
           </div>
         </>

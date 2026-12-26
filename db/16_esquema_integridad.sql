@@ -28,6 +28,7 @@ alter table if exists public.customers add column if not exists "email" text;
 alter table if exists public.customers add column if not exists "address" text;
 alter table if exists public.customers add column if not exists "notes" text;
 alter table if exists public.customers add column if not exists "created_at" timestamp with time zone default now() not null;
+alter table if exists public.customers add column if not exists "puede_pagar_despues" boolean default false not null;
 alter table if exists public.expenses add column if not exists "category" text;
 alter table if exists public.expenses add column if not exists "description" text;
 alter table if exists public.expenses add column if not exists "amount" numeric(10,2);
@@ -76,6 +77,7 @@ alter table if exists public.orders add column if not exists "updated_at" timest
 alter table if exists public.orders add column if not exists "channel" text default 'web'::text not null;
 alter table if exists public.orders add column if not exists "delivery_date" date;
 alter table if exists public.orders add column if not exists "confirmed_at" timestamp with time zone;
+alter table if exists public.orders add column if not exists "pago_despues" boolean default false not null;
 alter table if exists public.payments add column if not exists "order_id" integer;
 alter table if exists public.payments add column if not exists "method" text;
 alter table if exists public.payments add column if not exists "amount" numeric(10,2);
