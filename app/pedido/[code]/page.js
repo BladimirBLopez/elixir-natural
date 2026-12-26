@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { buscarPedido } from "./actions";
 import PagoQR from "../../../components/PagoQR";
+import SubirComprobante from "../../../components/SubirComprobante";
 import { dia } from "../../../lib/pedido-flujo.mjs";
 import WhatsAppIcon from "../../../components/WhatsAppIcon";
 import { Package, ChefHat, Truck, CheckCircle2, XCircle, Search } from "lucide-react";
@@ -100,6 +101,7 @@ export default function SeguimientoPedido() {
   // Nunca promete antes de lo posible
   const fecha = [pedido.estimada, pedido.fechaPedida].filter(Boolean).sort().pop();
   const pagar = pedido.tarea === "cobrar" && pedido.estado === "pendiente";
+  const pagarDespues = pedido.pagoDespues && pedido.estado !== "cancelado" && pedido.estado !== "entregado" && pedido.pagado < pedido.total;
   const vence = pedido.pagaHasta && new Date(pedido.pagaHasta).toLocaleString("es-BO", { timeZone: "America/La_Paz", weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const cantidad = pedido.partes.reduce((n, x) => n + x.items.reduce((m, i) => m + i.qty, 0), 0);
 
@@ -144,6 +146,14 @@ export default function SeguimientoPedido() {
         )}
 
         {pagar && !pedido.qr && <p className="mt-5 rounded-2xl bg-beige p-4 text-sm text-coffee">Tu pedido está registrado. Escríbenos por WhatsApp y te pasamos los datos para pagar <strong>{money(pedido.total)}</strong>.</p>}
+
+        {pagarDespues && (
+          <div className="mt-5 rounded-2xl border border-beige-dark bg-white p-4">
+            <p className="font-semibold text-forest">Pago posterior</p>
+            <p className="mt-1 text-sm text-coffee">Cuando pagues, sube el comprobante aquí.</p>
+            <SubirComprobante code={pedido.code} digitos={digits} alSubir={setPedido} />
+          </div>
+        )}
 
         {!pagar && (
           <>
