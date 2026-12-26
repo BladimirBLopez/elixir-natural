@@ -30,7 +30,8 @@ export const TOURS = [
     { titulo: "Revisar el pago", texto: "El cliente sube su comprobante en la tienda. Mira tu banco: si el dinero llegó completo, toca «Sí llegó». Si no, toca «No coincide» y podrá subir el correcto. Quien no paga en 24 horas se anula solo." },
     { titulo: "Preparar", texto: "En Inicio, «Preparar» junta lo que falta por proveedor. Envía la lista por WhatsApp y, cuando llegue, toca «Llegó todo»: se marca en todos los pedidos a la vez." },
     { titulo: "Entregar", texto: "Toca «Marcar en camino» cuando salga y «Marcar entregado» cuando lo reciban. Si una parte la lleva tu proveedor, esa parte tiene su propio botón." },
-    { titulo: "Si hubo un problema", texto: "En «Hubo un problema» puedes quitar un producto que no va a llegar o anular el pedido. El panel te dice cuánto dinero debes devolver." },
+    { titulo: "Si hubo un problema", texto: "En «Hubo un problema» puedes quitar un producto que no va a llegar o anular el pedido. El panel te dice cuánto dinero debes devolver. «Eliminar pedido» es para pruebas o errores: lo borra también de tus cuentas." },
+    { titulo: "Imprimir y compartir", texto: "Dentro del pedido, «Imprimir» abre el PDF y «Compartir PDF» lo envía por WhatsApp, correo u otra aplicación." },
   ]},
   { id: "productos", grupo: "panel", ruta: "/admin/productos", titulo: "Productos", icono: "leaf", pasos: [
     { titulo: "Tu catálogo", texto: "Aquí manejas todo lo que se vende en la tienda. Desde esta lista prendes, apagas y ordenas cada producto. Si aún no hay ninguno, toca «Crear producto»." },

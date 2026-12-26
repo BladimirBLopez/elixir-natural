@@ -1,159 +1,101 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Phone, Calendar, MapPin, FileText } from "lucide-react";
+import { ArrowLeft, Phone, MapPin, Store, CalendarCheck, StickyNote } from "lucide-react";
 import { usuarioActual } from "../../../../lib/guard";
 import { obtenerPedido } from "../../../../lib/services/pedidos-admin";
 import { fmt } from "../../../../lib/catalog";
-import { MarcasPedido, totalPedido } from "../../../../components/admin/pedido-ui";
-import { Card, Section } from "../../../../components/admin/ui";
+import { MarcasPedido, ProgresoPedido, totalPedido } from "../../../../components/admin/pedido-ui";
+import { Card } from "../../../../components/admin/ui";
 import PedidoAcciones from "../../../../components/admin/PedidoAcciones";
 import PedidoWhatsApp from "../../../../components/admin/PedidoWhatsApp";
-import BotonImprimir from "../../../../components/admin/BotonImprimir";
+import DocumentoPedido from "../../../../components/admin/DocumentoPedido";
+import EliminarPedido from "../../../../components/admin/EliminarPedido";
 import { pasoPedido, tareaPedido, metodoDe, dia } from "../../../../lib/pedido-flujo.mjs";
-import { getAjustes } from "../../../../lib/settings";
 
 export const metadata = { title: "Pedido | Admin" };
+
+const TONOS = { ambar: "border-t-amber-500", verde: "border-t-green-600", rojo: "border-t-red-600" };
+
+function Dato({ icono: Icono, children }) {
+  return <div className="flex items-start gap-3 text-sm text-coffee"><Icono size={18} className="mt-0.5 shrink-0 text-forest" /><div className="min-w-0 flex-1 break-words">{children}</div></div>;
+}
 
 export default async function AdminPedido({ params }) {
   const { id } = await params;
   const u = await usuarioActual();
   const p = await obtenerPedido(id);
-  let logo = "";
-  try { const aj = await getAjustes(); logo = aj.logo_url || ""; } catch {}
   if (!p) notFound();
 
-  const porElaborar = p.items.filter((i) => i.falta).length;
-  const situacion = { estado: p.estado, pago: p.pago, metodo: metodoDe(p.entrega), porElaborar, alRecoger: p.alRecoger, pagoDespues: p.pagoDespues, comprobante: p.comprobante?.estado };
+  const metodo = metodoDe(p.entrega);
+  const situacion = { estado: p.estado, pago: p.pago, metodo, porElaborar: p.items.filter((i) => i.falta).length, alRecoger: p.alRecoger, pagoDespues: p.pagoDespues, comprobante: p.comprobante?.estado };
   const tarea = tareaPedido(situacion);
   const paso = pasoPedido(situacion);
-  const tonos = {
-    ambar: "border-amber-300 bg-amber-50 text-amber-900",
-    verde: "border-green-300 bg-green-50 text-green-900",
-    rojo: "border-red-300 bg-red-50 text-red-900",
-  };
   const terminado = ["entregado", "cancelado"].includes(tarea);
-
-  const thCls = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-coffee/50";
-  const thR = "px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-coffee/50";
+  const total = totalPedido(p);
+  const esAdmin = u.role === "admin";
 
   return (
-    <div className="area-imprimir space-y-4">
-      {/* --- Encabezado de impresion --- */}
-      <div className="solo-imprimir border-b-2 border-forest pb-3">
-        {logo ? <img src={logo} alt="Elixir Natural" className="h-14 w-auto" /> : <p className="font-serif text-2xl font-bold">Elixir Natural</p>}
-        <p className="text-xs">WhatsApp 71312890 · leiva.wc@gmail.com</p>
-        <p className="text-xs">elixirnatural.shop · Ticket de pedido</p>
-      </div>
-
-      {/* --- Volver --- */}
-      <Link href="/admin/pedidos" className="no-imprimir inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-coffee hover:text-forest transition-colors">
+    <div className="mx-auto max-w-5xl space-y-4">
+      <Link href="/admin/pedidos" className="-my-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-coffee hover:text-forest">
         <ArrowLeft size={18} /> Pedidos
       </Link>
 
-      {/* --- Cabecera del pedido --- */}
-      <Card>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-coffee/50">Pedido</p>
-            <h1 className="font-serif text-2xl font-bold text-forest">{p.id}</h1>
-            <p className="mt-1 truncate text-lg font-bold text-forest-dark">{p.cliente}</p>
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-2">
-            <MarcasPedido situacion={situacion} total={totalPedido(p)} />
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl font-bold tracking-tight text-forest-dark">{p.cliente}</h1>
+          <p className="mt-0.5 text-sm text-coffee/70">{p.id} · {p.fecha}</p>
+          <div className="mt-2 flex flex-wrap gap-2"><MarcasPedido situacion={situacion} total={total} /></div>
+        </div>
+        <p className="shrink-0 text-2xl font-bold tracking-tight text-forest">{fmt(total)}</p>
+      </header>
+
+      {p.estado !== "cancelado" && <ProgresoPedido situacion={situacion} />}
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-4 lg:col-start-2 lg:row-start-1">
+          <Card className={"border-t-4 " + (TONOS[paso.tono] || "")}>
+            <h2 className="text-lg font-bold text-forest-dark">{terminado ? paso.titulo : "Ahora: " + paso.titulo.toLowerCase()}</h2>
+            <p className="mb-4 mt-1 text-sm text-coffee/80">{paso.detalle}</p>
+            <PedidoAcciones pedido={p} tarea={tarea} esAdmin={esAdmin} />
+          </Card>
+          <div className="space-y-2">
+            <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} total={total} {...situacion} />
+            <DocumentoPedido code={p.id} />
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-2 border-t-2 border-beige-dark pt-3 text-sm sm:grid-cols-2">
-          {p.telefono && (
-            <a href={"tel:" + p.telefono} className="flex items-center gap-2 rounded-xl bg-beige/40 px-3 py-2 text-coffee hover:bg-beige transition-colors">
-              <Phone size={16} className="shrink-0 text-forest" /> {p.telefono}
-            </a>
-          )}
-          <div className="flex items-center gap-2 rounded-xl bg-beige/40 px-3 py-2 text-coffee">
-            <Calendar size={16} className="shrink-0 text-forest" /> {p.fecha}
-          </div>
-          {p.entrega && (
-            <div className="flex items-center gap-2 rounded-xl bg-beige/40 px-3 py-2 text-coffee sm:col-span-2">
-              <MapPin size={16} className="shrink-0 text-forest" /> <span className="min-w-0 flex-1">{p.entrega}</span>
-              {p.ubicacion && <a href={"https://www.google.com/maps?q=" + p.ubicacion} target="_blank" rel="noopener noreferrer" className="no-imprimir -my-2 shrink-0 py-2 font-semibold text-forest underline underline-offset-4">Abrir mapa</a>}
-            </div>
-          )}
-          {p.confirmado && (
-            <div className="text-xs text-coffee/60 px-3">Confirmado: {p.confirmado}</div>
-          )}
-          {p.fechaEntrega && (
-            <div className="px-3 text-sm text-coffee">Prometido para el <strong>{dia(p.fechaEntrega)}</strong></div>
-          )}
-        </div>
-      </Card>
+        <div className="space-y-4 lg:col-start-1 lg:row-start-1">
+          <Card className="overflow-hidden !p-0">
+            <h2 className="border-b border-beige-dark px-4 py-3 text-sm font-bold text-forest-dark">Productos</h2>
+            <ul className="divide-y divide-beige-dark">
+              {p.items.map((i) => (
+                <li key={i.itemId} className="flex items-start gap-3 px-4 py-3">
+                  <span className="flex h-8 min-w-[2rem] shrink-0 items-center justify-center rounded-lg bg-forest/10 px-1.5 text-sm font-bold text-forest">{i.cantidad}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-forest-dark">{i.producto}</p>
+                    <p className="text-sm text-coffee/70">{i.presentacion} · {fmt(i.precio)}{i.piezas > 1 ? " · " + i.cantidad * i.piezas + " piezas" : ""}</p>
+                    {!terminado && <p className="text-sm text-honey-dark">{i.proveedor} · {i.cuando}</p>}
+                  </div>
+                  <p className="shrink-0 font-semibold text-forest-dark">{fmt(i.cantidad * i.precio)}</p>
+                </li>
+              ))}
+            </ul>
+          </Card>
 
-      {/* --- Qué hacer ahora --- */}
-      {!terminado && (
-        <div className={"no-imprimir rounded-2xl border-2 p-4 " + (tonos[paso.tono] || "border-beige-dark bg-beige text-coffee")}>
-          <p className="text-lg font-bold">{paso.titulo}</p>
-          <p className="mt-1 text-sm">{paso.detalle}</p>
-        </div>
-      )}
+          <Card className="space-y-3">
+            <h2 className="text-sm font-bold text-forest-dark">Entrega</h2>
+            {p.telefono && /\d/.test(p.telefono) && <Dato icono={Phone}><a href={"tel:" + p.telefono} className="font-semibold text-forest underline underline-offset-4">{p.telefono}</a></Dato>}
+            <Dato icono={metodo === "recojo" ? Store : MapPin}>
+              {metodo === "recojo" ? "Lo recoge en la tienda" : p.entrega.replace(/^Entrega: /, "")}
+              {p.ubicacion && <a href={"https://www.google.com/maps?q=" + p.ubicacion} target="_blank" rel="noopener noreferrer" className="mt-1 block font-semibold text-forest underline underline-offset-4">Abrir mapa</a>}
+            </Dato>
+            {p.fechaEntrega && !terminado && <Dato icono={CalendarCheck}>Prometido para el <strong>{dia(p.fechaEntrega)}</strong></Dato>}
+            {p.nota && <Dato icono={StickyNote}>{p.nota}</Dato>}
+          </Card>
 
-      <div className="no-imprimir space-y-3">
-        <PedidoAcciones pedido={p} tarea={tarea} esAdmin={u.role === "admin"} />
-        <div className="flex flex-wrap gap-2">
-          <PedidoWhatsApp code={p.id} cliente={p.cliente} telefono={p.telefono} total={totalPedido(p)} {...situacion} />
-          <BotonImprimir texto="Imprimir ticket" />
+          {esAdmin && <EliminarPedido code={p.id} cliente={p.cliente} total={fmt(total)} conDinero={p.conDinero} anulado={p.estado === "cancelado"} entregado={p.estado === "entregado" || p.items.some((i) => i.entregado)} />}
         </div>
       </div>
-
-      {/* --- Productos: tabla profesional --- */}
-      <Card className="overflow-hidden p-0">
-        <div className="border-b-2 border-beige-dark bg-beige/30 px-4 py-3">
-          <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-coffee/60">
-            <FileText size={16} /> Productos ({p.items.length})
-          </h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-beige-dark">
-                <th className={thCls}>Cant.</th>
-                <th className={thCls}>Producto</th>
-                <th className={thR}>Precio</th>
-                <th className={thR}>Subtotal</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-beige-dark">
-              {p.items.map((i, n) => (
-                <tr key={n} className="hover:bg-beige/20 transition-colors">
-                  <td className="px-3 py-3">
-                    <span className="inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg bg-forest/10 px-2 text-xs font-bold text-forest">{i.cantidad}x</span>
-                  </td>
-                  <td className="px-3 py-3">
-                    <p className="font-bold text-forest-dark">{i.producto}</p>
-                    <p className="text-xs text-coffee/50">{i.presentacion}</p>
-                    {i.piezas > 1 && <p className="text-xs text-coffee/60">{i.cantidad * i.piezas} piezas</p>}
-                    {!terminado && <p className="text-xs text-honey-dark">{i.proveedor} · {i.cuando}</p>}
-                  </td>
-                  <td className="px-3 py-3 text-right text-coffee/70">{fmt(i.precio)}</td>
-                  <td className="px-3 py-3 text-right font-bold text-forest-dark">{fmt(i.cantidad * i.precio)}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t-2 border-beige-dark bg-beige/20">
-                <td colSpan={3} className="px-3 py-3 text-right text-sm font-bold uppercase text-coffee/60">Total</td>
-                <td className="px-3 py-3 text-right text-xl font-bold text-forest">{fmt(totalPedido(p))}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </Card>
-
-      {/* --- Nota --- */}
-      {p.nota && (
-        <Card>
-          <p className="mb-1 text-xs font-bold uppercase tracking-widest text-coffee/40">Nota del cliente</p>
-          <p className="text-sm text-coffee">{p.nota}</p>
-        </Card>
-      )}
     </div>
   );
 }

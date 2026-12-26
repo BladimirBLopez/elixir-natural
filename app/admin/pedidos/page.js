@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { Search, SearchX, ClipboardList, ChevronRight } from "lucide-react";
+import { Search, SearchX, ClipboardList, ChevronRight, Plus, Store, Truck } from "lucide-react";
 import { usuarioActual } from "../../../lib/guard";
 import { listarPedidos } from "../../../lib/services/pedidos-admin";
 import { fmt } from "../../../lib/catalog";
 import { MarcasPedido, totalPedido } from "../../../components/admin/pedido-ui";
-import EliminarPedido from "../../../components/admin/EliminarPedido";
-import { PageHeader, Card, EmptyState, Boton } from "../../../components/admin/ui";
+import { PageHeader, EmptyState, Boton } from "../../../components/admin/ui";
 
 import { ETAPAS, etapaDe, metodoDe, dia } from "../../../lib/pedido-flujo.mjs";
 
@@ -13,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Pedidos | Admin" };
 
 export default async function AdminPedidos({ searchParams }) {
-  const yo = await usuarioActual();
+  await usuarioActual();
   const todos = await listarPedidos();
 
   const sp = (await searchParams) || {};
@@ -59,24 +58,17 @@ export default async function AdminPedidos({ searchParams }) {
     "/admin/pedidos?tarea=" + encodeURIComponent(filtro);
 
   const chipCls = (on) =>
-    "inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold transition-all active:scale-[0.97] " +
+    "inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-bold transition-all active:scale-[0.97] " +
     (on ? "border-forest bg-forest text-white shadow-sm" : "border-beige-dark bg-white text-coffee hover:border-forest/40");
   const pillCls = (on) =>
     "rounded-full px-1.5 text-xs font-bold " + (on ? "bg-black/25 text-white" : "bg-beige text-coffee/70");
-
-  // Solo el administrador, y solo pedidos sin dinero ni comprobante por revisar
-  const eliminable = (p) =>
-    yo.role === "admin" &&
-    !["verificado", "reembolsado"].includes(p.pago) &&
-    p.comprobante !== "pendiente" &&
-    (["pendiente", "cancelado"].includes(p.estado) || (p.estado === "confirmado" && p.pagoDespues));
 
   const hayFiltro = Boolean(q || filtro !== "todos");
 
   return (
     <div className="space-y-4">
       <PageHeader title="Pedidos" subtitle={cuenta("activos") + " por hacer"}>
-        <Boton href="/admin/pedidos/nuevo">Nuevo pedido</Boton>
+        <Boton href="/admin/pedidos/nuevo"><Plus size={18} /> Nuevo pedido</Boton>
       </PageHeader>
 
       {/* ── Búsqueda ── */}
@@ -84,14 +76,14 @@ export default async function AdminPedidos({ searchParams }) {
         <div className="relative flex-1">
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-coffee/40" />
           <input name="q" defaultValue={q} placeholder="Buscar pedido o cliente"
-            className="min-h-[48px] w-full rounded-xl border-2 border-beige-dark bg-cream py-2.5 pl-10 pr-3 text-base font-medium focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm" />
+            className="min-h-[48px] w-full rounded-xl border border-beige-dark bg-white py-2.5 pl-10 pr-3 text-base font-medium focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 md:text-sm" />
         </div>
-        <Boton type="submit">Buscar</Boton>
+        <Boton type="submit" variante="secundario">Buscar</Boton>
         {q && <Boton href={limpiarHref} variante="secundario">Limpiar</Boton>}
       </form>
 
       {/* ── Filtros ── */}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+      <div className="-mx-4 flex gap-2 scrollbar-hide overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
         {filtros.filter((f) => !["debe", "todos"].includes(f.k) || f.k === filtro || (f.k === "debe" && cuenta("debe") > 0)).map((f) => (
           <Link
             key={f.k}
@@ -119,39 +111,33 @@ export default async function AdminPedidos({ searchParams }) {
           accion={<Boton href={href("todos")} variante="secundario">Ver todos</Boton>} />
       )}
 
-      <ul className="space-y-3">
-        {lista.map((p) => (
-          <li key={p.id} className="relative">
-            <Link href={"/admin/pedidos/" + p.id} className="block">
-              <Card className="transition-all hover:border-forest/30 hover:shadow-lg active:scale-[0.995]">
-                <div className="flex items-start gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-coffee/50">{p.id} · {p.fecha}</p>
-                    <p className="mt-0.5 truncate text-base font-bold text-forest-dark">{p.cliente}</p>
-                    {p.fechaEntrega && !["entregado", "cancelado", "pendiente"].includes(p.estado) && <p className="mt-0.5 text-xs font-semibold text-forest">Para el {dia(p.fechaEntrega)}</p>}
-                    <p className="mt-0.5 truncate text-xs text-coffee/60">{p.entrega}</p>
-                    {p.estado === "cancelado" && eliminable(p) && p.comprobante !== "pendiente" && (
-                      <p className="mt-0.5 text-xs text-coffee/60">Se borra solo 24 horas después de anulado</p>
-                    )}
+      {lista.length > 0 && (
+        <ul className="divide-y divide-beige-dark overflow-hidden rounded-2xl border border-beige-dark bg-white shadow-sm">
+          {lista.map((p) => {
+            const metodo = metodoDe(p.entrega);
+            const Icono = metodo === "recojo" ? Store : Truck;
+            const enCurso = ["preparar", "entregar"].includes(etapaDe(p.tarea));
+            return (
+              <li key={p.id}>
+                <Link href={"/admin/pedidos/" + p.id} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-cream active:bg-beige/60">
+                  <div className="grid min-w-0 flex-1 gap-x-4 gap-y-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+                    <div className="min-w-0">
+                      <p className="truncate font-bold text-forest-dark">{p.cliente}</p>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-sm text-coffee/70">
+                        <Icono size={15} className="shrink-0" aria-label={metodo === "recojo" ? "Lo recoge" : "Entrega a domicilio"} />
+                        <span className="truncate">{p.id} · {enCurso && p.fechaEntrega ? "Para el " + dia(p.fechaEntrega) : p.fecha}</span>
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2 md:justify-end"><MarcasPedido situacion={{ ...p, metodo }} total={totalPedido(p)} /></div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-forest">{fmt(totalPedido(p))}</p>
-                  </div>
-                </div>
-                <div className="mt-3 flex items-center justify-between">
-                  <div className="flex flex-wrap gap-2">
-                    <MarcasPedido situacion={{ ...p, metodo: metodoDe(p.entrega) }} total={totalPedido(p)} />
-                  </div>
-                  {eliminable(p)
-                    ? <span className="w-9 shrink-0" />
-                    : <ChevronRight size={16} className="shrink-0 text-coffee/30" />}
-                </div>
-              </Card>
-            </Link>
-            {eliminable(p) && <EliminarPedido code={p.id} cliente={p.cliente} />}
-          </li>
-        ))}
-      </ul>
+                  <p className="shrink-0 text-right text-base font-bold text-forest md:w-24">{fmt(totalPedido(p))}</p>
+                  <ChevronRight size={18} className="shrink-0 text-coffee/40" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

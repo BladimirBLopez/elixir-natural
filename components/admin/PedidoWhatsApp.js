@@ -1,4 +1,5 @@
 import { claseBoton } from "./ui";
+import WhatsAppIcon from "../WhatsAppIcon";
 import { mensajeWhatsApp } from "../../lib/pedido-flujo.mjs";
 
 function numeroWa(tel) {
@@ -13,12 +14,12 @@ export default function PedidoWhatsApp({ code, cliente, telefono, estado, pago, 
   if (!m) return null;
   const num = numeroWa(telefono);
   if (!num) {
-    return <p className="text-xs text-coffee/70">Telefono no valido para WhatsApp</p>;
+    return <p className="text-sm text-coffee/70">Teléfono no válido para WhatsApp</p>;
   }
   const href = "https://wa.me/" + num + "?text=" + encodeURIComponent(m.texto);
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={claseBoton("secundario", "w-full sm:w-auto")}>
-      {m.titulo}
+    <a href={href} target="_blank" rel="noopener noreferrer" className={claseBoton("secundario", "w-full")}>
+      <WhatsAppIcon size={18} /> {m.titulo.replace("WhatsApp: ", "Escribir: ")}
     </a>
   );
 }

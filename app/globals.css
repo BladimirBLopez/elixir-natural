@@ -82,7 +82,6 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 @keyframes escaneo { 0% { top: 8%; } 50% { top: 88%; } 100% { top: 8%; } }
 .linea-escaneo { animation: escaneo 2s ease-in-out infinite; }
 
-.solo-imprimir { display: none; }
 @page { size: A4; margin: 12mm; }
 
 @media print {
@@ -91,7 +90,6 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   .area-imprimir, .area-imprimir * { visibility: visible !important; }
   .area-imprimir { position: absolute; left: 0; top: 0; width: 100%; color: #000; }
   .no-imprimir { display: none !important; }
-  .solo-imprimir { display: block !important; }
   .area-imprimir * {
     box-shadow: none !important;
     -webkit-print-color-adjust: exact;
