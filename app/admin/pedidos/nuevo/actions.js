@@ -8,7 +8,12 @@ import { crearPedido } from "../../../../lib/services/pedidos";
 import { fijarFecha } from "../../../../lib/services/fechas";
 
 const esquema = z.object({
-  customerId: z.number().int().positive(),
+  customerId: z.number().int().positive().optional(),
+  newCustomer: z.object({
+    name: z.string().trim().min(2).max(80),
+    phone: z.string().trim().min(7).max(20),
+    address: z.string().trim().max(200).optional().or(z.literal("")),
+  }).optional(),
   method: z.enum(["entrega", "recojo"]),
   address: z.string().trim().max(200).optional().or(z.literal("")),
   notes: z.string().trim().max(300).optional().or(z.literal("")),
@@ -26,16 +31,43 @@ export async function crearPedidoManualAccion(datos) {
   if (!ok.success) return { error: "Revisa los datos del pedido." };
   const d = ok.data;
   if (d.confirmarPagado && !d.paymentMethod) return { error: "Elige cómo se recibió el pago." };
+  if (!d.customerId && !d.newCustomer) return { error: "Selecciona o crea un cliente." };
 
   const sql = getSql();
-  const clientes = await sql`
-    select id, name, phone, address
-    from customers
-    where id = ${d.customerId}
-      and phone <> 'MOSTRADOR'
-    limit 1
-  `;
-  const cliente = clientes[0];
+  let cliente;
+  if (d.customerId) {
+    const clientes = await sql`
+      select id, name, phone, address
+      from customers
+      where id = ${d.customerId}
+        and phone <> 'MOSTRADOR'
+      limit 1
+    `;
+    cliente = clientes[0];
+  } else {
+    let phone = d.newCustomer.phone.replace(/[^0-9]/g, "");
+    if (phone.length === 11 && phone.startsWith("591")) phone = phone.slice(3);
+    if (!/^[67][0-9]{7}$/.test(phone)) return { error: "El celular debe tener 8 dígitos y comenzar con 6 o 7." };
+
+    const existentes = await sql`
+      select id, name, phone, address
+      from customers
+      where right(regexp_replace(phone, '[^0-9]', '', 'g'), 8) = ${phone}
+        and phone <> 'MOSTRADOR'
+      order by id desc
+      limit 1
+    `;
+    if (existentes[0]) {
+      cliente = existentes[0];
+    } else {
+      const creados = await sql`
+        insert into customers (name, phone, address)
+        values (${d.newCustomer.name}, ${phone}, ${d.newCustomer.address || null})
+        returning id, name, phone, address
+      `;
+      cliente = creados[0];
+    }
+  }
   if (!cliente) return { error: "El cliente seleccionado ya no está disponible." };
 
   let phone = String(cliente.phone).replace(/[^0-9]/g, "");
@@ -57,7 +89,7 @@ export async function crearPedidoManualAccion(datos) {
 
     await sql`
       update orders
-      set channel = 'mostrador', paga_hasta = null
+      set channel = 'admin', paga_hasta = null
       where id = ${result.id}
     `;
 

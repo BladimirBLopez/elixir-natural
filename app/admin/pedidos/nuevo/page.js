@@ -15,7 +15,7 @@ export default async function NuevoPedidoPage() {
   ]);
   return (
     <div className="space-y-4">
-      <PageHeader title="Nuevo pedido" subtitle="Registra un pedido para un cliente conocido." />
+      <PageHeader title="Nuevo pedido" subtitle="Registra un pedido para un cliente conocido o nuevo." />
       <NuevoPedidoManual clientes={clientes} productos={productos} />
     </div>
   );
