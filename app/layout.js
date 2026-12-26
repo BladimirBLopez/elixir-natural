@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { anularVencidos } from "../lib/services/vencidos";
 import Navbar from "../components/Navbar";
 import CartDrawer from "../components/CartDrawer";
+import CartNotice from "../components/CartNotice";
 import { CartProvider } from "../context/CartContext";
 import Footer from "../components/Footer";
 import { getAjustes } from "../lib/settings";
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }) {
         <ShowOnPublic><Footer a={aj} /></ShowOnPublic>
         <ShowOnPublic><WhatsAppButton /></ShowOnPublic>
         <CartDrawer />
+        <CartNotice />
         </CartProvider>
       </body>
     </html>

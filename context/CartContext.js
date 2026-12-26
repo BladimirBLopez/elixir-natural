@@ -8,6 +8,7 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  const [notice, setNotice] = useState(null);
 
   useEffect(() => {
     try {
@@ -22,12 +23,13 @@ export function CartProvider({ children }) {
     try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
   }, [items, ready]);
 
-  const add = (item, qty = 1) => {
+  const add = (item, qty = 1, showNotice = true) => {
     setItems((prev) => {
       const f = prev.find((x) => x.id === item.id);
       if (f) return prev.map((x) => (x.id === item.id ? { ...x, ...item, qty: Math.min(50, x.qty + qty) } : x));
       return [...prev, { ...item, qty }];
     });
+    if (showNotice) setNotice({ name: item.name, qty });
   };
   const setQty = (id, qty) =>
     setItems((prev) => (qty <= 0 ? prev.filter((x) => x.id !== id) : prev.map((x) => (x.id === id ? { ...x, qty: Math.min(50, qty) } : x))));
@@ -37,7 +39,7 @@ export function CartProvider({ children }) {
   const count = items.reduce((a, x) => a + x.qty, 0);
   const total = items.reduce((a, x) => a + x.qty * x.price, 0);
 
-  return <Ctx.Provider value={{ items, add, setQty, remove, setPrices, clear, count, total, open, setOpen, ready }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ items, add, setQty, remove, setPrices, clear, count, total, open, setOpen, ready, notice, setNotice }}>{children}</Ctx.Provider>;
 }
 
 export function useCart() {
