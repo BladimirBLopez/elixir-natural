@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { marcarEnviadoAccion, cancelarPedidoAccion, confirmarPedidoAccion, marcarListoAccion, entregarAccion, adelantarPanAccion, quitarFaltanteAccion } from "../../app/admin/pedidos/actions";
-import { registrarPagoAccion, rechazarComprobanteAccion, reembolsarPagoAccion } from "../../app/admin/pedidos/pago-actions";
+import { confirmarPedidoPagoAccion, rechazarComprobanteAccion, reembolsarPagoAccion } from "../../app/admin/pedidos/pago-actions";
 import { partesPedido, dia } from "../../lib/pedido-flujo.mjs";
 import { claseBoton } from "./ui";
 
@@ -67,7 +67,7 @@ export default function PedidoAcciones({ pedido: p, tarea, esAdmin }) {
             <option value="transferencia">Transferencia o QR</option>
             <option value="efectivo">Efectivo</option>
           </select>
-          <Btn onClick={() => correr(registrarPagoAccion, { code, metodo, ref: "" }, "Pago registrado")}>Ya me pagó {bs(p.total)}</Btn>
+          <Btn onClick={() => correr(confirmarPedidoPagoAccion, { code, metodo, ref: "" }, "Pedido confirmado y pago registrado")}>Confirmar pedido y pago · {bs(p.total)}</Btn>
         </>
       )}
 

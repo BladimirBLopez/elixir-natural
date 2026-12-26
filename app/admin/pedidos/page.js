@@ -102,7 +102,9 @@ export default async function AdminPedidos({ searchParams }) {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Pedidos" subtitle={cuenta("activos") + " pedidos activos"} />
+      <PageHeader title="Pedidos" subtitle={cuenta("activos") + " pedidos activos"}>
+        <Boton href="/admin/pedidos/nuevo">Nuevo pedido</Boton>
+      </PageHeader>
 
       {/* ── Búsqueda ── */}
       <form action="/admin/pedidos" method="get" className="flex gap-2">

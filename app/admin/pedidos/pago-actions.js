@@ -47,6 +47,31 @@ export async function registrarPagoAccion(datos) {
   return { ok: true };
 }
 
+export async function confirmarPedidoPagoAccion(datos) {
+  const yo = await exigirAdmin();
+  const ok = esqPago.safeParse(datos);
+  if (!ok.success) return { error: "Datos de pago no validos" };
+  const d = ok.data;
+
+  try {
+    const sql = getSql();
+    await sql.transaction([
+      sql`select registrar_pago(${d.code}::text, ${d.metodo}::text, ${d.ref || null}::text, ${yo.id}::int) as r`,
+      sql`update orders
+          set status = 'confirmado', confirmed_at = coalesce(confirmed_at, now()), updated_at = now()
+          where code = ${d.code} and status = 'pendiente'`,
+    ]);
+    await fijarFecha(sql, d.code);
+  } catch (e) {
+    return { error: traducir(e, "PAG-502: no se pudo confirmar el pedido y registrar el pago.") };
+  }
+
+  revalidatePath("/admin", "layout");
+  revalidatePath("/admin/pedidos");
+  revalidatePath("/admin/pedidos/" + d.code);
+  return { ok: true };
+}
+
 export async function reembolsarPagoAccion(datos) {
   const yo = await exigirAdmin();
   const ok = esqReembolso.safeParse(datos);
