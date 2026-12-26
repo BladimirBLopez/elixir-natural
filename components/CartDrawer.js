@@ -9,6 +9,10 @@ export default function CartDrawer() {
   const { items, open, setOpen, setQty, remove, clear, total, count } = useCart();
   if (!open) return null;
 
+  function seguirComprando() {
+    setOpen(false);
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Tu carrito">
       <div
@@ -115,13 +119,22 @@ export default function CartDrawer() {
                 <span className="text-sm font-medium text-coffee/80">Subtotal</span>
                 <span className="text-2xl font-bold tracking-tight text-forest">{money(total)}</span>
               </div>
-              <Link
-                href="/checkout"
-                onClick={() => setOpen(false)}
-                className="btn-primary mt-4 flex w-full items-center justify-center gap-2"
-              >
-                Continuar pedido <ArrowRight size={16} />
-              </Link>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={seguirComprando}
+                  className="min-h-[48px] rounded-xl border border-beige-dark bg-white px-3 text-sm font-semibold text-forest"
+                >
+                  Seguir comprando
+                </button>
+                <Link
+                  href="/checkout"
+                  onClick={() => setOpen(false)}
+                  className="btn-primary min-h-[48px] px-3 text-sm"
+                >
+                  Continuar pedido <ArrowRight size={16} />
+                </Link>
+              </div>
               <p className="mt-2 text-center text-xs text-coffee/70">Entrega coordinada por WhatsApp. No está incluida en el total.</p>
               <button
                 onClick={clear}
