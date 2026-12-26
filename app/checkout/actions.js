@@ -42,6 +42,16 @@ export async function crearPedidoAccion(datos) {
     return { ok: false, codigo: "PED-004", mensaje: "Escribe un celular de Bolivia de 8 dígitos (empieza con 6 o 7) para avisarte por WhatsApp." };
   }
   d.phone = tel;
+  const sqlCliente = getSql();
+  const [clienteExistente] = await sqlCliente`
+    select phone
+    from customers
+    where right(regexp_replace(phone, '[^0-9]', '', 'g'), 8) = ${tel}
+      and phone <> 'MOSTRADOR'
+    order by id desc
+    limit 1
+  `;
+  if (clienteExistente?.phone) d.phone = clienteExistente.phone;
   const sqlPermiso = getSql();
   const [clienteAutorizado] = await sqlPermiso`
     select puede_pagar_despues

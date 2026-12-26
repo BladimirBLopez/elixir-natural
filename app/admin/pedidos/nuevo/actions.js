@@ -72,6 +72,7 @@ export async function crearPedidoManualAccion(datos) {
 
   let phone = String(cliente.phone).replace(/[^0-9]/g, "");
   if (phone.length === 11 && phone.startsWith("591")) phone = phone.slice(3);
+  phone = cliente.phone;
   const address = d.method === "entrega" ? (d.address || cliente.address || "") : "";
 
   try {
