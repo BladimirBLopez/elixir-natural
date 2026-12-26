@@ -2,7 +2,7 @@ import { usuarioActual } from "../../../lib/guard";
 import { Users, AlertTriangle, MessageCircle, Phone } from "lucide-react";
 import { listarClientes } from "../../../lib/services/clientes";
 import { actualizarPagoDespuesAccion } from "./actions";
-import { PageHeader, Card, EmptyState, claseBoton } from "../../../components/admin/ui";
+import { PageHeader, Card, EmptyState, Boton, claseBoton } from "../../../components/admin/ui";
 
 export const metadata = { title: "Clientes | Admin" };
 export const dynamic = "force-dynamic";
@@ -32,9 +32,11 @@ export default async function AdminClientes() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Clientes" subtitle="Salen solos de los pedidos. Nada que cargar a mano." />
+      <PageHeader title="Clientes" subtitle="Clientes registrados y creados desde pedidos o el panel.">
+        <Boton href="/admin/clientes/nuevo">Nuevo cliente</Boton>
+      </PageHeader>
       {clientes.length === 0 ? (
-        <EmptyState icono={Users} title="Todavia no hay clientes" text="Aparecen cuando entra el primer pedido de la tienda." />
+        <EmptyState icono={Users} title="Todavia no hay clientes" text="Crea el primero o aparece cuando entra un pedido." />
       ) : (
         <ul className="space-y-3">
           {clientes.map((c) => {
